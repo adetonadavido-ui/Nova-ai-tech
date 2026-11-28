@@ -294,7 +294,9 @@ async def chat(payload: ChatRequest, request: Request):
     body = {
         "model": chosen_model,
         "messages": messages,
-        "max_completion_tokens": settings.nova_max_output_tokens,
+        # Ollama's OpenAI-compatible endpoint documents max_tokens; hosted
+        # providers may use max_completion_tokens.
+        ("max_tokens" if runtime.backend == "local" else "max_completion_tokens"): settings.nova_max_output_tokens,
     }
     # Keep model-specific sampling settings explicit and avoid applying hosted-provider
     # reasoning parameters to unrelated model families.
@@ -310,6 +312,9 @@ async def chat(payload: ChatRequest, request: Request):
     elif chosen_model in {"gpt-6-luna"}:
         body["reasoning_effort"] = "none"
         body["temperature"] = 0.4
+    elif runtime.backend == "local":
+        body["temperature"] = 0.6
+        body["top_p"] = 0.8
     else:
         body["temperature"] = 0.4
     try:
