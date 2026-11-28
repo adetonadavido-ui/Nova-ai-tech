@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from knowledge import extract_document_text, chunk_text, MAX_DOCUMENT_BYTES
+from retrieval_intelligence import prepare_retrieval_results
 
 
 class KnowledgeSettings(BaseSettings):
@@ -157,7 +158,7 @@ async def hybrid_search(token: str, query: str, limit: int) -> list[dict]:
     ranked = sorted(fused.values(), key=lambda item: item["_rrf"], reverse=True)[:limit]
     for row in ranked:
         row.pop("_rrf", None)
-    return ranked
+    return prepare_retrieval_results(query, ranked, limit)
 
 
 @router.get("/auth/config")
@@ -329,7 +330,8 @@ async def reindex(request: Request):
 async def search_core_knowledge(payload: SearchPayload):
     """Search NOVA's shared, non-user-specific reference collection."""
     from builtin_knowledge import search_builtin
-    return {"results": search_builtin(payload.query, payload.limit), "search_mode": "built_in_keyword"}
+    results = prepare_retrieval_results(payload.query, search_builtin(payload.query, payload.limit), payload.limit)
+    return {"results": results, "search_mode": "built_in_keyword"}
 
 
 @router.post("/knowledge/search")
@@ -358,4 +360,4 @@ async def retrieve_knowledge_for_chat(request: Request, query: str) -> list[dict
         _, token = await current_user(request)
         return await hybrid_search(token, query, 5)
     from builtin_knowledge import search_builtin
-    return search_builtin(query, 5)
+    return prepare_retrieval_results(query, search_builtin(query, 5), 5)
