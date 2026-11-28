@@ -65,3 +65,11 @@ The chat and embedding APIs use the same provider key and base URL. A chat model
 5. For local frontend work, serve `frontend/` with a static server and set the API base URL as needed.
 
 GitHub Actions tests are manual-dispatch only. They have not been run during this work.
+
+
+## Persistent conversation history
+- Signed-in users can save, list, reopen and clear conversations.
+- Conversation rows are private to their owner through Supabase row-level security.
+- The browser retains only the active conversation in memory; Supabase stores saved messages.
+- The sidebar lists the 50 most recent conversations. Each conversation stores up to 100 messages.
+- Guest/demo mode does not persist conversations.

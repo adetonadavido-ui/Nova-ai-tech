@@ -2,6 +2,7 @@
 from collections import defaultdict, deque
 from time import time
 from typing import Literal
+from uuid import UUID, uuid4
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -11,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from knowledge_api import router as knowledge_router, configured as knowledge_configured, embeddings_configured
+from knowledge_api import router as knowledge_router, configured as knowledge_configured, embeddings_configured, current_user, supabase
 
 
 from tool_registry import list_tools
@@ -112,6 +113,64 @@ async def health():
 @app.get("/api/tools")
 async def tools_catalogue():
     return {"tools": list_tools()}
+
+
+
+class ConversationSave(BaseModel):
+    id: UUID | None = None
+    title: str = Field(min_length=1, max_length=120)
+    messages: list[ChatMessage] = Field(min_length=1, max_length=100)
+
+
+@app.get("/api/conversations")
+async def list_conversations(request: Request):
+    _, token = await current_user(request)
+    rows = await supabase("GET", "/rest/v1/nova_conversations?select=id,title,updated_at&order=updated_at.desc&limit=50", token)
+    return {"conversations": rows or []}
+
+
+@app.get("/api/conversations/{conversation_id}")
+async def get_conversation(conversation_id: UUID, request: Request):
+    _, token = await current_user(request)
+    rows = await supabase("GET", f"/rest/v1/nova_conversations?id=eq.{conversation_id}&select=id,title,messages,updated_at", token)
+    if not rows:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    return rows[0]
+
+
+@app.post("/api/conversations")
+async def save_conversation(payload: ConversationSave, request: Request):
+    _, token = await current_user(request)
+    safe_messages = [{"role": item.role, "content": item.content.strip()} for item in payload.messages]
+    if payload.id:
+        result = await supabase("PATCH", f"/rest/v1/nova_conversations?id=eq.{payload.id}", token,
+            json={"title": payload.title.strip(), "messages": safe_messages},
+            headers={"Prefer": "return=representation"})
+        if not result:
+            raise HTTPException(status_code=404, detail="Conversation not found.")
+        return result[0]
+    conversation_id = uuid4()
+    result = await supabase("POST", "/rest/v1/nova_conversations", token,
+        json={"id": str(conversation_id), "title": payload.title.strip(), "messages": safe_messages},
+        headers={"Prefer": "return=representation"})
+    return result[0] if isinstance(result, list) and result else {"id": str(conversation_id), "title": payload.title}
+
+
+@app.delete("/api/conversations")
+async def clear_conversations(request: Request):
+    _, token = await current_user(request)
+    await supabase("DELETE", "/rest/v1/nova_conversations?id=not.is.null", token)
+    return {"deleted": True}
+
+
+@app.delete("/api/conversations/{conversation_id}")
+async def delete_conversation(conversation_id: UUID, request: Request):
+    _, token = await current_user(request)
+    rows = await supabase("DELETE", f"/rest/v1/nova_conversations?id=eq.{conversation_id}", token,
+        headers={"Prefer": "return=representation"})
+    if not rows:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    return {"deleted": True}
 
 
 @app.post("/api/chat", response_model=ChatResponse)

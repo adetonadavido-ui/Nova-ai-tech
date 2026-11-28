@@ -10,6 +10,8 @@ const messages = $("#messages");
 const welcome = $("#welcome");
 const sidebar = $("#sidebar");
 const conversation = [];
+let activeConversationId = null;
+let conversationTitle = "";
 const projects = [];
 let authMode = "signin";
 let currentView = "home";
@@ -101,6 +103,7 @@ authForm.addEventListener("submit", async event => {
     enterWorkspace(displayName, user.email || email);
     await refreshKnowledgeDocuments();
     await refreshKnowledgeStatus();
+    await loadConversationHistory();
   } catch (error) {
     authNotice.textContent = error.message;
   } finally {
@@ -184,6 +187,7 @@ async function sendMessage(raw) {
     if (data.sources?.length) pending.textContent += "\n\nSources: " + [...new Set(data.sources.map(item => item.filename).filter(Boolean))].join(", ");
     pending.className = "message assistant";
     conversation.push({role:"assistant",content:data.reply});
+    await persistConversation();
   } catch (error) {
     pending.textContent = error.message || "Unable to connect to NOVA. Check the backend connection.";
     pending.className = "message system";
@@ -201,7 +205,61 @@ input.addEventListener("input", () => {
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight,140) + "px";
 });
+
+async function persistConversation() {
+  if (!getAccessToken() || !conversation.length) return;
+  const firstUser = conversation.find(item => item.role === "user");
+  if (!conversationTitle && firstUser) conversationTitle = firstUser.content.slice(0, 72);
+  try {
+    const response = await fetch(API_BASE_URL + "/api/conversations", {
+      method:"POST", headers:{"Content-Type":"application/json",Authorization:"Bearer " + getAccessToken()},
+      body:JSON.stringify({...(activeConversationId ? {id:activeConversationId} : {}),title:conversationTitle || "New conversation",messages:conversation.slice(-100)})
+    });
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.detail || "Conversation could not be saved.");
+    activeConversationId = data.id || activeConversationId;
+    await loadConversationHistory();
+  } catch (error) { toast(error.message); }
+}
+
+async function loadConversationHistory() {
+  const list = $("#historyList");
+  if (!list || !getAccessToken()) return;
+  try {
+    const response = await fetch(API_BASE_URL + "/api/conversations", {headers:{Authorization:"Bearer " + getAccessToken()}});
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.detail || "Could not load saved conversations.");
+    list.replaceChildren();
+    (data.conversations || []).forEach(item => {
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "history-item"; button.textContent = item.title || "Untitled conversation";
+      button.addEventListener("click", () => openSavedConversation(item.id));
+      list.appendChild(button);
+    });
+    if (!(data.conversations || []).length) {
+      const empty = document.createElement("p"); empty.className = "history-empty";
+      empty.textContent = "Your saved conversations will appear here."; list.appendChild(empty);
+    }
+  } catch (error) { toast(error.message); }
+}
+
+async function openSavedConversation(id) {
+  if (!getAccessToken()) return;
+  try {
+    const response = await fetch(API_BASE_URL + "/api/conversations/" + encodeURIComponent(id), {headers:{Authorization:"Bearer " + getAccessToken()}});
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.detail || "Could not open this conversation.");
+    activeConversationId = data.id; conversationTitle = data.title || "";
+    conversation.splice(0, conversation.length, ...(data.messages || []));
+    messages.replaceChildren(); welcome.hidden = conversation.length > 0;
+    conversation.forEach(item => addMessage(item.content, item.role === "assistant" ? "assistant" : "user"));
+    navigate("chat");
+  } catch (error) { toast(error.message); }
+}
+
 function startNewChat(prompt = "") {
+  activeConversationId = null;
+  conversationTitle = "";
   conversation.length = 0;
   messages.replaceChildren();
   welcome.hidden = false;
@@ -217,10 +275,19 @@ function startNewChat(prompt = "") {
 $("#newChat").addEventListener("click", () => startNewChat());
 $$("[data-action='new-chat']").forEach(button => button.addEventListener("click", () => startNewChat()));
 $$("[data-prompt]").forEach(button => button.addEventListener("click", () => startNewChat(button.dataset.prompt)));
-$("#clearChats").addEventListener("click", () => toast("There are no saved chats in this preview."));
+$("#clearChats").addEventListener("click", async () => {
+  if (!getAccessToken()) { toast("Sign in to manage saved conversations."); return; }
+  if (!confirm("Delete all saved conversations? This cannot be undone.")) return;
+  const response = await fetch(API_BASE_URL + "/api/conversations", {method:"DELETE",headers:{Authorization:"Bearer " + getAccessToken()}});
+  if (!response.ok) { toast("Could not clear saved conversations."); return; }
+  activeConversationId = null; conversationTitle = ""; conversation.length = 0; messages.replaceChildren();
+  await loadConversationHistory(); toast("Saved conversations cleared.");
+});
 $("#signOut").addEventListener("click", async () => {
   if (getAccessToken()) { try { await fetch(API_BASE_URL + "/api/auth/logout", {method:"POST",headers:{Authorization:"Bearer " + getAccessToken()}}); } catch {} }
   clearAuthSession();
+  activeConversationId = null; conversationTitle = ""; conversation.length = 0;
+  $("#historyList").replaceChildren();
   workspace.hidden = true;
   authScreen.hidden = false;
   authForm.reset();
