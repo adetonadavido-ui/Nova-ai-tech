@@ -141,3 +141,12 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Training data governance, sample format, and the future LoRA/QLoRA roadmap: `training/README.md`.
 - Sample data is original demonstration content only; it is not a meaningful training corpus.
 - The pipeline prepares train/validation files and an audit manifest. It does not fine-tune or modify model weights yet.
+
+
+## Runtime awareness and bounded context
+- `GET /api/runtime/status` performs a short, read-only probe of the configured OpenAI-compatible `/models` endpoint.
+- The diagnostics response reports endpoint reachability, whether model listing is supported, public model IDs returned by the endpoint, and whether the configured model alias is listed. It never returns the endpoint URL, API key, authorization header or provider response body.
+- A provider may restrict `/models`; an unsupported model-list route is reported separately and does not prove that chat completions are unavailable. A successful probe is not a substitute for an end-to-end chat check.
+- `backend/context_manager.py` selects the newest contiguous conversation history that fits the configured character budget. The latest user message is retained, and older history is dropped first.
+- `NOVA_MAX_CONTEXT_CHARS` defaults to 24,000 characters; `NOVA_MAX_HISTORY_MESSAGES` defaults to 20 and `NOVA_MAX_MESSAGE_CHARS` defaults to 8,000. Character budgeting is a predictable safeguard, not an exact model-token calculation. System instructions, retrieved documents and saved memory are separate context and are not included in this history-only budget.
+- These additions are source-code changes only. They have not been runtime-tested or deployed in this milestone.
