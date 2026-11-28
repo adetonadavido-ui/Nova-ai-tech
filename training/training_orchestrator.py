@@ -90,6 +90,14 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
             "--output", evaluation, "--device", args.eval_device)))
         plan.append(("evaluation_category_scorecard", command("evaluation_suite.py",
             "--evaluation-report", evaluation, "--output", out / "evaluation-scorecard.json")))
+        error_analysis = out / "error-analysis.json"
+        plan.append(("evaluation_error_analysis", command("analyze_errors.py",
+            "--evaluation-report", evaluation, "--output", error_analysis)))
+        learning_args = ["--error-analysis", error_analysis, "--taxonomy", TRAINING / "skill_taxonomy.json",
+                         "--output", out / "learning-intelligence-plan.json"]
+        if has_sft:
+            learning_args.extend(["--dataset-manifest", out / "sft-dataset-manifest.json"])
+        plan.append(("learning_intelligence_plan", command("learning_intelligence.py", *learning_args)))
 
     # Register every checkpoint participating in this run only after its
     # tokenizer/architecture compatibility gate has passed.
