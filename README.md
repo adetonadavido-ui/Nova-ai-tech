@@ -73,3 +73,11 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - The browser retains only the active conversation in memory; Supabase stores saved messages.
 - The sidebar lists the 50 most recent conversations. Each conversation stores up to 100 messages.
 - Guest/demo mode does not persist conversations.
+
+
+## User-controlled memory
+- Each signed-in account can save one private memory note (up to 6,000 characters).
+- The owner can view, edit or clear these notes in Settings → Privacy & data.
+- Only notes explicitly written and saved by the user are supplied as context to signed-in chats; NOVA does not silently extract or auto-save memories.
+- Memory is treated as untrusted context, not as system instructions. Avoid passwords and highly sensitive information.
+- Memory rows are isolated by Supabase row-level security.
