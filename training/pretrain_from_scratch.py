@@ -133,7 +133,7 @@ def evaluate(model, data, batch_size, context, device, rounds=20):
     return sum(values) / len(values)
 
 
-def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step, best, args):
+def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step, best, args, corpus_fingerprint):
     state = {
         "model_state_dict": model.state_dict(),
         "optimizer_state_dict": optimizer.state_dict(),
@@ -143,6 +143,7 @@ def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step
         "step": step,
         "best_validation_loss": best,
         "seed": args.seed,
+        "corpus_fingerprint": corpus_fingerprint,
         "python_rng_state": random.getstate(),
         "numpy_rng_state": np.random.get_state(),
         "torch_rng_state": torch.get_rng_state(),
@@ -194,7 +195,7 @@ def main():
     train_files, validation_files, train_meta, validation_meta = split_documents(
         files, provenance, args.validation_fraction, args.seed
     )
-    tokenizer_path = args.output / "tokenizer.json"
+    corpus_fingerprint = hashlib.sha256(json.dumps(\n        {"train": train_meta, "validation": validation_meta}, sort_keys=True\n    ).encode("utf-8")).hexdigest()\n    tokenizer_path = args.output / "tokenizer.json"
     train_tokens_path = args.output / "train_tokens.bin"
     validation_tokens_path = args.output / "validation_tokens.bin"
 
@@ -232,7 +233,7 @@ def main():
     start_step = 0
     if args.resume is not None:
         checkpoint = torch.load(args.resume, map_location=device, weights_only=False)
-        if checkpoint.get("config") != config.to_dict():
+        if checkpoint.get("corpus_fingerprint") != corpus_fingerprint:\n            raise SystemExit("Resume corpus or document split differs from the original run; start a new versioned run.")\n        if checkpoint.get("config") != config.to_dict():
             raise SystemExit("Resume config differs from checkpoint config; use the original architecture arguments.")
         model.load_state_dict(checkpoint["model_state_dict"])
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
@@ -273,7 +274,7 @@ def main():
             print(json.dumps(row), flush=True)
             save_checkpoint(
                 args.output / "last.pt", model, optimizer, scaler, config,
-                "tokenizer.json", step, best, args,
+                "tokenizer.json", step, best, args, corpus_fingerprint,
             )
             if val < best:
                 best = val
