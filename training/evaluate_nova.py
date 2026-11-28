@@ -53,6 +53,16 @@ def validate_evaluation_item(item, line_no, seen_ids):
         raise ValueError(f"expected_contains must be a list of non-empty strings for {eid}")
     if not isinstance(item.get("reference_answer",""),str):
         raise ValueError(f"reference_answer must be a string for {eid}")
+    rubric = item.get("reasoning_rubric")
+    if rubric is not None:
+        if not isinstance(rubric,dict):
+            raise ValueError(f"reasoning_rubric must be an object for {eid}")
+        for field in ("required_steps","final_answer_contains"):
+            values = rubric.get(field)
+            if not isinstance(values,list) or not values or any(
+                not isinstance(value,str) or not value.strip() for value in values
+            ):
+                raise ValueError(f"reasoning_rubric.{field} must be a non-empty list of strings for {eid}")
     seen_ids.add(eid)
     return eid,messages,expected
 
@@ -131,7 +141,9 @@ def main():
                      "reference_answer":reference,"exact_match":is_exact,
                      "expected_contains":expected,
                      "expected_contains_found":[t for t in expected if t.casefold() in answer.casefold()],
-                     "human_review":item["human_review"]})
+                     "human_review":item["human_review"],
+                     **({"reasoning_rubric":item["reasoning_rubric"]}
+                        if "reasoning_rubric" in item else {})})
     if not rows: raise SystemExit("Test file is empty")
     a.output.parent.mkdir(parents=True,exist_ok=True)
     report={"checkpoint":str(a.checkpoint),"checkpoint_sha256":sha256(a.checkpoint),
