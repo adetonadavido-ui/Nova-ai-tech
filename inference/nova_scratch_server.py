@@ -32,7 +32,9 @@ def load_checkpoint():
     tokenizer_path = CHECKPOINT_DIR / "tokenizer.json"
     if not checkpoint_path.is_file() or not tokenizer_path.is_file():
         raise RuntimeError("Checkpoint best.pt and tokenizer.json are required.")
-    state = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    # Checkpoints contain Python/NumPy RNG states. Only load checkpoints produced
+    # by this project from a trusted local source.
+    state = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     config = NOVATransformerConfig(**state["config"])
     model = NOVATransformer(config)
     model.load_state_dict(state["model_state_dict"])
@@ -77,7 +79,7 @@ def make_prompt(messages: list[Message]) -> str:
 @torch.inference_mode()
 def generate(prompt: str, max_tokens: int, temperature: float, top_p: float) -> str:
     ids = [tokenizer.token_to_id("<|bos|>"), *tokenizer.encode(prompt)]
-    ids = ids[-max(1, config.context_length - max_tokens):]
+    ids = ids[-config.context_length:]
     input_ids = torch.tensor([ids], dtype=torch.long, device=DEVICE)
     output = []
     for _ in range(max_tokens):
