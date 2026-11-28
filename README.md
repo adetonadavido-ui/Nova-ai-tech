@@ -14,6 +14,8 @@
 ## Architecture
 - `frontend/`: responsive web/PWA interface.
 - `backend/main.py`: FastAPI chat/model API and static frontend hosting.
+- `backend/nova_core.py`: NOVA-owned model-independent intelligence layer, runtime selection and system prompt policy.
+- `backend/training_lab.py`: offline JSONL dataset validation and deduplication for future training experiments.
 - `backend/knowledge_api.py`: Supabase Auth, private document storage, chunking orchestration, embedding creation, hybrid retrieval and re-indexing.
 - `backend/knowledge.py`: bounded text extraction and overlapping chunking.
 - `backend/migrations/001_knowledge_base.sql`: private documents, chunks, storage bucket and keyword search.
@@ -24,13 +26,15 @@
 Set these in Render's private environment settings. Never commit secrets.
 - `NOVA_SUPABASE_URL`: the dedicated NOVA Supabase project URL.
 - `NOVA_SUPABASE_PUBLISHABLE_KEY`: that project's publishable key.
-- `NOVA_AI_API_KEY`: provider API key for chat and embeddings.
+- `NOVA_MODEL_BACKEND`: `hosted` (default) or `local`.
+- `NOVA_AI_API_KEY`: hosted provider API key for chat and embeddings.
 - `NOVA_AI_BASE_URL`: OpenAI-compatible API base URL (default `https://api.openai.com/v1`).
 - `NOVA_AI_MODEL`: approved chat model ID.
 - `NOVA_AI_MODELS`: optional comma-separated model allowlist.
 - `NOVA_EMBEDDING_MODEL`: embedding model returning 1536 dimensions (default `text-embedding-3-small`).
+- `NOVA_LOCAL_MODEL_BASE_URL`, `NOVA_LOCAL_MODEL_NAME`, `NOVA_LOCAL_MODEL_API_KEY`: optional OpenAI-compatible self-hosted chat endpoint settings used when `NOVA_MODEL_BACKEND=local`.
 
-The chat and embedding APIs use the same provider key and base URL. A chat model ID and an embedding model ID are different settings. Provider access and usage may incur costs.
+The hosted chat and embedding APIs use the hosted provider key. A chat model ID and an embedding model ID are different settings. Provider access and usage may incur costs. In local mode, chat is routed to the configured OpenAI-compatible inference endpoint; embeddings still require a compatible embedding provider if semantic indexing is desired. Do not expose a local inference server directly to the public internet without authentication, TLS and network controls.
 
 ## Knowledge flow
 1. A signed-in user uploads a supported document.
@@ -55,7 +59,8 @@ The chat and embedding APIs use the same provider key and base URL. A chat model
 - The re-index endpoint processes up to 500 missing sections per click; repeat until the remaining sections are indexed.
 - Projects, saved chat history, real background automations, web research and external tools are not fully implemented.
 - The current backend rate limiter is in-memory and is not shared across multiple instances.
-- NOVA uses existing hosted models; it is not a newly trained foundation model.
+- NOVA's orchestration and intelligence layer is NOVA-owned code, but this release does not contain NOVA-trained model weights.
+- Local mode only connects to an already-running compatible model server; it does not download or train a model automatically.
 
 ## Local development
 1. Install Python 3.11+.
@@ -90,3 +95,14 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - The initial allowlist is `gpt-6-luna,gpt-6.2-sol`, with `gpt-6-luna` as the lower-cost default. Availability and usage costs depend on the provider account.
 - `NOVA_EMBEDDING_MODEL=text-embedding-3-small` powers semantic search with the same provider key.
 - NOVA does not train a new foundation model from ordinary chat messages. The Knowledge Library supplies private uploaded reference material at answer time, and Saved Memory supplies notes the user explicitly chooses to save. Actual model fine-tuning is a separate, optional process.
+
+
+## NOVA Hybrid Intelligence — first implementation
+- NOVA now has a provider-independent core layer (`backend/nova_core.py`) that builds its assistant policy and resolves the selected inference runtime.
+- Hosted mode preserves the current hosted provider setup.
+- Local mode can connect to an operator-managed, OpenAI-compatible inference server using `NOVA_LOCAL_MODEL_BASE_URL`, `NOVA_LOCAL_MODEL_NAME` and optional `NOVA_LOCAL_MODEL_API_KEY`. Set `NOVA_MODEL_BACKEND=local` only after that server is running and reachable from Render. Use HTTPS for remote endpoints; loopback/private development addresses are allowed by the runtime resolver.
+- `/api/health` and `/api/models` report the selected runtime without exposing credentials.
+- `backend/training_lab.py` prepares a clean JSONL instruction dataset, rejects malformed/oversized rows and removes exact duplicate examples. Example: `python backend/training_lab.py raw.jsonl cleaned.jsonl`.
+- Training data must be owned or properly licensed, consented where required, and scrubbed of personal or confidential information. Do not use private chat histories as training data without explicit informed permission.
+- Dataset preparation is not model training. Actual fine-tuning requires selecting a compatible open-weight model, checking its licence, securing suitable GPU compute, and running a separately reviewed training job. A model endpoint is not the same thing as NOVA's own model weights.
+- NOVA's staged goal is to build its own orchestration and evaluation first, then run a licensed open-weight model, then fine-tune it on a carefully curated dataset. Training a foundation model from random initial weights is a later research milestone with substantially higher data and compute requirements.
