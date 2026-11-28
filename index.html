@@ -78,7 +78,7 @@
           <div class="chat-suggestions"><button data-prompt="Explain a difficult topic in simple steps.">✧ <span><b>Teach me</b><small>Break down a topic</small></span></button><button data-prompt="Help me plan a new app idea.">⌘ <span><b>Build with me</b><small>Plan a project</small></span></button><button data-prompt="Review this code and explain how to improve it.">⟨/⟩ <span><b>Code with me</b><small>Understand code</small></span></button></div>
         </div>
         <div class="messages" id="messages" aria-live="polite"></div>
-        <form class="composer" id="chatForm"><textarea id="messageInput" rows="1" placeholder="Message NOVA..." aria-label="Message NOVA"></textarea><div class="composer-tools"><span id="composerStatus">AI provider connection required for live answers</span><button class="send-button" type="submit" aria-label="Send message">↑</button></div></form><p class="chat-disclaimer">NOVA can make mistakes. Check important information. Preview workspace — chats are not saved.</p>
+        <form class="composer" id="chatForm"><textarea id="messageInput" rows="1" placeholder="Message NOVA..." aria-label="Message NOVA"></textarea><div class="composer-tools"><label class="use-knowledge-label"><input type="checkbox" id="useKnowledge"> Use my library</label><span id="composerStatus">AI provider connection required for live answers</span><button class="send-button" type="submit" aria-label="Send message">↑</button></div></form><p class="chat-disclaimer">NOVA can make mistakes. Check important information. Preview workspace — chats are not saved.</p>
       </div><aside class="chat-aside"><div class="aside-card"><span class="aside-icon">✳</span><h3>Meet NOVA</h3><p>A developing AI workspace for learning, creativity and building.</p><div class="capability"><i></i> Chat interface <span>Ready</span></div><div class="capability"><i class="pending"></i> AI model <span>Setup needed</span></div><div class="capability"><i class="pending"></i> Saved history <span>Coming next</span></div></div><div class="aside-card tip-card"><span class="tip-label">PROMPT TIP</span><h3>Give NOVA context</h3><p>Tell it your goal, what you've tried and the kind of answer you need.</p></div></aside></div>
     </section>
 
@@ -88,9 +88,15 @@
     </section>
 
     <section class="view" id="view-library">
-      <div class="page-heading"><div><div class="eyebrow">YOUR KNOWLEDGE SPACE</div><h1>Knowledge library</h1><p>A future home for documents, notes and learning resources.</p></div><button class="primary-button" id="addResource">＋ Add resource</button></div>
-      <div class="library-banner"><div class="library-icon">▤</div><div><h2>Bring your knowledge together.</h2><p>We are preparing document upload, search and source-grounded answers. This preview does not upload or store files yet.</p></div></div>
-      <div class="library-grid"><article class="library-card"><span>01 / DOCUMENTS</span><h3>File collection</h3><p>Keep study notes and project documents in one organised place.</p><small>Planned capability</small></article><article class="library-card"><span>02 / SEARCH</span><h3>Find what matters</h3><p>Search across your own materials and locate useful information.</p><small>Planned capability</small></article><article class="library-card"><span>03 / AI KNOWLEDGE</span><h3>Ask your sources</h3><p>Get answers grounded in documents with references to their sources.</p><small>Planned capability</small></article></div>
+      <div class="page-heading"><div><div class="eyebrow">YOUR PRIVATE KNOWLEDGE SPACE</div><h1>Knowledge library</h1><p>Upload documents, search your notes and ask NOVA about your own sources.</p></div><button class="primary-button" id="addResource" type="button">＋ Upload document</button></div>
+      <div class="library-banner"><div class="library-icon">▤</div><div><h2>Your knowledge, organised.</h2><p>Supported files: TXT, Markdown, PDF and DOCX. Documents are private to your signed-in account.</p><small id="knowledgeStatus" class="knowledge-status">Checking private storage…</small></div></div>
+      <div class="knowledge-toolbar"><form id="knowledgeSearchForm"><input id="knowledgeSearchInput" type="search" placeholder="Search your documents…" minlength="2" maxlength="500" required><button class="secondary-button" type="submit">Search library</button></form><button class="secondary-button" id="refreshKnowledge" type="button">↻ Refresh</button></div>
+      <div id="knowledgeNotice" class="knowledge-notice" role="status">Sign in to use your private library. NOVA database setup is also required.</div>
+      <div id="knowledgeResults" class="knowledge-results" hidden></div>
+      <div class="knowledge-list-heading"><h2>Your documents</h2><span id="knowledgeCount">0 documents</span></div>
+      <div id="knowledgeDocuments" class="knowledge-documents"><p class="muted-note">Your private documents will appear here after setup.</p></div>
+      <input id="knowledgeFileInput" type="file" accept=".txt,.md,.pdf,.docx,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+      <p class="knowledge-footnote">5 MB per file. Text is extracted and split into searchable sections. Documents stay private to your account.</p>
     </section>
 
     <section class="view" id="view-control">
