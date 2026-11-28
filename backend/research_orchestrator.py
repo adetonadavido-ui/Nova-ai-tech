@@ -51,7 +51,7 @@ def build_plan(query: str, use_knowledge: bool = False) -> dict:
     catalogue = {item["id"]: item for item in list_tools()}
     desired = ["knowledge_base"] if use_knowledge else []
     # The web tool is deliberately identified as unavailable to this backend.
-    if any(word in clean.casefold() for word in ("research", "latest", "today", "current", "recent", "news", "price", "2026", "web search", "search online", "look up", "sources", "source links")):
+    if any(word in clean.casefold() for word in ("research", "compare", "versus", " vs ", "latest", "today", "current", "recent", "news", "price", "2026", "web search", "search online", "look up", "sources", "source links", "reliable sources", "fact check", "verify", "citation", "cite")):
         desired.append("web_search")
     if any(word in clean.casefold() for word in ("code", "repository", "github", "debug", "program")):
         desired.append("code_workspace")
