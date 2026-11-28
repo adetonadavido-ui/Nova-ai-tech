@@ -36,7 +36,9 @@ def load_examples(path, tokenizer, context, require_approved=True):
             raise ValueError(f"{path}:{line_no}: review_status must be approved before training")
         messages=item["messages"]
         if not isinstance(messages,list) or not messages: raise ValueError(f"{path}:{line_no}: messages must be a non-empty array")
-        tokens=[]; labels=[]
+        bos=tokenizer.token_to_id("<|bos|>")
+        if bos is None: raise ValueError("Tokenizer has no BOS token")
+        tokens=[bos]; labels=[-100]
         for message in messages:
             if not isinstance(message,dict) or message.get("role") not in {"system","user","assistant"}:
                 raise ValueError(f"{path}:{line_no}: unsupported message role")
