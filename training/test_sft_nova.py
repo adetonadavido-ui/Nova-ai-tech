@@ -1,7 +1,6 @@
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 
 import torch
 
@@ -38,18 +37,19 @@ Answer two.
         self.assertEqual(pairs[0]["answer"], "Answer one.")
 
     def test_encode_pair_masks_prompt_and_trains_answer_plus_eos(self):
-        encoded = encode_pair(
+        inputs, targets, mask = encode_pair(
             {"question": "What is a variable?", "answer": "A named storage location."},
             FakeTokenizer(),
             context_length=16,
         )
-        inputs, targets, mask = encoded
         self.assertEqual(inputs.shape[0], 16)
         self.assertEqual(targets.shape[0], 16)
         self.assertEqual(mask.shape[0], 16)
         self.assertEqual(int(mask.sum().item()), 4)
-        self.assertEqual(int(targets[mask.bool()][-1].item()), 2)
-        self.assertTrue(torch.all(mask[: int(mask.sum().item())] == 1) is False)
+        positions = torch.where(mask > 0)[0]
+        self.assertEqual(int(targets[positions[-1]].item()), 2)
+        self.assertTrue(torch.all(mask[:positions[0]] == 0).item())
+        self.assertTrue(torch.all(mask[positions[-1] + 1:] == 0).item())
 
 
 if __name__ == "__main__":
