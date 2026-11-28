@@ -4,7 +4,7 @@ from pathlib import Path
 
 import torch
 
-from sft_nova import encode_pair, read_pairs
+from sft_nova import encode_pair, read_pairs, load_split, validate_reviewed_dialogue_record
 from pretrain_from_scratch import split_documents
 
 
@@ -41,7 +41,7 @@ Answer two.
         files = [Path(f"doc-{i}.md") for i in range(17)]
         files[3] = Path("dialogue-train.md")
         files[11] = Path("dialogue-validation.md")
-        metadata = [{"path": str(path)} for path in files]
+        metadata = [{"path": str(path), "data_type": "synthetic_instruction_dialogue" if path.name.startswith("dialogue-") else "reference"} for path in files]
         train_files, validation_files, _, validation_meta = split_documents(
             files, metadata, validation_fraction=0.10, seed=42
         )
@@ -71,6 +71,55 @@ Answer two.
         ]
         self.assertGreaterEqual(len(validation_dialogues), 3)
         self.assertTrue(any(path.name.startswith("dialogue-") for path in train_files))
+
+    def test_sft_rejects_unreviewed_synthetic_dialogue(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "dialogue-unreviewed.md"
+            path.write_text("<|user|>Q<|assistant|>A", encoding="utf-8")
+            record = {
+                "path": path.name,
+                "data_type": "synthetic_instruction_dialogue",
+                "source": "Original project material",
+                "license": "Project-created",
+                "consent": True,
+                "review_status": "project_owner_authorized_research_use",
+                "human_reviewed": False,
+            }
+            with self.assertRaisesRegex(ValueError, "independent human review"):
+                load_split({"train": [record]}, "train", root)
+
+    def test_sft_accepts_only_fully_approved_synthetic_dialogue(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "dialogue-approved.md"
+            path.write_text("<|user|>Q<|assistant|>A", encoding="utf-8")
+            record = {
+                "path": path.name,
+                "data_type": "synthetic_instruction_dialogue",
+                "source": "Original project material",
+                "license": "Project-created",
+                "consent": True,
+                "review_status": "independently_human_reviewed",
+                "human_reviewed": True,
+                "reviewer": "Independent reviewer",
+                "reviewed_at": "2026-11-28T20:00:00+00:00",
+                "review_notes": "Checked factual accuracy, clarity, safety and rights.",
+                "review_checks": {key: True for key in (
+                    "factual_accuracy", "clarity", "nonduplication",
+                    "safety", "rights_and_provenance", "training_quality"
+                )},
+            }
+            paths = load_split({"train": [record]}, "train", root)
+            self.assertEqual(paths, [path])
+
+    def test_sft_does_not_treat_legacy_dialogue_as_synthetic_training_data(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "dialogue-legacy.md"
+            path.write_text("<|user|>Q<|assistant|>A", encoding="utf-8")
+            record = {"path": path.name, "consent": True, "source": "Legacy", "license": "Project"}
+            self.assertEqual(load_split({"train": [record]}, "train", root), [])
 
     def test_encode_pair_masks_prompt_and_trains_answer_plus_eos(self):
         inputs, targets, mask = encode_pair(
