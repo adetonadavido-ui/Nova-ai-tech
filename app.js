@@ -14,7 +14,7 @@ const projects = [];
 let authMode = "signin";
 let currentView = "home";
 let toastTimer;
-const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");
+const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");\nlet selectedModel = "";
 
 function toast(message) {
   const el = $("#toast");
@@ -111,7 +111,7 @@ async function sendMessage(raw) {
     const response = await fetch(API_BASE_URL + "/api/chat", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages:conversation.slice(-20)})
+      body:JSON.stringify({messages:conversation.slice(-20), ...(selectedModel ? {model:selectedModel} : {})})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "NOVA could not answer. Please try again.");
@@ -233,3 +233,42 @@ $("#openKnowledge")?.addEventListener("click", () => navigate("library"));
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
 }
+
+
+// Model options come from the server allowlist, never from arbitrary client input.
+async function loadAvailableModels() {
+  const select = $("#modelSelect");
+  if (!select) return;
+  try {
+    const response = await fetch(API_BASE_URL + "/api/models");
+    if (!response.ok) throw new Error("Model service unavailable");
+    const data = await response.json();
+    select.replaceChildren();
+    if (!data.models || data.models.length === 0) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No models configured on server";
+      select.append(option);
+      selectedModel = "";
+      return;
+    }
+    for (const item of data.models) {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.label || item.id;
+      select.append(option);
+    }
+    select.value = data.default || data.models[0].id;
+    selectedModel = select.value;
+  } catch {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Connect NOVA backend to load models";
+    select.replaceChildren(option);
+    selectedModel = "";
+  }
+}
+$("#modelSelect")?.addEventListener("change", event => {
+  selectedModel = event.target.value;
+  toast(selectedModel ? "Model selected for this session." : "No server model selected.");
+});
