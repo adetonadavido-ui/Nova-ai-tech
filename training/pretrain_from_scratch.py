@@ -440,7 +440,7 @@ def main():
             if improved:
                 save_checkpoint(
                     args.output / "best.pt", model, optimizer, scaler, config,
-                    "tokenizer.json", step, best, args, corpus_fingerprint,
+                    "tokenizer.json", step, best, args, corpus_fingerprint, run_fingerprints,
                 )
             registry_path = args.output.parent / "checkpoint-artifact-registry.jsonl"
             for checkpoint_path in (args.output / "last.pt", args.output / "best.pt"):
