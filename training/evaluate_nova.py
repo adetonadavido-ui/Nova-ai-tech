@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 from nova_transformer import NOVATransformer,NOVATransformerConfig
 from nova_tokenizer import NOVATokenizer
+from nova_bpe_tokenizer import NOVABPETokenizer
 
 def generate(model,tokenizer,config,messages,max_new_tokens,device):
     prompt="".join(f"<|{m['role']}|>\n{m['content'].strip()}\n" for m in messages)+"<|assistant|>\n"
@@ -38,7 +39,17 @@ def main():
     state=torch.load(a.checkpoint,map_location="cpu",weights_only=False)
     config=NOVATransformerConfig(**state["config"])
     tok_path=a.tokenizer or (a.checkpoint.parent/state.get("tokenizer","tokenizer.json"))
-    tokenizer=NOVATokenizer.from_file(tok_path)
+    tokenizer_meta=json.loads(tok_path.read_text(encoding="utf-8"))
+    if tokenizer_meta.get("format")=="nova-byte-bpe-v1":
+        tokenizer=NOVABPETokenizer.from_file(tok_path)
+        tokenizer_type="bpe"
+    elif tokenizer_meta.get("format")=="nova-word-v1":
+        tokenizer=NOVATokenizer.from_file(tok_path)
+        tokenizer_type="word"
+    else:
+        raise SystemExit("Unsupported tokenizer format")
+    checkpoint_tokenizer_type=state.get("training_args",{}).get("tokenizer_type","word")
+    if checkpoint_tokenizer_type!=tokenizer_type: raise SystemExit("Checkpoint tokenizer type mismatch")
     if tokenizer.get_vocab_size()!=config.vocab_size: raise SystemExit("Tokenizer vocabulary mismatch")
     model=NOVATransformer(config); model.load_state_dict(state["model_state_dict"]); model.to(device).eval()
     rows=[]; ids=set(); exact=0; keyword_total=0; keyword_hit=0; nonempty=0
