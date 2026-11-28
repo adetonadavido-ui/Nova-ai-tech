@@ -81,4 +81,6 @@ def get_open_model(model_id: str) -> dict | None:
 
 
 def default_open_model() -> str:
-    return OPEN_WEIGHT_MODELS[0]["id"]
+    """Keep the established primary open-weight candidate as the fallback."""
+    primary = next((item for item in OPEN_WEIGHT_MODELS if item.get("role") == "primary"), None)
+    return primary["id"] if primary else OPEN_WEIGHT_MODELS[0]["id"]
