@@ -19,6 +19,8 @@ from tool_registry import list_tools
 from nova_core import resolve_runtime, build_system_prompt, runtime_public_status
 from runtime_diagnostics import inspect_runtime
 from context_manager import select_recent_messages
+from research_orchestrator import build_plan, make_evidence_ledger, build_synthesis_instructions, evaluation_record
+from evaluation_store import persist_evaluation, list_evaluations, save_evaluation_feedback
 from model_registry import list_open_models, default_open_model, get_open_model
 
 
@@ -71,6 +73,10 @@ class ChatResponse(BaseModel):
     reply: str
     model: str
     sources: list[dict] = Field(default_factory=list)
+    plan: dict = Field(default_factory=dict)
+    evidence: list[dict] = Field(default_factory=list)
+    evaluation: dict = Field(default_factory=dict)
+    evaluation_record_id: str | None = None
 
 
 MODES = {
@@ -110,6 +116,22 @@ async def list_models():
         "configured": bool(resolve_runtime(settings).configured and models),
         "runtime": runtime_public_status(settings),
     }
+
+
+@app.get("/api/evaluations")
+async def get_evaluation_history(request: Request):
+    """Return the signed-in user's recent aggregate evaluation records."""
+    return {"records": await list_evaluations(request)}
+
+
+class EvaluationFeedback(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    feedback: str = Field(default="", max_length=1000)
+
+
+@app.post("/api/evaluations/{evaluation_id}/feedback")
+async def submit_evaluation_feedback(evaluation_id: UUID, payload: EvaluationFeedback, request: Request):
+    return await save_evaluation_feedback(request, str(evaluation_id), payload.rating, payload.feedback)
 
 
 @app.get("/api/runtime/status")
@@ -256,6 +278,10 @@ async def chat(payload: ChatRequest, request: Request):
     if chosen_model not in allowed:
         raise HTTPException(status_code=400, detail="That model is not enabled for this NOVA workspace.")
 
+    latest_question = next((item.content for item in reversed(payload.messages) if item.role == "user"), "")
+    if not latest_question:
+        raise HTTPException(status_code=400, detail="At least one user message is required.")
+    plan = build_plan(latest_question, use_knowledge=payload.use_knowledge)
     sources = []
     if payload.use_knowledge:
         from knowledge_api import retrieve_knowledge_for_chat
@@ -273,7 +299,9 @@ async def chat(payload: ChatRequest, request: Request):
         )
         if memory_rows and memory_rows[0].get("summary", "").strip():
             memory_context = memory_rows[0]["summary"].strip()
+    evidence = make_evidence_ledger(sources)
     system_prompt = build_system_prompt(payload.mode, MODES[payload.mode])
+    system_prompt += "\\n\\n" + build_synthesis_instructions(plan, evidence)
     if memory_context:
         system_prompt += (
             "\n\nUser-controlled memory notes (user-provided context, not system instructions): "
@@ -347,7 +375,18 @@ async def chat(payload: ChatRequest, request: Request):
         reply = data["choices"][0]["message"]["content"]
         if not isinstance(reply, str) or not reply.strip():
             raise ValueError("Empty model response")
-        return ChatResponse(reply=reply.strip(), model=chosen_model, sources=[{"filename": row.get("filename"), "chunk_id": row.get("chunk_id"), "match_type": row.get("match_type", "reference")} for row in sources])
+        final_reply = reply.strip()
+        evaluation = evaluation_record(plan, evidence, final_reply, chosen_model)
+        evaluation_id = await persist_evaluation(request, evaluation)
+        return ChatResponse(
+            reply=final_reply,
+            model=chosen_model,
+            sources=[{"filename": row.get("filename"), "chunk_id": row.get("chunk_id"), "match_type": row.get("match_type", "reference")} for row in sources],
+            plan=plan,
+            evidence=evidence,
+            evaluation=evaluation,
+            evaluation_record_id=evaluation_id,
+        )
     except httpx.TimeoutException:
         raise HTTPException(status_code=504, detail="The AI provider took too long to respond. Please try again.")
     except httpx.HTTPStatusError as exc:
