@@ -550,3 +550,17 @@ python training/audit_corpus.py --near-duplicate-threshold 0.75 --output trainin
 Near-duplicate matches are candidates for human inspection, not proof of copying. Structural profiles are triage signals, not a numeric quality score. Manifest review flags are declarations, not independent proof of review. The current 100-document corpus remains pending independent human review; do not describe it as fully reviewed.
 
 The evaluation scorecard now also reports empty responses, repeated normalized responses, response-length distribution and hashes of repeated outputs. These diagnostics help reveal collapse or generic-output patterns but cannot establish semantic quality. Review predictions individually before any release decision.
+
+
+## NOVA multi-step reasoning evaluation v0.5
+
+A separate draft benchmark lives at `data/evaluation/reasoning-draft.jsonl`. It contains eight original mathematics, physics, chemistry and statistics problems. Each item has a reviewer-editable `reasoning_rubric` with required step phrases and final-answer phrases. Every item is explicitly marked pending; it is not an approved test set and must not be used for release claims.
+
+The evaluator validates and preserves optional rubric metadata on approved test items. After a real human reviewer has checked every item and completed the established approval workflow, run the ordinary held-out evaluator, then create a checklist report:
+
+```bash
+python training/evaluate_nova.py --checkpoint PATH_TO_CHECKPOINT --test PATH_TO_APPROVED_REASONING_TEST.jsonl --output reasoning-evaluation.json
+python training/reasoning_scorecard.py --evaluation-report reasoning-evaluation.json --output reasoning-scorecard.json
+```
+
+The checklist scorer reports whether reviewer-authored phrases appear in each model response. It cannot establish that a step is logically valid, that a phrase is used correctly, or that the model has sound reasoning. Human subject-matter review remains mandatory. Do not mark draft examples approved merely to make the pipeline run.
