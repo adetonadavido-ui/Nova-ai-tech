@@ -92,6 +92,16 @@ and data transfer may cost money and may require an adult-owned account. The
 repository does not provision paid compute. Do not start paid compute without
 an approved budget and shutdown plan. See the cloud GPU runbook.
 
+## Reproducible instruction tuning and evaluation
+
+The complete staged workflow is documented in [REPRODUCIBLE-PIPELINE.md](REPRODUCIBLE-PIPELINE.md). It includes:
+- a JSONL dataset validator with provenance, human-review and split-isolation checks;
+- supervised instruction tuning from a NOVA-owned scratch checkpoint, masking user/system tokens so only assistant answers contribute to loss;
+- a separate held-out evaluation runner that does not expose test answers to training;
+- run manifests with checkpoint and dataset hashes, seed, hyperparameters and software versions.
+
+No SFT examples are pre-approved in the repository. Add original examples to separate train, validation and test files, and have a human review every record before setting `review_status` to `approved`. The SFT trainer deliberately rejects unreviewed examples.
+
 ## Adaptation, evaluation, and release
 
 The current scratch trainer is next-token pretraining only. It does not
