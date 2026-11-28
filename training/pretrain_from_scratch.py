@@ -28,6 +28,8 @@ from runtime_telemetry import emit_event, verify_artifacts
 from checkpoint_artifact_registry import register_checkpoint
 from corpus_review_gate import validate_corpus_review
 from model_presets import get_preset, estimate_training_memory
+from distributed_support import (initialize_distributed, wrap_distributed_model,
+                                  unwrap_model, rank_seed, barrier, cleanup_distributed)
 
 
 
@@ -54,7 +56,7 @@ def build_run_fingerprints(manifest_path, tokenizer_path, train_tokens_path,
         "eval_interval": args.eval_interval, "learning_rate": args.learning_rate,
         "validation_fraction": args.validation_fraction, "seed": args.seed,
         "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate,
-        "device": str(device),
+        "device": device.type, "world_size": args.world_size,
     }
     return {
         "schema": "nova-run-fingerprints-v1",
@@ -258,6 +260,7 @@ def atomic_torch_save(state, path: Path):
 
 
 def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step, best, args, corpus_fingerprint, run_fingerprints):
+    model = unwrap_model(model)
     state = {
         "model_state_dict": model.state_dict(),
         "optimizer_state_dict": optimizer.state_dict(),
@@ -267,7 +270,7 @@ def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step
         "step": step,
         "best_validation_loss": best,
         "seed": args.seed,
-        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer, "preset": args.preset, "device": str(next(model.parameters()).device)},
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer, "preset": args.preset, "device": args.device, "world_size": args.world_size},
         "corpus_fingerprint": corpus_fingerprint,
         "run_fingerprints": run_fingerprints,
         "python_rng_state": random.getstate(),
@@ -330,11 +333,14 @@ def main():
     if args.context < 16 or args.width % args.heads:
         raise SystemExit("Use context >= 16 and width divisible by attention heads.")
     try:
-        device = select_device(args.device)
-    except RuntimeError as exc:
+        distributed = initialize_distributed(args.device)
+        device = distributed.device
+        args.world_size = distributed.world_size
+    except (RuntimeError, ValueError) as exc:
         raise SystemExit(str(exc))
 
     args.output.mkdir(parents=True, exist_ok=True)
+    barrier(distributed)
     if args.resume is None and any(args.output.iterdir()):
         raise SystemExit("Output directory is not empty; choose a new versioned run path or use --resume.")
     if args.resume is not None and not args.resume.is_file():
@@ -366,10 +372,11 @@ def main():
     validation_tokens_path = args.output / "validation_tokens.bin"
 
     if args.resume is None:
-        tokenizer = train_tokenizer(train_files, tokenizer_path, args.vocab_size, args.tokenizer)
-        train_count = write_tokens(train_files, tokenizer, train_tokens_path)
-        validation_count = write_tokens(validation_files, tokenizer, validation_tokens_path)
-    else:
+        if distributed.is_main_process:
+            tokenizer = train_tokenizer(train_files, tokenizer_path, args.vocab_size, args.tokenizer)
+            write_tokens(train_files, tokenizer, train_tokens_path)
+            write_tokens(validation_files, tokenizer, validation_tokens_path)
+    elif distributed.is_main_process:
         required = [tokenizer_path, train_tokens_path, validation_tokens_path]
         if not all(path.is_file() for path in required):
             raise SystemExit("Resume requires tokenizer.json and both token binary files from the original run.")
@@ -382,8 +389,10 @@ def main():
                 f"but --tokenizer={args.tokenizer} requests {expected_tokenizer_format}. "
                 "Use the original tokenizer type or start a fresh versioned run."
             )
-        train_count = train_tokens_path.stat().st_size // 4
-        validation_count = validation_tokens_path.stat().st_size // 4
+    barrier(distributed)
+    tokenizer = load_tokenizer(tokenizer_path)
+    train_count = train_tokens_path.stat().st_size // 4
+    validation_count = validation_tokens_path.stat().st_size // 4
 
     train_coverage = tokenizer_coverage(train_files, tokenizer)
     validation_coverage = tokenizer_coverage(validation_files, tokenizer)
@@ -445,8 +454,10 @@ def main():
                     "eval_interval", "learning_rate", "validation_fraction", "seed", "deterministic", "max_unknown_rate", "tokenizer_type", "preset"):
             if key in saved_args and saved_args[key] != getattr(args, key):
                 raise SystemExit(f"Resume setting {key} differs from the original run.")
-        if "device" in saved_args and saved_args["device"] != str(device):
+        if "device" in saved_args and saved_args["device"] not in (args.device, str(device), device.type):
             raise SystemExit("Resume device differs from the original run; use the original device for reproducibility.")
+        if "world_size" in saved_args and saved_args["world_size"] != args.world_size:
+            raise SystemExit("Resume world size differs from the original run; use the original worker count.")
         model.load_state_dict(checkpoint["model_state_dict"])
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
         scaler.load_state_dict(checkpoint.get("scaler_state_dict", {}))
@@ -459,6 +470,14 @@ def main():
             torch.cuda.set_rng_state_all(checkpoint["cuda_rng_state_all"])
         if args.steps <= start_step:
             raise SystemExit(f"--steps ({args.steps}) must be greater than resumed step ({start_step}).")
+
+    worker_seed = rank_seed(args.seed, distributed) + start_step
+    random.seed(worker_seed)
+    np.random.seed(worker_seed % (2 ** 32))
+    torch.manual_seed(worker_seed)
+    if use_cuda:
+        torch.cuda.manual_seed_all(worker_seed)
+    model = wrap_distributed_model(model, distributed)
 
     history = []
     validation_byte_count = sum(path.stat().st_size for path in validation_files)
@@ -485,37 +504,43 @@ def main():
 
         if step == 1 or step % args.eval_interval == 0 or step == args.steps:
             val = evaluate(model, validation_data, args.batch_size, args.context, device)
+            if distributed.is_distributed:
+                aggregate = torch.tensor(val, dtype=torch.float64, device=device)
+                torch.distributed.all_reduce(aggregate, op=torch.distributed.ReduceOp.SUM)
+                val = (aggregate / distributed.world_size).item()
             validation_bits_per_byte = (val * validation_count) / (validation_byte_count * math.log(2))
             row = {"step": step, "train_loss": round(loss.item(), 5),
                    "validation_loss": round(val, 5),
                    "validation_bits_per_byte": round(validation_bits_per_byte, 6)}
             history.append(row)
-            print(json.dumps(row), flush=True)
-            emit_event(args.output, "scratch_pretraining", "evaluation", **row)
-            improved = val < best
-            if improved:
-                best = val
-            save_checkpoint(
-                args.output / "last.pt", model, optimizer, scaler, config,
-                "tokenizer.json", step, best, args, corpus_fingerprint, run_fingerprints,
-            )
-            if improved:
+            if distributed.is_main_process:
+                print(json.dumps(row), flush=True)
+                emit_event(args.output, "scratch_pretraining", "evaluation", **row)
+                improved = val < best
+                if improved:
+                    best = val
                 save_checkpoint(
-                    args.output / "best.pt", model, optimizer, scaler, config,
+                    args.output / "last.pt", model, optimizer, scaler, config,
                     "tokenizer.json", step, best, args, corpus_fingerprint, run_fingerprints,
                 )
-            registry_path = args.output.parent / "checkpoint-artifact-registry.jsonl"
-            for checkpoint_path in (args.output / "last.pt", args.output / "best.pt"):
-                if checkpoint_path.is_file():
-                    registered = register_checkpoint(checkpoint_path, registry_path, args.output)
-                    emit_event(args.output, "scratch_pretraining", "checkpoint_registered",
-                               checkpoint=checkpoint_path.name, sha256=registered["sha256"])
-            emit_event(args.output, "scratch_pretraining", "checkpoint_saved", step=step,
-                       best_validation_loss=best, artifacts=verify_artifacts(args.output))
+                if improved:
+                    save_checkpoint(
+                        args.output / "best.pt", model, optimizer, scaler, config,
+                        "tokenizer.json", step, best, args, corpus_fingerprint, run_fingerprints,
+                    )
+                registry_path = args.output.parent / "checkpoint-artifact-registry.jsonl"
+                for checkpoint_path in (args.output / "last.pt", args.output / "best.pt"):
+                    if checkpoint_path.is_file():
+                        registered = register_checkpoint(checkpoint_path, registry_path, args.output)
+                        emit_event(args.output, "scratch_pretraining", "checkpoint_registered",
+                                   checkpoint=checkpoint_path.name, sha256=registered["sha256"])
+                emit_event(args.output, "scratch_pretraining", "checkpoint_saved", step=step,
+                           best_validation_loss=best, artifacts=verify_artifacts(args.output))
+            barrier(distributed)
 
     elapsed_seconds = round(time.time() - started, 2)
     completed_steps = max(0, args.steps - start_step)
-    processed_tokens_estimate = completed_steps * args.batch_size * args.context
+    processed_tokens_estimate = completed_steps * args.batch_size * args.context * distributed.world_size
     training_performance = {
         "session_wall_seconds": elapsed_seconds,
         "completed_steps_this_session": completed_steps,
@@ -535,7 +560,7 @@ def main():
         "initialisation": "random",
         "tokenizer": {"type": args.tokenizer, "format": "nova-byte-bpe-v1" if args.tokenizer == "bpe" else "nova-word-v1"},
         "architecture": "decoder-only Transformer",
-        "parameters": model.parameter_count(),
+        "parameters": unwrap_model(model).parameter_count(),
         "config": config.to_dict(),
         "token_count": train_count + validation_count,
         "run_fingerprints": run_fingerprints,
@@ -557,6 +582,7 @@ def main():
         "elapsed_seconds_this_session": elapsed_seconds,
         "training_performance": training_performance,
         "compute_device": str(device),
+        "distributed": {"enabled": distributed.is_distributed, "world_size": distributed.world_size, "backend": torch.distributed.get_backend() if distributed.is_distributed else None, "strategy": "DistributedDataParallel data parallel; each rank holds a full model replica"},
         "python_version": platform.python_version(),
         "numpy_version": np.__version__,
         "torch_version": torch.__version__,
@@ -572,17 +598,20 @@ def main():
             "Document-level holdout reduces leakage but does not prove that documents are unrelated."
         ],
     }
-    (args.output / "training_manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-    )
-    manifest["artifacts"] = verify_artifacts(args.output)
-    emit_event(args.output, "scratch_pretraining", "run_completed", step=args.steps,
-               best_validation_loss=best, artifacts=manifest["artifacts"])
-    (args.output / "corpus_provenance.json").write_text(
-        json.dumps({"train": train_meta, "validation": validation_meta}, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Saved NOVA scratch checkpoint to {args.output}", flush=True)
+    if distributed.is_main_process:
+        (args.output / "training_manifest.json").write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
+        manifest["artifacts"] = verify_artifacts(args.output)
+        emit_event(args.output, "scratch_pretraining", "run_completed", step=args.steps,
+                   best_validation_loss=best, artifacts=manifest["artifacts"])
+        (args.output / "corpus_provenance.json").write_text(
+            json.dumps({"train": train_meta, "validation": validation_meta}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(f"Saved NOVA scratch checkpoint to {args.output}", flush=True)
+    barrier(distributed)
+    cleanup_distributed(distributed)
 
 
 if __name__ == "__main__":
