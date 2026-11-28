@@ -187,6 +187,7 @@ def build_research_prompt(analysis: dict) -> str:
         "Compare sources before concluding. Separate agreement, disagreement and gaps. If two sources differ, describe the exact difference and possible date, definition, unit or scope reasons. Do not silently choose one.\n"
         "Produce one consolidated report with: Executive summary; focused research questions; findings by question; cross-batch agreements and disagreements; unresolved questions; conclusion; citations; and confidence limitations.\n"
         "Use the multi-stage coverage metadata to explain which questions received evidence, which needed follow-up, and which remain unresolved. Never claim a question was answered merely because search returned links.\n"
+        "Use cross-batch comparison metadata to identify sources repeated across questions; repeated sources are not independent corroboration. Compare the actual snippets before claiming agreement or disagreement.\n"
         "Use reliability tiers only as cautious source signals. Government/academic/news domain signals are not guarantees; unknown domains are unassessed, not automatically false. "
         "Do not treat repeated results from one domain as independent corroboration.\n"
         "A detected conflict is only a candidate requiring review. Do not state it as a proven contradiction unless the supplied passages clearly support that conclusion.\n"
