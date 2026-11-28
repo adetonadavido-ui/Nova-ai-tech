@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from audit_corpus import (load_documents, split_records, coverage,\n                          near_duplicate_documents, review_status_summary)
+from audit_corpus import (load_documents, split_records, coverage,\n                          near_duplicate_documents, review_status_summary,\n                          document_quality_profile)
 from nova_tokenizer import NOVATokenizer
 
 
@@ -72,6 +72,19 @@ class CorpusAuditTests(unittest.TestCase):
         self.assertEqual(result["documents_not_marked_human_reviewed"], 1)
         self.assertFalse(result["all_documents_human_reviewed"])
         self.assertIn("not independent proof", result["note"])
+
+
+    def test_document_quality_profile_reports_structural_signals(self):
+        rows = [
+            {"path": "short.md", "text": "Only one short sentence."},
+            {"path": "structured.md", "text": "# Topic\\n\\nA useful sentence. Another sentence?\\n\\n- First item\\n- Second item"},
+        ]
+        result = document_quality_profile(rows)
+        self.assertEqual(len(result["documents"]), 2)
+        self.assertIn("short_document", result["documents"][0]["triage_flags"])
+        self.assertGreater(result["documents"][1]["markdown_headings"], 0)
+        self.assertEqual(result["documents"][1]["list_lines"], 2)
+        self.assertIn("not a quality score", " ".join(result["limitations"]))
 
 
 if __name__ == "__main__":
