@@ -101,7 +101,7 @@ async def list_models():
     models = configured_models()
     return {
         "models": [{"id": model, "label": model} for model in models],
-        "default": settings.nova_ai_model if settings.nova_ai_model in models else (models[0] if models else None),
+        "default": resolve_runtime(settings).default_model if resolve_runtime(settings).default_model in models else (models[0] if models else None),
         "configured": bool(resolve_runtime(settings).configured and models),
         "runtime": runtime_public_status(settings),
     }
@@ -280,7 +280,9 @@ async def chat(payload: ChatRequest, request: Request):
         raise HTTPException(status_code=400, detail="At least one user message is required.")
 
     url = runtime.base_url + "/chat/completions"
-    headers = {"Authorization": f"Bearer {runtime.api_key}", "Content-Type": "application/json"}
+    headers = {"Content-Type": "application/json"}
+    if runtime.api_key:
+        headers["Authorization"] = f"Bearer {runtime.api_key}"
     body = {
         "model": chosen_model,
         "messages": messages,
