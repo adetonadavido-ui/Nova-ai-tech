@@ -30,6 +30,8 @@ from reasoning_planner import build_reasoning_plan, audit_visible_result
 from advanced_intelligence import build_advanced_intelligence_report, build_advanced_capability_status
 from graph_api import router as graph_router
 from specialist_review import run_specialist_review
+from memory_items_api import router as memory_items_router
+from memory_learning import select_relevant_memory_items, build_feedback_learning_insights
 from scientific_verification import build_scientific_verification
 from memory_intelligence import build_memory_context
 from system_reliability import build_system_diagnostics
@@ -165,6 +167,13 @@ async def get_evaluation_history(request: Request):
     return {"records": await list_evaluations(request)}
 
 
+@app.get("/api/learning/insights")
+async def get_learning_insights(request: Request):
+    """Return privacy-safe aggregate feedback insights for the signed-in user."""
+    records = await list_evaluations(request)
+    return build_feedback_learning_insights(records)
+
+
 class EvaluationFeedback(BaseModel):
     rating: int = Field(ge=1, le=5)
     feedback: str = Field(default="", max_length=1000)
@@ -230,7 +239,7 @@ async def health():
         "status": "ok",
         "service": "nova-ai-api",
         "version": app.version,
-        "nova_platform_version": "3.2",
+        "nova_platform_version": "3.3",
         "build_commit": settings.nova_build_commit or None,
         "research_engine": {"enabled": True, "page_reader": "bounded_safe_html_text", "max_pages": 6},
         "provider_configured": bool(resolve_runtime(settings).configured and configured_models()),
@@ -426,8 +435,29 @@ async def chat(payload: ChatRequest, request: Request):
             research_memory_diagnostics = memory_report
         else:
             research_memory_diagnostics = {"schema": "nova-memory-intelligence-v1.9", "included_chars": 0, "conflicts": []}
+        item_rows = await supabase(
+            "GET",
+            f"/rest/v1/nova_memory_items?select=id,category,title,content,status,use_in_chat&user_id=eq.{user_id}&status=eq.active&use_in_chat=eq.true&order=updated_at.desc&limit=50",
+            user_token,
+        )
+        item_memory_report = select_relevant_memory_items(
+            latest_question, item_rows if isinstance(item_rows, list) else []
+        )
+        if item_memory_report["context"]:
+            memory_context = (memory_context + "\n\n" if memory_context else "") + item_memory_report["context"]
+        research_memory_diagnostics["multi_item_memory"] = {
+            "status": item_memory_report["status"],
+            "selected_count": item_memory_report["selected_count"],
+            "available_enabled_count": item_memory_report["available_enabled_count"],
+            "selected_titles": item_memory_report["selected_titles"],
+        }
     else:
-        research_memory_diagnostics = {"schema": "nova-memory-intelligence-v1.9", "included_chars": 0, "conflicts": []}
+        research_memory_diagnostics = {
+            "schema": "nova-memory-intelligence-v1.9",
+            "included_chars": 0,
+            "conflicts": [],
+            "multi_item_memory": {"status": "sign_in_required", "selected_count": 0},
+        }
     evidence = make_evidence_ledger(sources)
     research = build_research_analysis(sources, evidence)
     multi_stage = next(
@@ -625,6 +655,7 @@ async def chat(payload: ChatRequest, request: Request):
 
 app.include_router(knowledge_router)
 app.include_router(graph_router)
+app.include_router(memory_items_router)
 
 # Serve the NOVA web app from the same origin as its API.
 frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
