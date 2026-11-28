@@ -1,5 +1,3 @@
-# Install a PyTorch build matching the CUDA driver first:
-# https://pytorch.org/get-started/locally/
+# NOVA-Scratch uses its own lightweight tokenizer and portable compute layer.
 torch>=2.6,<3.0
 numpy>=1.26,<3.0
-tokenizers>=0.21,<1.0
