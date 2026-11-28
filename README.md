@@ -72,7 +72,7 @@ The hosted chat and embedding APIs use the hosted provider key. A chat model ID 
 4. Start the backend from the `backend` directory using `uvicorn main:app --reload --port 8000`.
 5. For local frontend work, serve `frontend/` with a static server and set the API base URL as needed.
 
-GitHub Actions tests are manual-dispatch only. They have not been run during this work.
+The NOVA research verification workflow runs automatically when relevant backend, inference, training, dependency, or workflow files change on `main`, and it also supports manual dispatch. Check the Actions run and uploaded artifacts for the actual result of each experiment.
 
 
 ## Persistent conversation history
@@ -234,7 +234,7 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 
 ## NOVA independent from-scratch model programme
 - `training/nova_transformer.py` defines NOVA's own small decoder-only Transformer architecture.
-- `training/pretrain_from_scratch.py` trains a BPE tokenizer and initialises/trains neural weights from random initialisation using an explicitly consented/licensed corpus manifest. It requires CUDA and rejects CPU-only runs and undersized corpora.
+- `training/pretrain_from_scratch.py` trains a word or byte-BPE tokenizer and initialises/trains neural weights from random initialisation using an explicitly consented/licensed corpus manifest. It supports CPU, CUDA and Apple MPS for research experiments, and rejects invalid or undersized corpus splits. CPU runs are intended for small experiments, not large-scale model training.
 - `training/README-SCRATCH.md` documents the independent training plan, data governance and release gates. `training/corpus/corpus_manifest.example.json` is a template, not a ready-to-train dataset.
 - `inference/nova_scratch_server.py` and `inference/Dockerfile.nova-scratch` provide an authenticated OpenAI-compatible server for a future NOVA-Scratch checkpoint. `inference/NOVA-SCRATCH-ACTIVATION.md` documents endpoint activation.
 - NOVA-Scratch is registered as a research track in `backend/model_registry.py`. **No NOVA-Scratch checkpoint has been trained, evaluated, deployed or activated yet.**
