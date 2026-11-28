@@ -36,8 +36,12 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
     ]
 
     supplied_sft = [args.train, args.validation, args.test]
-    if any(supplied_sft) and not all(supplied_sft):
+    # A standalone --test is valid for evaluation. SFT begins only when
+    # --train or --validation is supplied, and then all three splits are required.
+    has_sft_inputs = args.train is not None or args.validation is not None
+    if has_sft_inputs and not all(supplied_sft):
         raise ValueError("SFT requires all three files: --train, --validation, and --test.")
+    has_sft = all(supplied_sft)
 
     checkpoint = args.base_checkpoint.resolve() if args.base_checkpoint else None
     if args.pretrain:
@@ -57,7 +61,7 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
             "--output", out / "base_checkpoint_compatibility.json")))
 
     final_checkpoint = checkpoint
-    if all(supplied_sft):
+    if has_sft:
         if checkpoint is None:
             raise ValueError("SFT data was supplied but no checkpoint is available; use --base-checkpoint or --pretrain.")
         dataset_manifest = out / "sft-dataset-manifest.json"
@@ -93,7 +97,7 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         checkpoints_to_register.append(("scratch_checkpoint_register", out / "pretraining" / "best.pt"))
     elif args.base_checkpoint:
         checkpoints_to_register.append(("base_checkpoint_register", args.base_checkpoint.resolve()))
-    if all(supplied_sft):
+    if has_sft:
         checkpoints_to_register.append(("final_checkpoint_register", out / "instruction-tuning" / "best.pt"))
     seen_checkpoints = set()
     for stage_name, checkpoint_path in checkpoints_to_register:
@@ -164,7 +168,7 @@ def main() -> int:
         "stages": [{"name": name, "command": cmd} for name, cmd in plan],
         "safety": [
             "No stage runs unless --execute is supplied.",
-            "SFT is skipped unless all three explicitly supplied datasets exist.",
+            "SFT is skipped unless train and validation are supplied with the complete train/validation/test set.",
             "The test split is used only by the independent evaluator, never the SFT trainer.",
             "Release gate requires a real human review record and cannot approve production.",
             "Training runs locally on the selected available device; no paid API or GPU service is invoked.",
