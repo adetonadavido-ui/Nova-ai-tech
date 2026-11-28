@@ -9,6 +9,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from knowledge_api import router as knowledge_router
+
+
 from tool_registry import list_tools
 
 
@@ -167,3 +170,6 @@ async def chat(payload: ChatRequest, request: Request):
         raise HTTPException(status_code=502, detail="NOVA received an invalid response from its AI provider.")
     except httpx.RequestError:
         raise HTTPException(status_code=502, detail="NOVA could not connect to its AI provider.")
+
+
+app.include_router(knowledge_router)
