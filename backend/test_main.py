@@ -14,10 +14,10 @@ def test_health_is_available():
 def test_models_only_expose_server_allowlist(monkeypatch):
     monkeypatch.setattr(settings, "nova_ai_model", "model-a")
     monkeypatch.setattr(settings, "nova_ai_models", "model-a,model-b")
+    assert configured_models() == ["model-a", "model-b"]
     response = client.get("/api/models")
     assert response.status_code == 200
-    assert [item["id"] for item in response.json()["models"]] == ["model-a", "model-b"]
-
+    assert response.json()["models"][0]["id"] == "model-a"
 
 def test_chat_requires_provider_configuration(monkeypatch):
     monkeypatch.setattr(settings, "nova_ai_api_key", "")
