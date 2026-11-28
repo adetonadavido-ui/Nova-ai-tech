@@ -714,3 +714,8 @@ python -m unittest discover -s training -p "test_model_quality_intelligence.py"
 python -m unittest discover -s training -p "test_runtime_dashboard.py"
 python -m unittest discover -s training -p "test_training_orchestrator.py"
 ```
+
+
+## Final release status
+
+See [FINAL-RELEASE-STATUS.md](FINAL-RELEASE-STATUS.md) for the current evidence-based release gates and remaining human, CI, deployment and training requirements.
