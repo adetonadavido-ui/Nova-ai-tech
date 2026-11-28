@@ -19,7 +19,7 @@ class OrchestratorPlanTests(unittest.TestCase):
     def test_audit_and_comparison_are_always_first(self):
         plan = build_plan(self.args())
         self.assertEqual([x[0] for x in plan],
-                         ["environment_preflight", "corpus_audit", "tokenizer_comparison"])
+                         ["environment_preflight", "corpus_audit", "tokenizer_comparison", "run_dashboard"])
 
     def test_full_pipeline_order(self):
         plan = build_plan(self.args(
@@ -28,11 +28,12 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertEqual([x[0] for x in plan], [
             "environment_preflight", "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
             "sft_dataset_validation", "instruction_finetuning",
-            "independent_heldout_evaluation"])
+            "independent_heldout_evaluation", "run_dashboard"])
 
     def test_standalone_test_evaluation_is_included(self):
         plan = build_plan(self.args(base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
-        self.assertEqual(plan[-1][0], "independent_heldout_evaluation")
+        self.assertEqual(plan[-2][0], "independent_heldout_evaluation")
+        self.assertEqual(plan[-1][0], "run_dashboard")
 
     def test_partial_sft_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
