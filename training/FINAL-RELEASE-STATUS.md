@@ -12,12 +12,16 @@ production release are separate milestones. Never report one as proof of another
 - Render API service: `nova-ai-api` (free CPU web-service plan).
 - Render service auto-deploy is configured for commits to `main`.
 - The latest Render deploy visible during this review is commit
-  `548f5303ae3bc1bdbd762f5bc1d8cdcff1a4a9cd`; it is older than the current
-  source commit. Do not claim the latest source is live until a matching deploy
-  reaches `live`.
-- The current NOVA CI run for commit `b95d59163117eb3f6f3056c2c88b3aa73095154c`
-  is queued/pending. Earlier focused CI passed compilation and 70 tests, but
-  that does not establish that the complete backend suite passes.
+  `548f5303ae3bc1bdbd762f5bc1d8cdcff1a4a9cd`; it is older than the validated
+  GitHub source commit. Render reports auto-deploy enabled, but no matching
+  deployment has appeared yet. Do not claim the latest source is live until a
+  matching deploy reaches `live` and its health/readiness endpoints are checked.
+- The full NOVA CI run for commit `ce2bd1ab79a0b4d02a28aa38158a48f29693975f`
+  completed successfully: Python compilation passed and the complete backend
+  suite reported **129 passed, 1 deprecation warning**. The warning concerns
+  Starlette's TestClient/httpx compatibility notice; it did not fail tests.
+  This validates the backend suite and Python syntax, not every training,
+  inference, deployment or production behaviour.
 - The GitHub Actions workflow compiles backend, training and inference Python
   modules and runs the backend pytest suite. Research/training workflows are
   manual-only to avoid starting CPU training on routine source commits.
