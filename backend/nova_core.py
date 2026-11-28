@@ -25,7 +25,7 @@ def resolve_runtime(settings) -> ModelRuntime:
 
     if backend == "local":
         base_url = (getattr(settings, "nova_local_model_base_url", "") or "").strip().rstrip("/")
-        model = (getattr(settings, "nova_local_model_name", "") or "").strip()
+        model = (getattr(settings, "nova_local_model_name", "") or "").strip() or (getattr(settings, "nova_open_model_id", "") or "").strip()
         key = (getattr(settings, "nova_local_model_api_key", "") or "").strip()
         parsed = urlparse(base_url)
         # Local endpoints must be explicitly configured. HTTPS is required for
@@ -34,7 +34,7 @@ def resolve_runtime(settings) -> ModelRuntime:
             parsed.hostname and (parsed.hostname.endswith(".local") or parsed.hostname.startswith("192.168."))
         )
         valid_url = parsed.scheme == "https" or (parsed.scheme == "http" and safe_host)
-        return ModelRuntime("local", base_url, key or "local", model, bool(valid_url and model))
+        return ModelRuntime("local", base_url, key, model, bool(valid_url and model))
 
     base_url = (getattr(settings, "nova_ai_base_url", "") or "").strip().rstrip("/")
     key = (getattr(settings, "nova_ai_api_key", "") or "").strip()
@@ -63,6 +63,7 @@ def runtime_public_status(settings) -> dict:
         "configured": runtime.configured,
         "model": runtime.default_model or None,
         "self_hosted_endpoint_configured": runtime.backend == "local" and runtime.configured,
+        "open_weight_model": runtime.default_model if runtime.backend == "local" else None,
         "note": (
             "Self-hosted inference endpoint configured; NOVA still requires a separately hosted model server."
             if runtime.backend == "local" else
