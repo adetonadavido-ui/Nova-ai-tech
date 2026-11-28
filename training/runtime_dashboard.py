@@ -38,6 +38,8 @@ def build(run_dir: Path) -> dict:
     tokenizer_comparison = json.loads(tokenizer_path.read_text(encoding="utf-8")) if tokenizer_path.is_file() else None
     cross_path = root / "cross-tokenizer-comparison.json"
     cross_comparison = json.loads(cross_path.read_text(encoding="utf-8")) if cross_path.is_file() else None
+    regression_path = root / "training-regression-report.json"
+    regression_report = json.loads(regression_path.read_text(encoding="utf-8")) if regression_path.is_file() else None
     metrics = [event for event in events if event.get("event") == "evaluation"]
     return {
         "dashboard": "nova-local-run-dashboard-v2",
@@ -50,6 +52,7 @@ def build(run_dir: Path) -> dict:
         "model_comparison": comparison,
         "tokenizer_comparison": tokenizer_comparison,
         "cross_tokenizer_comparison": cross_comparison,
+        "training_regression": regression_report,
         "status": "telemetry_found" if events else "no_telemetry_found",
         "limitations": [
             "The report contains recorded data only; missing events do not prove a stage did not run.",
@@ -108,6 +111,13 @@ def render(report: dict) -> str:
                 item.get("fit_seconds"))) + "</tr>")
     if not tokenizer_rows:
         tokenizer_rows.append('<tr><td colspan="6">No tokenizer benchmark recorded yet.</td></tr>')
+    regression = report.get("training_regression") or {}
+    warning_rows = []
+    for warning in regression.get("warnings", []):
+        warning_rows.append("<li><strong>" + html.escape(str(warning.get("code"))) +
+                            "</strong>: " + html.escape(str(warning.get("message"))) + "</li>")
+    if not warning_rows:
+        warning_rows.append("<li>No recorded regression warnings.</li>")
     cross_rows = []
     cross_comparison = report.get("cross_tokenizer_comparison") or {}
     for item in cross_comparison.get("ranking_by_approx_validation_bits_per_byte", []):
@@ -131,6 +141,8 @@ code{font-size:12px;overflow-wrap:anywhere}li{margin:12px 0}.muted{color:#596579
 <p>Recorded events: """ + str(report["event_count"]) + """</p>
 <h2>Evaluation history</h2><table><thead><tr><th>Unix time</th><th>Stage</th><th>Step</th><th>Train loss</th><th>Validation loss</th></tr></thead>
 <tbody>""" + "".join(rows) + """</tbody></table>
+<h2>Training regression monitor</h2><p>Status: """ + html.escape(str(regression.get("status", "not_run"))) + """</p>
+<p>Evaluations analysed: """ + html.escape(str(regression.get("evaluation_count", 0))) + """</p><ul>""" + "".join(warning_rows) + """</ul>
 <h2>Model lineage</h2><table><thead><tr><th>Stage</th><th>Version</th><th>Tokenizer</th><th>Validation loss</th><th>Release status</th></tr></thead>
 <tbody>""" + "".join(lineage_rows) + """</tbody></table>
 <h2>Comparable version groups</h2><ul>""" + "".join(groups) + """</ul>
