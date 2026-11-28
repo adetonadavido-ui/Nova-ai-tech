@@ -28,6 +28,7 @@ from evidence_verification import build_evidence_verification
 from answer_quality import analyze_answer_quality
 from reasoning_planner import build_reasoning_plan, audit_visible_result
 from advanced_intelligence import build_advanced_intelligence_report
+from graph_api import router as graph_router
 from scientific_verification import build_scientific_verification
 from memory_intelligence import build_memory_context
 from system_reliability import build_system_diagnostics
@@ -609,6 +610,7 @@ async def chat(payload: ChatRequest, request: Request):
 
 
 app.include_router(knowledge_router)
+app.include_router(graph_router)
 
 # Serve the NOVA web app from the same origin as its API.
 frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
