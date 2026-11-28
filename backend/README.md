@@ -148,3 +148,26 @@ diagnostics, not proof that a complete mathematical or scientific answer is corr
 Focused tests:
 
     python -m unittest discover -s backend -p "test_scientific_verification.py"
+
+
+## NOVA v1.9 — Knowledge and Memory Intelligence
+
+The chat path now processes explicitly saved user memory through
+`memory_intelligence.py`. It normalizes and bounds the text, redacts a small set
+of obvious credential-like patterns, and detects repeated explicit keys with
+different values. Conflicts are surfaced for user review; NOVA does not choose a
+winner automatically.
+
+The resulting memory block is explicitly labelled untrusted reference data.
+Current user messages take precedence over saved memory. Memory is not extracted
+from conversation automatically, and this milestone does not change the database
+schema or save new facts. Diagnostics are available at
+`research.memory_intelligence` when a chat response is produced.
+
+The redaction patterns are intentionally limited and do not guarantee detection
+of all sensitive information. Repeated-key checks do not identify semantic
+contradictions or determine which entry is current.
+
+Focused tests:
+
+    python -m unittest discover -s backend -p "test_memory_intelligence.py"
