@@ -162,3 +162,12 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - `GET /api/evaluations` lists the signed-in user's latest 30 records. `POST /api/evaluations/{id}/feedback` stores an optional 1–5 user rating and short feedback.
 - Evaluation metrics include task/workstream/tool/evidence/assumption counts and response length. They are process metrics, not an automatic factual-accuracy score. Human ratings and task-specific benchmarks are needed to judge answer quality.
 - Migrations 005 and 006 have been applied to the connected dedicated NOVA Supabase project. Apply both migrations in order when setting up a fresh NOVA database. Guest chats still receive an in-response evaluation summary but are not persisted.
+
+
+## NOVA response intelligence dashboard
+- The chat interface now displays the response plan returned by /api/chat, including task steps, selected tools, evidence references, assumptions and process metrics.
+- Tool cards distinguish connected capabilities from integrations that are only planned; the interface does not imply unavailable tools executed.
+- Signed-in users can submit a 1–5 response rating and optional feedback through POST /api/evaluations/{id}/feedback.
+- Control Centre includes a private recent-evaluation history panel backed by GET /api/evaluations (up to 30 records).
+- The dashboard uses the existing owner-scoped evaluation API. It does not store prompts or generated answers in the evaluation table, and the process metrics are not a factual-accuracy score.
+- The frontend implementation is source code only until the linked Render service deploys the latest commit. No tests or GitHub Actions were run for this change.
