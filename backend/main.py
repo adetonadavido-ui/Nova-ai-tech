@@ -273,9 +273,16 @@ async def chat(payload: ChatRequest, request: Request):
     body = {
         "model": chosen_model,
         "messages": messages,
-        "max_tokens": settings.nova_max_output_tokens,
-        "temperature": 0.4,
+        "max_completion_tokens": settings.nova_max_output_tokens,
     }
+    # GPT-6 reasoning models have model-specific parameter rules.
+    if chosen_model in {"gpt-6.2-sol"}:
+        body["reasoning_effort"] = "low"
+    elif chosen_model in {"gpt-6-luna"}:
+        body["reasoning_effort"] = "none"
+        body["temperature"] = 0.4
+    else:
+        body["temperature"] = 0.4
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(45.0, connect=10.0)) as client:
             response = await client.post(url, headers=headers, json=body)
