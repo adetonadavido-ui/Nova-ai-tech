@@ -158,7 +158,7 @@ def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step
         "step": step,
         "best_validation_loss": best,
         "seed": args.seed,
-        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "device": str(next(model.parameters()).device)},
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "device": str(next(model.parameters()).device)},
         "corpus_fingerprint": corpus_fingerprint,
         "python_rng_state": random.getstate(),
         "numpy_rng_state": np.random.get_state(),
@@ -286,7 +286,7 @@ def main():
             raise SystemExit("Resume config differs from checkpoint config; use the original architecture arguments.")
         saved_args = checkpoint.get("training_args", {})
         for key in ("vocab_size", "context", "width", "layers", "heads", "batch_size",
-                    "eval_interval", "learning_rate", "validation_fraction", "seed", "deterministic"):
+                    "eval_interval", "learning_rate", "validation_fraction", "seed", "deterministic", "max_unknown_rate"):
             if key in saved_args and saved_args[key] != getattr(args, key):
                 raise SystemExit(f"Resume setting {key} differs from the original run.")
         if "device" in saved_args and saved_args["device"] != str(device):
@@ -359,7 +359,7 @@ def main():
         "train_documents": train_meta,
         "validation_documents": validation_meta,
         "total_target_steps": args.steps,
-        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic},
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate},
         "best_validation_loss": best,
         "history_this_session": history,
         "elapsed_seconds_this_session": round(time.time() - started, 2),
