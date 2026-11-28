@@ -78,6 +78,27 @@ jobs:
             --seed 42 \
             --output artifacts/nova-scratch-deep-cpu
 
+      - name: Supervised fine-tune assistant response spans
+        run: |
+          python training/sft_nova.py \
+            --checkpoint artifacts/nova-scratch-deep-cpu/best.pt \
+            --corpus training/corpus \
+            --steps 800 \
+            --eval-interval 100 \
+            --batch-size 4 \
+            --learning-rate 0.0001 \
+            --seed 42
+
+      - name: Compare pretraining and instruction-tuned answers
+        env:
+          PYTHONPATH: training
+        run: |
+          python training/compare_nova_checkpoints.py \
+            --baseline artifacts/nova-scratch-deep-cpu/pretrain-best.pt \
+            --candidate artifacts/nova-scratch-deep-cpu/best.pt \
+            --tokenizer artifacts/nova-scratch-deep-cpu/tokenizer.json \
+            --output artifacts/checkpoint-comparison.json
+
       - name: Validate checkpoint and tokenizer compatibility
         run: |
           python training/validate_checkpoint.py \
