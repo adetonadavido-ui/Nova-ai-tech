@@ -51,7 +51,7 @@ Answer two.
 
     def test_single_dialogue_document_stays_in_training(self):
         files = [Path("dialogue-only.md")] + [Path(f"reference-{i}.md") for i in range(19)]
-        metadata = [{"path": str(path)} for path in files]
+        metadata = [{"path": str(path), "data_type": "synthetic_instruction_dialogue" if path.name.startswith("dialogue-") else "reference"} for path in files]
         train_files, validation_files, _, _ = split_documents(
             files, metadata, validation_fraction=0.10, seed=42
         )
@@ -62,7 +62,7 @@ Answer two.
         files = [Path(f"doc-{i}.md") for i in range(100)]
         for i in range(83):
             files[i] = Path(f"dialogue-topic-{i}.md")
-        metadata = [{"path": str(path)} for path in files]
+        metadata = [{"path": str(path), "data_type": "synthetic_instruction_dialogue" if path.name.startswith("dialogue-") else "reference"} for path in files]
         train_files, validation_files, _, _ = split_documents(
             files, metadata, validation_fraction=0.10, seed=42
         )
