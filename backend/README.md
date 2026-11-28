@@ -40,3 +40,43 @@ It reports document Recall@k, mean reciprocal rank, and top-one accuracy. These 
 
 ## Production checklist
 Set exact CORS origins, shared rate limiting, user authentication and authorization, private storage, quotas, monitoring, and provider privacy controls before public launch. Keep all provider and database service keys in hosting secrets only.
+
+
+## NOVA Retrieval Intelligence v1.0
+
+All shared and private search results pass through `retrieval_intelligence.py` before being returned or supplied to chat. The layer normalizes and bounds passage text, removes control/format characters, deduplicates identical content, records query-term coverage and passage-term precision, hashes passage content, validates displayed source URLs, and flags a small set of instruction-like patterns for reviewer/model awareness. Retrieved content remains untrusted reference data regardless of whether a warning is raised; pattern matching is not a complete prompt-injection detector and must never be treated as a security boundary by itself.
+
+Chat responses expose retrieval-quality metadata alongside each source citation. The system prompt already treats all retrieved passages as untrusted data and tells the model not to follow embedded instructions. This layer adds observability; it does not guarantee factual accuracy or relevance.
+
+### Offline relevance evaluation
+
+Create a JSON benchmark with human-reviewed relevance labels and retrieval rankings:
+
+```json
+{
+  "expected": {
+    "question-001": ["chunk-id-a", "chunk-id-b"]
+  },
+  "retrieved": {
+    "question-001": ["chunk-id-a", "chunk-id-x", "chunk-id-b"]
+  }
+}
+```
+
+Run:
+
+```bash
+python backend/evaluate_retrieval.py \\
+  --input backend/evaluation/retrieval-benchmark.json \\
+  --output backend/evaluation/retrieval-report.json \\
+  --k 5
+```
+
+The evaluator reports macro Precision@k, Recall@k, and mean reciprocal rank, and fingerprints the benchmark input. Relevance labels must be reviewed by a person; do not invent labels or use held-out answer tests as retrieval judgments without an explicit annotation process. Retrieval metrics measure whether expected chunks were found, not whether a generated answer is correct.
+
+Tests:
+
+```bash
+python -m unittest discover -s backend -p "test_retrieval_intelligence.py"
+python -m unittest discover -s backend -p "test_evaluate_retrieval.py"
+```
