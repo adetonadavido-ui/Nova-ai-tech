@@ -202,6 +202,7 @@ async def knowledge_status():
     return {
         "status": "ready" if configured() else "not_connected",
         "shared_core_knowledge": "ready",
+        "retrieval_intelligence": {"version": "1.0", "quality_metadata": True, "injection_warning_signals": True, "offline_relevance_evaluation": True},
         "shared_core_passages": len(core_passages),
         "scratch_corpus_documents": len({row.get("filename") for row in core_passages if row.get("collection") == "scratch-corpus"}),
         "upload_enabled": configured(),
