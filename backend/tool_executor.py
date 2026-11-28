@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+
+from research_synthesis import build_research_questions, identify_unanswered_questions
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlsplit
 
@@ -111,6 +113,103 @@ async def search_public_web(query: str, limit: int = MAX_WEB_RESULTS) -> list[di
         return []
 
 
+async def execute_multi_stage_web_research(query: str) -> tuple[list[dict], dict]:
+    """Run three focused searches and at most two targeted follow-up searches."""
+    questions = build_research_questions(query, limit=3)
+    results_by_question: dict[str, list[dict]] = {}
+    batches = []
+    merged: dict[str, dict] = {}
+
+    async def collect(question: dict, stage: str, search_query: str, limit: int):
+        rows = await search_public_web(search_query, limit=limit)
+        question_id = question["question_id"]
+        results_by_question.setdefault(question_id, []).extend(rows)
+        evidence_ids = []
+        for row in rows:
+            source_id = str(row.get("chunk_id") or "")
+            if not source_id:
+                continue
+            evidence_ids.append(source_id)
+            if source_id not in merged:
+                merged[source_id] = row
+                row["research_question_ids"] = [question_id]
+                row["research_stages"] = [stage]
+                row["research_queries"] = [search_query]
+            else:
+                existing = merged[source_id]
+                if question_id not in existing.setdefault("research_question_ids", []):
+                    existing["research_question_ids"].append(question_id)
+                if stage not in existing.setdefault("research_stages", []):
+                    existing["research_stages"].append(stage)
+                if search_query not in existing.setdefault("research_queries", []):
+                    existing["research_queries"].append(search_query)
+        batches.append({
+            "batch_id": f"batch-{len(batches) + 1}",
+            "stage": stage,
+            "question_id": question_id,
+            "question": question["question"],
+            "search_query": search_query,
+            "result_count": len(rows),
+            "evidence_source_ids": evidence_ids,
+            "status": "results_found" if rows else "no_results",
+        })
+        return rows
+
+    for question in questions:
+        await collect(question, "initial", question["question"], limit=4)
+
+    gaps = identify_unanswered_questions(questions, results_by_question, query)
+    follow_up_attempts = []
+    for gap in gaps[:2]:
+        question = next(item for item in questions if item["question_id"] == gap["question_id"])
+        follow_query = f"{question['question']} primary sources official data independent evidence"
+        follow_up_attempts.append({
+            "question_id": question["question_id"],
+            "reason": gap["reason"],
+            "search_query": follow_query,
+        })
+        await collect(question, "follow_up", follow_query, limit=3)
+
+    unresolved = []
+    resolved = []
+    for gap in gaps:
+        follow_rows = [
+            batch for batch in batches
+            if batch["question_id"] == gap["question_id"] and batch["stage"] == "follow_up"
+        ]
+        follow_count = sum(item["result_count"] for item in follow_rows)
+        if follow_count:
+            resolved.append({
+                "question_id": gap["question_id"],
+                "question": gap["question"],
+                "status": "follow_up_found_evidence",
+                "note": "A follow-up search found additional material; this does not guarantee independent corroboration.",
+            })
+        else:
+            unresolved.append({
+                "question_id": gap["question_id"],
+                "question": gap["question"],
+                "status": "unresolved_after_retry",
+                "note": "No usable result was found in the bounded follow-up search.",
+            })
+
+    return list(merged.values()), {
+        "question_batches": batches,
+        "unanswered_questions": gaps,
+        "follow_up_attempts": follow_up_attempts,
+        "resolved_by_follow_up": resolved,
+        "unresolved_questions": unresolved,
+        "search_budget": {
+            "max_initial_questions": 3,
+            "max_follow_up_searches": 2,
+            "actual_searches": len(batches),
+            "max_results_per_search": 4,
+            "follow_up_results_per_search": 3,
+        },
+        "execution_note": "Question generation is deterministic; searches ran sequentially. This is a bounded research loop, not autonomous unlimited browsing.",
+    }
+
+
 async def execute_selected_tools(request, plan: dict, query: str, use_knowledge: bool) -> tuple[list[dict], list[dict]]:
     """Execute only allowlisted tools whose permission conditions are satisfied."""
     sources, audit = [], []
@@ -124,19 +223,21 @@ async def execute_selected_tools(request, plan: dict, query: str, use_knowledge:
                 tool["reason"] = "The tool did not declare the required permission."
                 audit.append({"tool_id": tool_id, "permission": "public_web_search", "authorized": False, "status": "denied"})
                 continue
-            results = await search_public_web(query)
+            results, research_batches = await execute_multi_stage_web_research(query)
             sources.extend(results)
             tool["execution"] = "executed" if results else "no_results"
             tool["result_count"] = len(results)
+            tool["research_question_count"] = len(research_batches.get("question_batches", []))
             tool["reason"] = (
-                "Public search completed; results are links and snippets, not independently verified page contents."
+                "Multi-stage public research completed with focused question searches and a bounded follow-up pass; results are links and snippets, not independently verified page contents."
                 if results else
-                "The public search returned no usable results or was temporarily unavailable."
+                "The multi-stage public searches returned no usable results or were temporarily unavailable."
             )
             audit.append({
                 "tool_id": tool_id, "permission": "public_web_search",
                 "authorized": True, "scope": "public_web_only",
                 "status": tool["execution"], "result_count": len(results),
+                "research_batches": research_batches,
             })
         elif tool_id == "knowledge_base":
             if not use_knowledge:
