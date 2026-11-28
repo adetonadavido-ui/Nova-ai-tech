@@ -124,6 +124,7 @@ def validate_splits(paths: dict[str, str | Path]) -> dict:
     split_results = {}
     prompt_records = []
     skill_counts, difficulty_counts = Counter(), Counter()
+    skill_difficulty_counts = {}
     for split in ("train", "validation", "test"):
         path = Path(paths[split])
         seen_ids, prompt_hashes, answer_hashes = set(), set(), set()
@@ -149,7 +150,9 @@ def validate_splits(paths: dict[str, str | Path]) -> dict:
                 answer_hashes.add(fingerprint(answer))
             if split != "test":
                 for tag in record["skill_tags"]:
-                    skill_counts[tag.strip().lower()] += 1
+                    normalized_tag = tag.strip().lower()
+                    skill_counts[normalized_tag] += 1
+                    skill_difficulty_counts.setdefault(normalized_tag, Counter())[record["difficulty"]] += 1
                 difficulty_counts[record["difficulty"]] += 1
             count += 1
         ids[split] = seen_ids
@@ -184,6 +187,10 @@ def validate_splits(paths: dict[str, str | Path]) -> dict:
         "human_review_still_required": True,
         "splits": split_results,
         "training_skill_coverage": dict(sorted(skill_counts.items())),
+        "training_skill_difficulty_coverage": {
+            skill: {level: counts[level] for level in sorted(DIFFICULTIES)}
+            for skill, counts in sorted(skill_difficulty_counts.items())
+        },
         "training_difficulty_coverage": {key: difficulty_counts[key] for key in sorted(DIFFICULTIES)},
         "identical_answer_overlap_warnings": leakage_warnings,
         "near_duplicate_prompt_candidates": near_duplicates,
