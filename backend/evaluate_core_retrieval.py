@@ -55,7 +55,7 @@ def evaluate(dataset: Path, report: Path, k: int = 5) -> dict:
         "results": rows,
     }
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    report.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return summary
 
 
