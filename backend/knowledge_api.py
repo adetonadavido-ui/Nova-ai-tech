@@ -1,11 +1,10 @@
-"""Private NOVA knowledge API. Every document operation uses the signed-in user's Supabase JWT."""
-from io import BytesIO
+"""Private NOVA knowledge API with per-user storage, hybrid retrieval and optional embeddings."""
 from pathlib import PurePosixPath
 from urllib.parse import quote
 from uuid import uuid4
 
 import httpx
-from fastapi import APIRouter, File, Header, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,7 +15,11 @@ class KnowledgeSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
     nova_supabase_url: str = ""
     nova_supabase_publishable_key: str = ""
+    nova_ai_api_key: str = ""
+    nova_ai_base_url: str = "https://api.openai.com/v1"
+    nova_embedding_model: str = "text-embedding-3-small"
     nova_max_knowledge_chunks: int = 120
+    nova_embedding_batch_size: int = 48
 
 
 config = KnowledgeSettings()
@@ -42,6 +45,10 @@ def configured() -> bool:
     return bool(config.nova_supabase_url and config.nova_supabase_publishable_key)
 
 
+def embeddings_configured() -> bool:
+    return bool(config.nova_ai_api_key and config.nova_embedding_model)
+
+
 def headers(token: str | None = None) -> dict:
     if not configured():
         raise HTTPException(status_code=503, detail="NOVA's separate private database is not configured yet.")
@@ -55,8 +62,9 @@ async def supabase(method: str, path: str, token: str | None = None, **kwargs):
     request_headers = headers(token)
     request_headers.update(kwargs.pop("headers", {}))
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(30, connect=10)) as client:
-            response = await client.request(method, config.nova_supabase_url.rstrip("/") + path, headers=request_headers, **kwargs)
+        async with httpx.AsyncClient(timeout=httpx.Timeout(35, connect=10)) as client:
+            response = await client.request(method, config.nova_supabase_url.rstrip("/") + path,
+                                            headers=request_headers, **kwargs)
         if response.status_code >= 400:
             detail = "The private knowledge service rejected the request."
             try:
@@ -64,7 +72,8 @@ async def supabase(method: str, path: str, token: str | None = None, **kwargs):
                 detail = body.get("msg") or body.get("message") or body.get("error_description") or detail
             except ValueError:
                 pass
-            raise HTTPException(status_code=502 if response.status_code >= 500 else response.status_code, detail=detail[:300])
+            raise HTTPException(status_code=502 if response.status_code >= 500 else response.status_code,
+                                detail=detail[:300])
         if response.status_code == 204 or not response.content:
             return None
         return response.json()
@@ -85,9 +94,66 @@ async def current_user(request: Request) -> tuple[str, str]:
     return str(user["id"]), token
 
 
+async def create_embeddings(texts: list[str]) -> list[list[float]] | None:
+    """Create compatible 1536-dimensional vectors using the configured OpenAI-compatible provider."""
+    if not embeddings_configured() or not texts:
+        return None
+    url = config.nova_ai_base_url.rstrip("/") + "/embeddings"
+    payload = {"model": config.nova_embedding_model, "input": texts, "encoding_format": "float"}
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(75, connect=12)) as client:
+            response = await client.post(url, headers={
+                "Authorization": "Bearer " + config.nova_ai_api_key,
+                "Content-Type": "application/json",
+            }, json=payload)
+            response.raise_for_status()
+            data = response.json().get("data", [])
+        ordered = sorted(data, key=lambda item: item.get("index", 0))
+        vectors = [item.get("embedding") for item in ordered]
+        if len(vectors) != len(texts) or any(not isinstance(v, list) or len(v) != 1536 for v in vectors):
+            return None
+        return vectors
+    except (httpx.HTTPError, ValueError, TypeError, KeyError):
+        return None
+
+
+def vector_literal(vector: list[float]) -> str:
+    return "[" + ",".join(f"{float(value):.8f}" for value in vector) + "]"
+
+
+async def hybrid_search(token: str, query: str, limit: int) -> list[dict]:
+    lexical = await supabase("POST", "/rest/v1/rpc/search_nova_knowledge", token,
+                             json={"search_query": query, "match_limit": min(limit * 2, 20)})
+    semantic = []
+    vectors = await create_embeddings([query])
+    if vectors:
+        semantic = await supabase("POST", "/rest/v1/rpc/search_nova_knowledge_semantic", token,
+                                  json={"query_embedding": vector_literal(vectors[0]),
+                                        "match_limit": min(limit * 2, 20)})
+    # Reciprocal-rank fusion combines exact-term and meaning-based results without
+    # comparing unrelated raw score scales.
+    fused: dict[str, dict] = {}
+    for rank, row in enumerate(lexical if isinstance(lexical, list) else [], start=1):
+        key = str(row.get("chunk_id"))
+        fused[key] = {**row, "_rrf": 1.0 / (60 + rank), "match_type": "keyword"}
+    for rank, row in enumerate(semantic if isinstance(semantic, list) else [], start=1):
+        key = str(row.get("chunk_id"))
+        if key in fused:
+            fused[key]["_rrf"] += 1.0 / (60 + rank)
+            fused[key]["match_type"] = "hybrid"
+            fused[key]["similarity"] = row.get("similarity")
+        else:
+            fused[key] = {**row, "_rrf": 1.0 / (60 + rank), "match_type": "semantic"}
+    ranked = sorted(fused.values(), key=lambda item: item["_rrf"], reverse=True)[:limit]
+    for row in ranked:
+        row.pop("_rrf", None)
+    return ranked
+
+
 @router.get("/auth/config")
 async def auth_config():
-    return {"configured": configured(), "url": config.nova_supabase_url if configured() else None,
+    return {"configured": configured(),
+            "url": config.nova_supabase_url if configured() else None,
             "publishable_key": config.nova_supabase_publishable_key if configured() else None}
 
 
@@ -113,18 +179,24 @@ async def refresh(payload: RefreshPayload):
 
 @router.post("/auth/logout")
 async def logout(request: Request):
-    await current_user(request)
-    token = request.headers["authorization"][7:].strip()
+    _, token = await current_user(request)
     await supabase("POST", "/auth/v1/logout", token)
     return {"signed_out": True}
 
 
 @router.get("/knowledge/status")
 async def knowledge_status():
-    return {"status": "ready" if configured() else "not_connected", "upload_enabled": configured(),
-            "authentication_enabled": configured(), "formats": ["txt", "md", "pdf", "docx"],
-            "max_file_bytes": MAX_DOCUMENT_BYTES,
-            "reason": None if configured() else "Create a dedicated NOVA Supabase project and set NOVA_SUPABASE_URL and NOVA_SUPABASE_PUBLISHABLE_KEY on the backend."}
+    return {
+        "status": "ready" if configured() else "not_connected",
+        "upload_enabled": configured(),
+        "authentication_enabled": configured(),
+        "keyword_search": configured(),
+        "semantic_search": configured() and embeddings_configured(),
+        "embedding_model": config.nova_embedding_model if embeddings_configured() else None,
+        "formats": ["txt", "md", "pdf", "docx"],
+        "max_file_bytes": MAX_DOCUMENT_BYTES,
+        "reason": None if configured() else "NOVA's separate database is not configured on the backend.",
+    }
 
 
 @router.get("/knowledge/documents")
@@ -150,19 +222,41 @@ async def upload(request: Request, file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="NOVA could not read this file. Check that it is a valid supported document.")
     if not chunks or len(chunks) > config.nova_max_knowledge_chunks:
         raise HTTPException(status_code=413, detail="This document creates too many text sections for one upload.")
+
     original = PurePosixPath((file.filename or "document.txt").replace("\\", "/")).name
     safe_name = "".join(ch for ch in original if ch.isalnum() or ch in " ._-()")[:180].strip() or "document.txt"
     document_id = str(uuid4())
     storage_path = f"{user_id}/{document_id}/{safe_name}"
     mime = file.content_type or "application/octet-stream"
     created = await supabase("POST", "/rest/v1/nova_documents?select=id,filename,mime_type,status,created_at", token,
-                             json={"id": document_id, "filename": safe_name, "mime_type": mime, "storage_path": storage_path},
+                             json={"id": document_id, "filename": safe_name, "mime_type": mime,
+                                   "storage_path": storage_path, "status": "processing"},
                              headers={"Prefer": "return=representation"})
     try:
         await supabase("POST", "/storage/v1/object/nova-knowledge/" + quote(storage_path, safe="/"), token,
                        content=raw, headers={"Content-Type": mime, "x-upsert": "false"})
-        rows = [{"document_id": document_id, "chunk_index": i, "content": part} for i, part in enumerate(chunks)]
+        vectors: list[list[float]] | None = []
+        batch_size = max(1, min(config.nova_embedding_batch_size, 64))
+        if embeddings_configured():
+            for start in range(0, len(chunks), batch_size):
+                batch = await create_embeddings(chunks[start:start + batch_size])
+                if batch is None:
+                    vectors = None
+                    break
+                vectors.extend(batch)
+        else:
+            vectors = None
+
+        rows = []
+        for index, part in enumerate(chunks):
+            row = {"document_id": document_id, "chunk_index": index, "content": part}
+            if vectors is not None:
+                row["embedding"] = vector_literal(vectors[index])
+                row["embedding_model"] = config.nova_embedding_model
+            rows.append(row)
         await supabase("POST", "/rest/v1/nova_document_chunks", token, json=rows)
+        await supabase("PATCH", f"/rest/v1/nova_documents?id=eq.{document_id}", token,
+                       json={"status": "ready"}, headers={"Prefer": "return=minimal"})
     except Exception:
         try:
             await supabase("DELETE", "/storage/v1/object/nova-knowledge/" + quote(storage_path, safe="/"), token)
@@ -171,15 +265,14 @@ async def upload(request: Request, file: UploadFile = File(...)):
             pass
         raise
     return {"document": created[0] if isinstance(created, list) and created else {"id": document_id, "filename": safe_name},
-            "chunks_created": len(chunks)}
+            "chunks_created": len(chunks), "semantic_indexed": vectors is not None}
 
 
 @router.post("/knowledge/search")
 async def search(payload: SearchPayload, request: Request):
     _, token = await current_user(request)
-    result = await supabase("POST", "/rest/v1/rpc/search_nova_knowledge", token,
-                            json={"search_query": payload.query, "match_limit": payload.limit})
-    return {"results": result if isinstance(result, list) else []}
+    results = await hybrid_search(token, payload.query, payload.limit)
+    return {"results": results, "search_mode": "hybrid" if embeddings_configured() else "keyword"}
 
 
 @router.delete("/knowledge/documents/{document_id}")
@@ -196,5 +289,4 @@ async def delete_document(document_id: str, request: Request):
 
 async def retrieve_knowledge_for_chat(request: Request, query: str) -> list[dict]:
     _, token = await current_user(request)
-    rows = await supabase("POST", "/rest/v1/rpc/search_nova_knowledge", token, json={"search_query": query, "match_limit": 5})
-    return rows if isinstance(rows, list) else []
+    return await hybrid_search(token, query, 5)

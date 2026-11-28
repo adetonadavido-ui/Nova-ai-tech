@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from knowledge_api import router as knowledge_router
+from knowledge_api import router as knowledge_router, configured as knowledge_configured, embeddings_configured
 
 
 from tool_registry import list_tools
@@ -104,7 +104,8 @@ async def health():
         "service": "nova-ai-api",
         "version": app.version,
         "provider_configured": bool(settings.nova_ai_api_key and configured_models()),
-        "knowledge_status": "not_connected",
+        "knowledge_status": "ready" if knowledge_configured() else "not_connected",
+        "semantic_search": knowledge_configured() and embeddings_configured(),
     }
 
 

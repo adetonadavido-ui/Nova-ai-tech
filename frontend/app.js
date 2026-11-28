@@ -345,7 +345,7 @@ $("#knowledgeFileInput")?.addEventListener("change", async event => {
     const form = new FormData();
     form.append("file", file);
     const result = await knowledgeRequest("/api/knowledge/upload", {method:"POST", body:form});
-    knowledgeNotice(file.name + " added. " + result.chunks_created + " searchable sections created.");
+    knowledgeNotice(file.name + " added. " + result.chunks_created + " searchable sections created." + (result.semantic_indexed ? " Semantic index ready." : " Keyword search ready; add an embedding provider to enable meaning-based search."));
     await refreshKnowledgeDocuments();
   } catch (error) { knowledgeNotice(error.message, true); }
   finally { $("#addResource").disabled = false; event.target.value = ""; }
@@ -369,6 +369,9 @@ $("#knowledgeSearchForm")?.addEventListener("submit", async event => {
       results.append(empty);
       return;
     }
+    const modeLabel = document.createElement("small");
+    modeLabel.textContent = data.search_mode === "hybrid" ? "Meaning + keyword search" : "Keyword search";
+    results.append(modeLabel);
     data.results.forEach(item => {
       const card = document.createElement("article");
       card.className = "knowledge-result";
@@ -487,7 +490,7 @@ async function refreshKnowledgeStatus() {
   try {
     const response = await fetch(API_BASE_URL + "/api/knowledge/status");
     const data = await response.json();
-    target.textContent = data.upload_enabled ? "Connected" : "Database setup required";
+    target.textContent = !data.upload_enabled ? "Database setup required" : (data.semantic_search ? "Connected · semantic + keyword search" : "Connected · keyword search; embeddings not configured");
   } catch {
     target.textContent = "Backend not connected";
   }
