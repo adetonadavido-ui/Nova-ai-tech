@@ -131,7 +131,7 @@ def extract_entity_candidates(text: str) -> dict:
 
 
 def build_multi_agent_research_blueprint(query: str, evidence_count: int = 0) -> dict:
-    """Describe specialist workstreams; these are roles, not parallel model agents."""
+    """Describe optional same-model specialist calls and their review roles."""
     clean = _clean_text(query)
     roles = [
         ("planner", "Define scope, output and constraints."),
@@ -144,10 +144,11 @@ def build_multi_agent_research_blueprint(query: str, evidence_count: int = 0) ->
     if len(clean) < 120 and evidence_count == 0:
         roles = [roles[0], roles[2], roles[4], roles[5]]
     return {
-        "schema": "nova-multi-agent-blueprint-v3.0",
+        "schema": "nova-multi-agent-blueprint-v3.4",
         "coordination_id": str(uuid4()),
-        "execution_mode": "single_model_sequential_specialist_roles",
-        "parallel_agents_running": False,
+        "execution_mode": "opt_in_concurrent_specialist_calls",
+        "parallel_agents_running": "only_when_runtime_setting_enabled",
+        "model_diversity": False,
         "workstreams": [
             {"role": role, "responsibility": task, "status": "planned"}
             for role, task in roles
@@ -155,7 +156,7 @@ def build_multi_agent_research_blueprint(query: str, evidence_count: int = 0) ->
         "evidence_count_at_planning": max(0, int(evidence_count)),
         "merge_policy": "One synthesised response; preserve disagreements and cite evidence.",
         "limitations": [
-            "Specialist roles are orchestration prompts, not independent agent instances.",
+            "Specialists are separate calls to the same configured model, not independent model instances.",
             "No workstream is marked complete until its operation is recorded.",
         ],
     }
@@ -231,7 +232,7 @@ def build_advanced_intelligence_report(
         ),
         "architecture_status": {
             "orchestration": "implemented",
-            "independent_parallel_agents": "not_implemented",
+            "independent_parallel_agents": "not_implemented_same_model_calls_only",
             "semantic_knowledge_graph": "not_implemented",
             "automatic_memory_learning": "disabled",
             "production_approval": False,
@@ -248,8 +249,8 @@ def build_advanced_capability_status() -> dict:
             "knowledge_discovery": "lexical_diagnostics_only",
             "private_knowledge_graph_api": "implemented_schema_migration_required",
             "specialist_review_pipeline": "implemented_deterministic_diagnostics",
-            "multi_call_specialist_research": "implemented_opt_in_three_calls_same_model"
-            ,"independent_model_diversity": "not_implemented",
+            "multi_call_specialist_research": "implemented_opt_in_three_calls_same_model",
+            "independent_model_diversity": "not_implemented",
             "entity_identity_resolution": "not_implemented",
             "semantic_knowledge_graph_reasoning": "not_implemented",
             "persistent_user_memory_crud": "implemented_multi_item_user_controlled",
