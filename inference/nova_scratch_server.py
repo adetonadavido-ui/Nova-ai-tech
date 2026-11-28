@@ -49,6 +49,12 @@ def load_checkpoint():
         raise RuntimeError("Unsupported NOVA tokenizer format.")
     if tokenizer.get_vocab_size() != config.vocab_size:
         raise RuntimeError("Checkpoint vocabulary size does not match tokenizer.")
+    checkpoint_tokenizer_type = state.get("training_args", {}).get("tokenizer_type", "word")
+    loaded_tokenizer_type = "bpe" if tokenizer_data.get("format") == "nova-byte-bpe-v1" else "word"
+    if checkpoint_tokenizer_type != loaded_tokenizer_type:
+        raise RuntimeError(
+            "Checkpoint tokenizer type does not match tokenizer.json; restore the matching tokenizer."
+        )
     eos_id = tokenizer.token_to_id("<|eos|>")
 
 def require_auth(authorization: str | None):
