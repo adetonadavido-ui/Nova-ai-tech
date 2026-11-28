@@ -246,3 +246,37 @@ approval. Test the telemetry and dashboard with:
 ```bash
 python -m unittest discover -s training -p "test_runtime_*.py"
 ```
+
+
+## NOVA checkpoint registry and recovery
+
+Every scratch-pretraining and instruction-tuning checkpoint save is registered
+in the run's parent directory as `checkpoint-registry.jsonl`. Registry entries
+record the run root, relative checkpoint path, file size, registration time,
+and SHA-256. The registry is append-only and duplicate registrations are
+idempotent. Verification hashes files without loading or deserializing them.
+
+Verify all registered entries:
+
+```bash
+python training/checkpoint_registry.py --registry training/runs/<run>/checkpoint-registry.jsonl verify --all
+```
+
+Recover the newest intact registered checkpoint to a new, non-existing path:
+
+```bash
+python training/checkpoint_registry.py --registry training/runs/<run>/checkpoint-registry.jsonl recover-latest --destination training/recovery/restored.pt
+```
+
+Recovery never overwrites an existing destination and rechecks the copied
+file's hash. It does not deserialize the checkpoint or guarantee compatibility:
+use the normal tokenizer/configuration checks and evaluation before resuming.
+The orchestrator verifies the registry after training stages. Registry
+verification and file hashes establish integrity only, not model quality,
+safety, or production readiness.
+
+Tests:
+
+```bash
+python -m unittest discover -s training -p "test_checkpoint_registry.py"
+```
