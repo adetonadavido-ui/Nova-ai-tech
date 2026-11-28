@@ -51,7 +51,7 @@ def build_plan(query: str, use_knowledge: bool = False) -> dict:
     catalogue = {item["id"]: item for item in list_tools()}
     desired = ["knowledge_base"] if use_knowledge else []
     # The web tool is deliberately identified as unavailable to this backend.
-    if any(word in clean.casefold() for word in ("latest", "today", "current", "recent", "news", "price", "2026")):
+    if any(word in clean.casefold() for word in ("research", "latest", "today", "current", "recent", "news", "price", "2026", "web search", "search online", "look up", "sources", "source links")):
         desired.append("web_search")
     if any(word in clean.casefold() for word in ("code", "repository", "github", "debug", "program")):
         desired.append("code_workspace")
@@ -113,6 +113,9 @@ def make_evidence_ledger(sources: list[dict] | None = None) -> list[dict]:
             "source_type": str(source.get("match_type") or "reference"),
             "status": "retrieved",
             "content_used": bool(str(source.get("chunk_content") or "").strip()),
+            "source_url": str(source.get("source_url") or ""),
+            "domain": str(source.get("domain") or ""),
+            "permission_scope": str(source.get("permission_scope") or "shared_reference"),
         })
     return ledger
 
@@ -130,7 +133,7 @@ def build_assumption_ledger(query: str, plan: dict, ledger: list[dict]) -> list[
     lowered = query.casefold()
     if any(word in lowered for word in ("latest", "today", "current", "recent", "news", "price", "2026")):
         web_tool = planned.get("web_search")
-        if not web_tool or web_tool.get("execution") != "available":
+        if not web_tool or web_tool.get("execution") not in {"available", "executed"}:
             assumptions.append({
                 "id": f"assumption-{len(assumptions) + 1}",
                 "statement": "Time-sensitive claims cannot be independently verified by NOVA's backend in this run.",
