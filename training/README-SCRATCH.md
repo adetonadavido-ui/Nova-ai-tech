@@ -130,7 +130,7 @@ capacity beyond the host hardware.
 
 ## Research-run status
 
-A previous small CPU research experiment was executed against an earlier corpus version using the NOVA tokenizer/model design. Its checkpoint bundle is an experiment artifact, not a production release and not automatically installed in the hosted API. It is not a checkpoint trained on the current 21-document corpus. Run the repository trainer again to create a reproducible checkpoint for the current corpus.
+A previous small CPU research experiment was executed against an earlier corpus version using the NOVA tokenizer/model design. Its checkpoint bundle is an experiment artifact, not a production release and not automatically installed in the hosted API. It is not a checkpoint trained on the current 100-document corpus. Run the repository trainer again to create a reproducible checkpoint for the current corpus.
 
 ## Compute reality
 
@@ -501,3 +501,33 @@ CUDA allocated memory and checkpoint hashes. The offline dashboard displays
 the result when the comparison JSON is placed in the dashboard root. This
 metric is approximate and does not prove general language ability, factuality,
 safety or production readiness. The script never selects or activates a model.
+
+## NOVA training intelligence v0.3
+
+The append-only run telemetry can now be analysed by
+`training/regression_monitor.py`. It detects a latest validation-loss rise,
+a sustained rise across adjacent windows, and a possible train/validation gap.
+It is advisory only: it never interrupts training, selects a checkpoint,
+modifies weights, or approves a release.
+
+Run it after a completed or interrupted scratch run:
+
+```bash
+python training/regression_monitor.py \
+  --run-dir training/runs/<scratch-run> \
+  --output training/runs/<scratch-run>/regression-report.json
+```
+
+The central orchestrator automatically runs this monitor after scratch
+checkpoint compatibility validation and before checkpoint registration. Its
+report is included in the offline dashboard when present. A monitor warning
+requires human inspection; short runs and stochastic mini-batches can create
+noisy signals.
+
+Checkpoint recovery remains integrity-first: the artifact registry verifies
+SHA-256 before copying a recovery candidate and never overwrites an existing
+destination. The scratch trainer saves `last.pt` at each evaluation boundary
+and restores optimizer and random-number-generator state when resuming. A
+process killed between evaluation boundaries can lose progress since the
+previous checkpoint; choose a smaller `--eval-interval` when more frequent
+recovery points are important.
