@@ -123,7 +123,7 @@ class GenerationControlTokenTests(unittest.TestCase):
                     logits[0, -1, 2] = 100.0
                 return logits
 
-        original = (server.tokenizer, server.model, server.config, server.eos_id, server.DEVICE)
+        original = (server.tokenizer, server.model, server.config, server.eos_id, server.DEVICE, server.MIN_GENERATION_TOKENS)
         try:
             import torch
             server.tokenizer = FakeTokenizer()
@@ -131,11 +131,41 @@ class GenerationControlTokenTests(unittest.TestCase):
             server.config = type("Config", (), {"context_length": 16})()
             server.eos_id = 2
             server.DEVICE = torch.device("cpu")
+            server.MIN_GENERATION_TOKENS = 1
             answer = server.generate("hello", 8, 0.0, 1.0)
             self.assertEqual(answer, "OK")
             self.assertEqual(server.model.calls, 2)
         finally:
-            server.tokenizer, server.model, server.config, server.eos_id, server.DEVICE = original
+            (server.tokenizer, server.model, server.config, server.eos_id, server.DEVICE, server.MIN_GENERATION_TOKENS) = original
+
+    def test_server_generation_does_not_return_empty_on_immediate_eos_bias(self):
+        class FakeTokenizer:
+            def token_to_id(self, token):
+                return {"<|pad|>": 0, "<|bos|>": 1, "<|eos|>": 2, "<|unk|>": 3, "<|system|>": 4, "<|user|>": 5, "<|assistant|>": 6}.get(token)
+            def encode(self, text):
+                return [9]
+            def decode(self, ids):
+                return " ".join("word" for _ in ids)
+        class EosBiasedModel:
+            def __call__(self, input_ids):
+                import torch
+                logits = torch.zeros((1, input_ids.shape[1], 10))
+                logits[0, -1, 2] = 100.0
+                logits[0, -1, 8] = 10.0
+                return logits
+        original = (server.tokenizer, server.model, server.config, server.eos_id, server.DEVICE, server.MIN_GENERATION_TOKENS)
+        try:
+            import torch
+            server.tokenizer = FakeTokenizer()
+            server.model = EosBiasedModel()
+            server.config = type("Config", (), {"context_length": 16})()
+            server.eos_id = 2
+            server.DEVICE = torch.device("cpu")
+            server.MIN_GENERATION_TOKENS = 4
+            answer = server.generate("hello", 8, 0.0, 1.0)
+            self.assertEqual(answer, "word word word word")
+        finally:
+            (server.tokenizer, server.model, server.config, server.eos_id, server.DEVICE, server.MIN_GENERATION_TOKENS) = original
 
 
 if __name__ == "__main__":
