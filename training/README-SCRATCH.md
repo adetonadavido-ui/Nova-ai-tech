@@ -32,15 +32,9 @@ final held-out test set remain necessary.
 
 ## Current original corpus
 
-The repository now includes a six-document, project-authored starter corpus
-under `training/corpus/texts/` and its `corpus_manifest.json`. The manifest
-records project authorship, the project's use/consent basis, and file paths.
-This is a small engineering seed corpus, not a broad knowledge base and not a
-sufficient dataset for a capable general assistant. Expand it with original,
-reviewed material and retain provenance for every document.
+The repository now includes 17 original project-authored educational and technical documents under `training/corpus/texts/`, registered in `corpus_manifest.json`. The manifest records project authorship, the project's use/consent basis, and exact file paths. The collection is also connected to NOVA-Core's built-in retrieval index. This is a broader research seed, not an encyclopaedia or a sufficient dataset for a capable general assistant. Continue adding diverse, reviewed material and retain provenance for every document.
 
-Do not use private chats, personal records, credentials, copyrighted books,
-or scraped websites without a valid rights basis and appropriate consent.
+Do not use private chats, personal records, credentials, copyrighted books, or scraped websites without a valid rights basis and appropriate consent.
 
 ## Run a first CPU research experiment
 
