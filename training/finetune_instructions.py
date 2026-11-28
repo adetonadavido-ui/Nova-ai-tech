@@ -13,6 +13,7 @@ from nova_transformer import NOVATransformer, NOVATransformerConfig
 from nova_tokenizer import NOVATokenizer
 from nova_bpe_tokenizer import NOVABPETokenizer
 from compute_engine import select_device
+from runtime_telemetry import emit_event, verify_artifacts
 
 def sha256(path):
     h=hashlib.sha256()
@@ -137,12 +138,15 @@ def main():
             if improved: best=val
             row={"step":step,"train_loss":round(float(loss.item()),6),"validation_loss":round(val,6)}
             history.append(row); print(json.dumps(row),flush=True)
+            emit_event(a.output, "instruction_finetuning", "evaluation", **row)
             checkpoint={"model_state_dict":model.state_dict(),"optimizer_state_dict":optimizer.state_dict(),
                         "config":config.to_dict(),"tokenizer":"tokenizer.json","training_args":{"tokenizer_type":tokenizer_type},"step":step,
                         "best_validation_loss":best,"seed":a.seed,"base_checkpoint_sha256":sha256(a.base_checkpoint),
                         "train_sha256":sha256(a.train),"validation_sha256":sha256(a.validation)}
             torch.save(checkpoint,a.output/"last.pt")
             if improved: torch.save(checkpoint,a.output/"best.pt")
+            emit_event(a.output, "instruction_finetuning", "checkpoint_saved", step=step,
+                       best_validation_loss=best, artifacts=verify_artifacts(a.output, ("best.pt", "last.pt")) )
     shutil_copy=__import__("shutil").copy2
     shutil_copy(tok_path,a.output/"tokenizer.json")
     manifest={"stage":"supervised_instruction_finetuning","status":"completed_research_run",
@@ -154,8 +158,11 @@ def main():
       "training_args":{"batch_size":a.batch_size,"learning_rate":a.learning_rate,"eval_interval":a.eval_interval,"seed":a.seed},
       "torch_version":torch.__version__,"python_version":platform.python_version(),
       "best_validation_loss":best,"history":history,"elapsed_seconds":round(time.time()-started,2),
+      "artifacts":verify_artifacts(a.output),
       "limitations":["Small datasets do not establish general assistant capability.",
       "The final test set is not read by this trainer.","Human review and safety evaluation remain mandatory."]}
+    emit_event(a.output, "instruction_finetuning", "run_completed", step=a.steps,
+               best_validation_loss=best, artifacts=manifest["artifacts"])
     (a.output/"sft_manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
     print(f"Saved SFT checkpoint to {a.output}",flush=True)
 
