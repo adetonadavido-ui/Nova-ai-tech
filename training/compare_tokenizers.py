@@ -156,6 +156,7 @@ def run_benchmark(manifest_path: Path, corpus_root: Path, vocab_size: int,
     return {
         "schema": "nova-tokenizer-benchmark-v2",
         "environment": {"python": platform.python_version(), "platform": platform.platform()},
+        "source_manifest_sha256": hashlib.sha256(Path(manifest_path).read_bytes()).hexdigest(),
         "split": {
             "seed": seed, "validation_fraction": validation_fraction,
             "train_documents": len(train), "validation_documents": len(validation),
