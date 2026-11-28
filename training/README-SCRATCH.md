@@ -665,3 +665,29 @@ python -m unittest discover -s training -p "test_research_cycle_planner.py"
 ```
 
 The planner does not generate the examples, approve content, alter checkpoints, provision compute, or start training. The example count is a planning default, not an empirically optimised value. The central orchestrator includes this stage only when a held-out test evaluation is configured. A research proposal is not an approved dataset; reviewers must create original material separately and pass it through the dataset validation gates before any SFT run.
+
+
+## NOVA Experiment Management System v1.2
+
+The orchestrator now creates a unique experiment record at the start of every executed run. The record is saved as `experiment.json` in that run directory, while lifecycle events are appended to `training/runs/experiments.jsonl` (or the selected output directory's parent). Records include a stable configuration fingerprint, compatibility key, source-artifact SHA-256 values, run status, stage history, and failure details.
+
+Inspect or compare recorded experiments:
+
+```bash
+python training/experiment_manager.py --registry training/runs/experiments.jsonl list
+python training/experiment_manager.py --registry training/runs/experiments.jsonl compare --output training/runs/experiment-comparison.json
+```
+
+Mark stale running records as interrupted after inspecting the relevant run age:
+
+```bash
+python training/experiment_manager.py --registry training/runs/experiments.jsonl recover-stale --older-than-seconds 3600
+```
+
+Recovery only marks records as interrupted. It does not resume or restart training. Experiment comparisons group runs by declared compatible settings; they do not rank model quality or select checkpoints. Inspect each run's manifests, source hashes, evaluation reports, and review status before drawing conclusions. The registry is append-only, and each run has a separate current `experiment.json` status snapshot.
+
+Run the experiment manager tests with:
+
+```bash
+python -m unittest discover -s training -p "test_experiment_manager.py"
+```
