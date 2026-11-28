@@ -81,8 +81,8 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         plan.append(("research_demo_release_gate", command("release_gate.py",
             "--checkpoint", final_checkpoint, "--evaluation", evaluation,
             "--review", args.review.resolve(), "--output", out / "release-gate.json")))
-    plan.append(("checkpoint_registry_verify", command("checkpoint_registry.py",
-        "--registry", out / "checkpoint-registry.jsonl", "verify", "--all")))
+    plan.append(("checkpoint_registry_verify", command("checkpoint_artifact_registry.py",
+        "--registry", out / "checkpoint-artifact-registry.jsonl", "verify", "--all")))
     dashboard_dir = final_checkpoint.parent if final_checkpoint is not None else out
     plan.append(("run_dashboard", command("runtime_dashboard.py", "--run-dir", dashboard_dir,
         "--output", dashboard_dir / "dashboard.html")))
