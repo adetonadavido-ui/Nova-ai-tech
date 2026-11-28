@@ -225,3 +225,22 @@ additional provider usage or cost. The response reports a bounded
 For a local NOVA-Scratch runtime, the current configuration exposes one selected
 model, so no alternative is assumed. This mechanism is availability handling,
 not a quality-based model router.
+
+
+## NOVA v2.0 — Privacy-safe request monitoring
+
+Every HTTP response receives an `X-NOVA-Request-ID` correlation identifier.
+The middleware records only FastAPI route templates, HTTP status and request
+duration. It does not persist prompts, response bodies, authorization headers,
+query strings or client addresses.
+
+`GET /api/monitoring/summary` returns aggregate process-local request counts,
+server/client error counts, a bounded route summary, approximate latency
+percentiles and fallback counts. The in-memory window is bounded to 500
+requests by default and resets on process restart. It is not a durable audit
+log, distributed metric store or uptime/SLA monitor.
+
+Focused tests:
+
+    python -m unittest discover -s backend -p "test_request_telemetry.py"
+    python -m unittest discover -s backend -p "test_api_contracts.py"
