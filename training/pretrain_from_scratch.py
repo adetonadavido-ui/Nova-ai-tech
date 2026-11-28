@@ -242,6 +242,13 @@ def main():
             raise SystemExit("Resume corpus or document split differs from the original run; start a new versioned run.")
         if checkpoint.get("config") != config.to_dict():
             raise SystemExit("Resume config differs from checkpoint config; use the original architecture arguments.")
+        saved_args = checkpoint.get("training_args", {})
+        for key in ("vocab_size", "context", "width", "layers", "heads", "batch_size",
+                    "eval_interval", "learning_rate", "validation_fraction"):
+            if key in saved_args and saved_args[key] != getattr(args, key):
+                raise SystemExit(f"Resume setting {key} differs from the original run.")
+        if "device" in saved_args and saved_args["device"] != str(device):
+            raise SystemExit("Resume device differs from the original run; use the original device for reproducibility.")
         model.load_state_dict(checkpoint["model_state_dict"])
         optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
         scaler.load_state_dict(checkpoint.get("scaler_state_dict", {}))
