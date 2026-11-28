@@ -4,7 +4,8 @@ Reads only the supplied evaluation JSONL and writes predictions plus transparent
 simple metrics. Keyword hits/exact match are diagnostics, not a complete quality score.
 """
 from __future__ import annotations
-import argparse,json,time,hashlib
+import argparse,json,time,hashlib,re
+from datetime import date
 from pathlib import Path
 import torch
 from nova_transformer import NOVATransformer,NOVATransformerConfig
@@ -17,6 +18,43 @@ def sha256(path):
         for chunk in iter(lambda: stream.read(1024*1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def validate_evaluation_item(item, line_no, seen_ids):
+    """Reject unreviewed or malformed rows before any model inference."""
+    if not isinstance(item,dict):
+        raise ValueError(f"Evaluation line {line_no} must be a JSON object.")
+    eid=item.get("id")
+    if not isinstance(eid,str) or not eid.strip() or eid in seen_ids:
+        raise ValueError(f"Invalid/duplicate test id on line {line_no}")
+    if item.get("consent") is not True or item.get("review_status")!="approved":
+        raise ValueError(f"Test item {eid} must have consent=true and review_status=approved")
+    review=item.get("human_review")
+    if not isinstance(review,dict) or not isinstance(review.get("reviewer"),str) or not review["reviewer"].strip():
+        raise ValueError(f"Test item {eid} must include human_review.reviewer")
+    reviewed_at=review.get("reviewed_at")
+    if not isinstance(reviewed_at,str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",reviewed_at):
+        raise ValueError(f"Test item {eid} must include human_review.reviewed_at in YYYY-MM-DD format")
+    try:
+        date.fromisoformat(reviewed_at)
+    except ValueError as exc:
+        raise ValueError(f"Test item {eid} has an invalid human review date") from exc
+    messages=item.get("messages")
+    if not isinstance(messages,list) or not messages:
+        raise ValueError(f"Test item {eid}: messages must contain prompt-only messages")
+    for message in messages:
+        if not isinstance(message,dict) or message.get("role") not in {"system","user"} or not isinstance(message.get("content"),str):
+            raise ValueError(f"Test item {eid}: each prompt message must have a system/user role and string content")
+    category=item.get("category")
+    if not isinstance(category,str) or not category.strip():
+        raise ValueError(f"Test item {eid} must have a non-empty category")
+    expected=item.get("expected_contains",[])
+    if not isinstance(expected,list) or any(not isinstance(term,str) or not term.strip() for term in expected):
+        raise ValueError(f"expected_contains must be a list of non-empty strings for {eid}")
+    if not isinstance(item.get("reference_answer",""),str):
+        raise ValueError(f"reference_answer must be a string for {eid}")
+    seen_ids.add(eid)
+    return eid,messages,expected
 
 @torch.inference_mode()
 def generate(model,tokenizer,config,messages,max_new_tokens,device,min_new_tokens=4):
@@ -76,20 +114,15 @@ def main():
     rows=[]; ids=set(); exact=0; keyword_total=0; keyword_hit=0; nonempty=0
     for line_no,line in enumerate(a.test.read_text(encoding="utf-8").splitlines(),1):
         if not line.strip(): continue
-        item=json.loads(line); eid=item.get("id")
-        if not eid or eid in ids: raise SystemExit(f"Invalid/duplicate test id on line {line_no}")
-        ids.add(eid)
-        if item.get("consent") is not True or item.get("review_status")!="approved":
-            raise SystemExit(f"Test item {eid} must have consent=true and review_status=approved")
-        messages=item.get("messages")
-        if not isinstance(messages,list) or not messages or any(m.get("role")=="assistant" for m in messages):
-            raise SystemExit(f"Test item {eid}: messages must contain prompt only, no assistant answer")
+        try:
+            item=json.loads(line)
+            eid,messages,expected=validate_evaluation_item(item,line_no,ids)
+        except (json.JSONDecodeError,ValueError) as error:
+            raise SystemExit(str(error)) from error
         answer=generate(model,tokenizer,config,messages,a.max_new_tokens,device,a.min_new_tokens)
-        reference=str(item.get("reference_answer","")).strip()
+        reference=item.get("reference_answer","").strip()
         is_exact=bool(reference) and answer.casefold()==reference.casefold()
         exact+=int(is_exact)
-        expected=item.get("expected_contains",[])
-        if not isinstance(expected,list): raise SystemExit(f"expected_contains must be a list for {eid}")
         for term in expected:
             keyword_total+=1
             if str(term).casefold() in answer.casefold(): keyword_hit+=1
@@ -97,7 +130,8 @@ def main():
         rows.append({"id":eid,"category":item.get("category","unspecified"),"prediction":answer,
                      "reference_answer":reference,"exact_match":is_exact,
                      "expected_contains":expected,
-                     "expected_contains_found":[t for t in expected if str(t).casefold() in answer.casefold()]})
+                     "expected_contains_found":[t for t in expected if t.casefold() in answer.casefold()],
+                     "human_review":item["human_review"]})
     if not rows: raise SystemExit("Test file is empty")
     a.output.parent.mkdir(parents=True,exist_ok=True)
     report={"checkpoint":str(a.checkpoint),"checkpoint_sha256":sha256(a.checkpoint),
