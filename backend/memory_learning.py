@@ -50,7 +50,7 @@ def select_relevant_memory_items(
     """Select only active, user-enabled memory with lexical relevance to this request."""
     if not isinstance(max_items, int) or not 1 <= max_items <= MAX_CONTEXT_ITEMS:
         raise ValueError("Memory item limit is outside the supported range.")
-    if not isinstance(max_chars, int) or not 100 <= max_chars <= MAX_CONTEXT_CHARS:
+    if not isinstance(max_chars, int) or not 200 <= max_chars <= MAX_CONTEXT_CHARS:
         raise ValueError("Memory context size is outside the supported range.")
     query_terms = _terms(question[:8000])
     candidates = []
@@ -92,7 +92,7 @@ def select_relevant_memory_items(
             if row.get("status", "active") == "active" and row.get("use_in_chat") is True
         ),
         "context": context,
-        "selected_titles": [line.split("] ", 1)[-1].split(": ", 1)[0] for line in selected],
+        "selected_titles": selected_titles,
         "limitations": [
             "Selection uses lexical overlap, not semantic retrieval.",
             "Only items explicitly enabled for chat by the user are eligible.",
@@ -104,7 +104,7 @@ def select_relevant_memory_items(
 def build_feedback_learning_insights(records: list[dict] | None) -> dict:
     """Aggregate user-owned evaluation ratings without exposing feedback text or changing weights."""
     rows = (records or [])[:500]
-    rated = [row for row in rows if isinstance(row.get("user_rating"), int)]
+    rated = [row for row in rows if isinstance(row.get("user_rating"), int) and not isinstance(row.get("user_rating"), bool) and 1 <= row["user_rating"] <= 5]
     rating_counts = Counter(str(row["user_rating"]) for row in rated)
     completion_counts = Counter(
         str(row.get("completion_status", "unknown"))[:40] for row in rows
