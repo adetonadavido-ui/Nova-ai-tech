@@ -27,7 +27,7 @@ class OrchestratorPlanTests(unittest.TestCase):
             validation=Path("validation.jsonl"), test=Path("test.jsonl")))
         self.assertEqual([x[0] for x in plan], [
             "environment_preflight", "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
-            "scratch_checkpoint_compatibility", "sft_dataset_validation", "instruction_finetuning",
+            "scratch_checkpoint_compatibility", "training_regression_monitor", "sft_dataset_validation", "instruction_finetuning",
             "final_checkpoint_compatibility", "independent_heldout_evaluation",
             "evaluation_category_scorecard", "scratch_checkpoint_register",
             "final_checkpoint_register", "checkpoint_registry_verify",
@@ -68,8 +68,14 @@ class OrchestratorPlanTests(unittest.TestCase):
         plan = build_plan(self.args(pretrain=True))
         names = [name for name, _ in plan]
         self.assertIn("scratch_checkpoint_compatibility", names)
+        self.assertIn("training_regression_monitor", names)
         self.assertLess(names.index("scratch_checkpoint_compatibility"),
+                        names.index("training_regression_monitor"))
+        self.assertLess(names.index("training_regression_monitor"),
                         names.index("scratch_checkpoint_register"))
+        monitor = dict(plan)["training_regression_monitor"]
+        self.assertTrue(any(part.endswith("regression_monitor.py") for part in monitor))
+        self.assertTrue(any(part.endswith("training-regression-report.json") for part in monitor))
         self.assertLess(names.index("scratch_checkpoint_register"),
                         names.index("checkpoint_registry_verify"))
         validate = dict(plan)["scratch_checkpoint_compatibility"]
