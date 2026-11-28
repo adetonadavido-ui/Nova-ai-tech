@@ -325,7 +325,9 @@ async def chat(payload: ChatRequest, request: Request):
             f"Type: {row.get('match_type', 'reference')} | "
             f"URL: {row.get('source_url', 'private/shared knowledge')} | "
             f"Reliability signal: {research['source_assessments'][index]['reliability']['tier']}\n"
-            f"{row.get('chunk_content', '')}"
+            f"Page status: {(row.get('page_reading') or {}).get('status', 'not_applicable')} | "
+            f"Publication date: {(row.get('page_reading') or {}).get('published_date') or 'not found'}\n"
+            f"{row.get('research_content') or row.get('chunk_content', '')}"
             for index, row in enumerate(sources)
         )
         system_prompt += (
