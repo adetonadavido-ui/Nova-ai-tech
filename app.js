@@ -14,7 +14,8 @@ const projects = [];
 let authMode = "signin";
 let currentView = "home";
 let toastTimer;
-const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");\nlet selectedModel = "";
+const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");
+let selectedModel = "";
 
 function toast(message) {
   const el = $("#toast");
