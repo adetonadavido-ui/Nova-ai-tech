@@ -265,7 +265,7 @@ python training/checkpoint_artifact_registry.py --registry training/runs/checkpo
 Recover the newest intact registered checkpoint to a new, non-existing path:
 
 ```bash
-python training/checkpoint_registry.py --registry training/runs/<run>/checkpoint-registry.jsonl recover-latest --destination training/recovery/restored.pt
+python training/checkpoint_artifact_registry.py --registry training/runs/<run>/checkpoint-artifact-registry.jsonl recover-latest --destination training/recovery/restored.pt
 ```
 
 Recovery never overwrites an existing destination and rechecks the copied
