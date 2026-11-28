@@ -27,6 +27,7 @@ from compute_engine import select_device
 from runtime_telemetry import emit_event, verify_artifacts
 from checkpoint_artifact_registry import register_checkpoint
 from corpus_review_gate import validate_corpus_review
+from model_presets import get_preset, estimate_training_memory
 
 
 
@@ -47,7 +48,7 @@ def build_run_fingerprints(manifest_path, tokenizer_path, train_tokens_path,
                            validation_tokens_path, corpus_fingerprint, args, device):
     """Bind a run to its exact source manifest, split, tokenizer, token streams and settings."""
     stable_settings = {
-        "tokenizer_type": args.tokenizer, "vocab_size": args.vocab_size,
+        "preset": args.preset, "tokenizer_type": args.tokenizer, "vocab_size": args.vocab_size,
         "context": args.context, "width": args.width, "layers": args.layers,
         "heads": args.heads, "batch_size": args.batch_size,
         "eval_interval": args.eval_interval, "learning_rate": args.learning_rate,
@@ -266,7 +267,7 @@ def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step
         "step": step,
         "best_validation_loss": best,
         "seed": args.seed,
-        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer, "device": str(next(model.parameters()).device)},
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer, "preset": args.preset, "device": str(next(model.parameters()).device)},
         "corpus_fingerprint": corpus_fingerprint,
         "run_fingerprints": run_fingerprints,
         "python_rng_state": random.getstate(),
@@ -282,13 +283,17 @@ def main():
     parser.add_argument("--corpus", type=Path, default=Path("training/corpus"))
     parser.add_argument("--manifest", type=Path, default=Path("training/corpus/corpus_manifest.json"))
     parser.add_argument("--output", type=Path, default=Path("training/runs/nova-scratch-v0.0.5"))
-    parser.add_argument("--vocab-size", type=int, default=12000)
+    parser.add_argument("--preset", choices=["tiny", "small", "medium", "large"], default=None,
+                        help="Named NOVA architecture preset; explicit dimension flags override preset values.")
+    parser.add_argument("--allow-large-model", action="store_true",
+                        help="Acknowledge the large preset memory warning before allocating model weights.")
+    parser.add_argument("--vocab-size", type=int, default=None)
     parser.add_argument("--tokenizer", choices=["word", "bpe"], default="word", help="Tokenizer architecture; changing it requires a fresh run.")
     parser.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto")
-    parser.add_argument("--context", type=int, default=64)
-    parser.add_argument("--width", type=int, default=32)
-    parser.add_argument("--layers", type=int, default=1)
-    parser.add_argument("--heads", type=int, default=2)
+    parser.add_argument("--context", type=int, default=None)
+    parser.add_argument("--width", type=int, default=None)
+    parser.add_argument("--layers", type=int, default=None)
+    parser.add_argument("--heads", type=int, default=None)
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--steps", type=int, default=40, help="Total target steps, not additional steps on resume.")
     parser.add_argument("--eval-interval", type=int, default=10)
@@ -299,6 +304,25 @@ def main():
     parser.add_argument("--resume", type=Path, default=None, help="Resume from this run's last.pt checkpoint.")
     parser.add_argument("--max-unknown-rate", type=float, default=None, help="Optional maximum unknown-token rate across validation documents; abort above this threshold.")
     args = parser.parse_args()
+
+    defaults = {"vocab_size": 12000, "context": 64, "width": 32, "layers": 1, "heads": 2}
+    if args.preset:
+        selected = get_preset(args.preset)
+        defaults = {
+            "vocab_size": selected.vocab_size,
+            "context": selected.context_length,
+            "width": selected.width,
+            "layers": selected.layers,
+            "heads": selected.heads,
+        }
+    for name, value in defaults.items():
+        if getattr(args, name) is None:
+            setattr(args, name, value)
+
+    if args.preset == "large":
+        if not args.allow_large_model:
+            raise SystemExit("The large preset is approximately 1.3B parameters. Review the memory estimate and pass --allow-large-model only on suitable hardware.")
+        print(json.dumps({"large_model_memory_estimate": estimate_training_memory(get_preset("large"))}), flush=True)
 
     if min(args.vocab_size, args.context, args.width, args.layers, args.heads,
            args.batch_size, args.steps, args.eval_interval) < 1:
@@ -418,7 +442,7 @@ def main():
             raise SystemExit("Resume config differs from checkpoint config; use the original architecture arguments.")
         saved_args = checkpoint.get("training_args", {})
         for key in ("vocab_size", "context", "width", "layers", "heads", "batch_size",
-                    "eval_interval", "learning_rate", "validation_fraction", "seed", "deterministic", "max_unknown_rate", "tokenizer_type"):
+                    "eval_interval", "learning_rate", "validation_fraction", "seed", "deterministic", "max_unknown_rate", "tokenizer_type", "preset"):
             if key in saved_args and saved_args[key] != getattr(args, key):
                 raise SystemExit(f"Resume setting {key} differs from the original run.")
         if "device" in saved_args and saved_args["device"] != str(device):
@@ -527,7 +551,7 @@ def main():
         "train_documents": train_meta,
         "validation_documents": validation_meta,
         "total_target_steps": args.steps,
-        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer},
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer, "preset": args.preset},
         "best_validation_loss": best,
         "history_this_session": history,
         "elapsed_seconds_this_session": elapsed_seconds,
