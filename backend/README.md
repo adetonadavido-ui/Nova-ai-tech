@@ -244,3 +244,17 @@ Focused tests:
 
     python -m unittest discover -s backend -p "test_request_telemetry.py"
     python -m unittest discover -s backend -p "test_api_contracts.py"
+
+
+## NOVA v2.0 — Unified operations dashboard
+
+The static `frontend/monitoring.html` page uses `monitoring.js` to combine
+`/api/health`, `/api/system/diagnostics`, `/api/monitoring/summary`,
+`/api/readiness` and `/api/runtime/status`. It presents component statuses,
+runtime validation, readiness blockers, recent route counts, HTTP errors,
+approximate latency and model-fallback totals.
+
+The dashboard is read-only and uses DOM text nodes for returned values. It does
+not display prompts, answers, secrets, authorization headers, query strings or
+client IP addresses. Telemetry is process-local and bounded; no durable history,
+alert delivery, multi-instance aggregation or uptime guarantee is implied.
