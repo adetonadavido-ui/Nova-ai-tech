@@ -19,7 +19,7 @@ from tool_registry import list_tools
 from nova_core import resolve_runtime, build_system_prompt, runtime_public_status
 from runtime_diagnostics import inspect_runtime
 from context_manager import select_recent_messages
-from research_orchestrator import build_plan, make_evidence_ledger, build_synthesis_instructions, evaluation_record
+from research_orchestrator import build_plan, make_evidence_ledger, build_assumption_ledger, build_synthesis_instructions, evaluation_record
 from evaluation_store import persist_evaluation, list_evaluations, save_evaluation_feedback
 from model_registry import list_open_models, default_open_model, get_open_model
 
@@ -300,6 +300,7 @@ async def chat(payload: ChatRequest, request: Request):
         if memory_rows and memory_rows[0].get("summary", "").strip():
             memory_context = memory_rows[0]["summary"].strip()
     evidence = make_evidence_ledger(sources)
+    plan["assumption_ledger"] = build_assumption_ledger(latest_question, plan, evidence)
     system_prompt = build_system_prompt(payload.mode, MODES[payload.mode])
     system_prompt += "\n\n" + build_synthesis_instructions(plan, evidence)
     if memory_context:
