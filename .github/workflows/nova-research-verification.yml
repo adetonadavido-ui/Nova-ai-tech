@@ -1,14 +1,8 @@
 name: NOVA research verification
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "backend/**"
-      - "inference/**"
-      - "training/**"
-      - "requirements.txt"
-      - ".github/workflows/nova-research-verification.yml"
+  # CPU training and checkpoint experiments are intentionally manual so
+  # routine source commits never launch long-running research jobs.
   workflow_dispatch:
 
 concurrency:
