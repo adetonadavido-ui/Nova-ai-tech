@@ -132,8 +132,8 @@ python -m unittest discover -s backend -p "test_reasoning_planner.py"
 Chat responses include research.scientific_verification. The deterministic verifier checks
 only narrowly formatted arithmetic equalities explicitly written in an answer. Its
 standalone functions also provide safe AST-based arithmetic, a small dimension-aware SI
-conversion registry, and atom-count checks for simple chemical equations with element
-symbols and parentheses.
+conversion registry, ratio and percentage checks, and atom-count checks for simple
+chemical equations with element symbols and parentheses.
 
 The arithmetic evaluator does not use eval and rejects names, calls, attributes,
 unsupported syntax, oversized expressions and extreme exponents. Unit conversion refuses
