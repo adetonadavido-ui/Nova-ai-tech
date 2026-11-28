@@ -242,7 +242,7 @@ def build_advanced_intelligence_report(
 def build_advanced_capability_status() -> dict:
     """Report implementation maturity without implying missing infrastructure exists."""
     return {
-        "platform_version": "3.2",
+        "platform_version": "3.3",
         "capabilities": {
             "bounded_reasoning_plans": "implemented",
             "knowledge_discovery": "lexical_diagnostics_only",
@@ -251,9 +251,10 @@ def build_advanced_capability_status() -> dict:
             "independent_parallel_model_agents": "not_implemented",
             "entity_identity_resolution": "not_implemented",
             "semantic_knowledge_graph_reasoning": "not_implemented",
-            "persistent_user_memory_crud": "implemented_single_summary_user_controlled",
-            "memory_diagnostics": "implemented_limited",
+            "persistent_user_memory_crud": "implemented_multi_item_user_controlled",
+            "memory_diagnostics": "implemented_relevance_filtered_user_enabled_items",
             "truth_and_reliability_checks": "implemented_heuristic_diagnostics",
+            "feedback_learning_insights": "implemented_user_scoped_aggregate_only",
             "automatic_model_self_training": "disabled",
             "scratch_pretraining": "blocked_pending_independent_corpus_review",
             "production_model_release": "not_approved",
