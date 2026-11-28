@@ -1,0 +1,76 @@
+"""Retrieve NOVA-authored foundational reference passages without an external API.
+
+These documents are a small curated baseline, not an encyclopaedia or a substitute
+for current source verification. User documents remain separately authenticated.
+"""
+import math
+import re
+from pathlib import Path
+
+from knowledge import chunk_text
+
+ROOT = Path(__file__).resolve().parent / "knowledge_seed"
+TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_+-]{1,}", re.I)
+STOP_WORDS = {
+    "about", "after", "again", "also", "and", "are", "because", "been", "before",
+    "being", "between", "can", "could", "does", "each", "from", "have", "into",
+    "its", "just", "more", "most", "other", "our", "over", "same", "should",
+    "some", "such", "than", "that", "their", "them", "then", "there", "these",
+    "they", "this", "those", "through", "under", "very", "what", "when", "where",
+    "which", "while", "with", "would", "your",
+}
+
+
+def tokens(text: str) -> list[str]:
+    return [word.casefold() for word in TOKEN_RE.findall(text) if word.casefold() not in STOP_WORDS]
+
+
+def load_passages() -> list[dict]:
+    passages = []
+    if not ROOT.exists():
+        return passages
+    for path in sorted(ROOT.glob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for index, chunk in enumerate(chunk_text(text, chunk_size=1050, overlap=140)):
+            passages.append({
+                "chunk_id": f"builtin:{path.stem}:{index}",
+                "filename": f"NOVA Core Knowledge / {path.name}",
+                "chunk_content": chunk,
+                "_tokens": tokens(chunk),
+            })
+    return passages
+
+
+_PASSAGES = load_passages()
+
+
+def search_builtin(query: str, limit: int = 5) -> list[dict]:
+    query_terms = set(tokens(query))
+    if not query_terms or not _PASSAGES:
+        return []
+    document_frequency = {
+        term: sum(1 for passage in _PASSAGES if term in set(passage["_tokens"]))
+        for term in query_terms
+    }
+    average_length = sum(len(item["_tokens"]) for item in _PASSAGES) / max(1, len(_PASSAGES))
+    ranked = []
+    for passage in _PASSAGES:
+        words = passage["_tokens"]
+        if not words:
+            continue
+        counts = {term: words.count(term) for term in query_terms}
+        score = 0.0
+        for term, frequency in counts.items():
+            if not frequency:
+                continue
+            idf = math.log(1 + (len(_PASSAGES) - document_frequency[term] + 0.5) /
+                           (document_frequency[term] + 0.5))
+            denominator = frequency + 1.2 * (0.25 + 0.75 * len(words) / max(1, average_length))
+            score += idf * (frequency * 2.2) / denominator
+        if score > 0:
+            ranked.append((score, passage))
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    return [
+        {key: value for key, value in passage.items() if key != "_tokens"} | {"match_type": "builtin"}
+        for _, passage in ranked[:max(1, min(limit, 10))]
+    ]
