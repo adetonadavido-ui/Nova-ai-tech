@@ -32,7 +32,7 @@ One JSON object per line:
 {"id":"example-0001","messages":[{"role":"user","content":"Explain a prime number."},{"role":"assistant","content":"A prime number is an integer greater than 1 with exactly two positive factors: 1 and itself."}],"source":"Original NOVA project-authored example","license":"Original project content; permission for NOVA research use recorded","consent":true,"review_status":"approved"}
 ```
 
-Only use `review_status: approved` after a human has checked the answer, rights, safety and quality. Do not train on the template or on unreviewed generated answers. The assistant must have at least one answer in each training example. The model's current tokenizer is word-level; unknown words become the unknown token, so monitor vocabulary coverage.
+Only use `review_status: approved` after a human has checked the answer, rights, safety and quality. Do not train on the template or on unreviewed generated answers. The assistant must have at least one answer in each training example. The word-level tokenizer can emit unknown tokens for unseen words. The byte-level BPE option uses UTF-8 byte fallback and avoids unknown-token coverage gaps, but may produce longer sequences; compare both formats on the same held-out split.
 
 ## Test record
 
@@ -55,8 +55,10 @@ pip install -r training/requirements-scratch.txt
 Run pretraining with explicit settings and a fresh output directory:
 
 ```bash
-python training/pretrain_from_scratch.py --device cpu --context 64 --width 32 --layers 1 --heads 2 --batch-size 2 --steps 40 --seed 42 --output training/runs/pretrain-v0.0.4
+python training/pretrain_from_scratch.py --device cpu --context 64 --width 32 --layers 1 --heads 2 --batch-size 2 --steps 40 --seed 42 --output training/runs/nova-scratch-v0.0.5
 ```
+
+For an isolated byte-level BPE experiment, add `--tokenizer bpe --vocab-size 2000` and use a different fresh output directory.
 
 Validate the three SFT splits:
 
