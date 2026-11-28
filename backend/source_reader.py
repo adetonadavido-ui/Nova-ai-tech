@@ -20,9 +20,9 @@ import aiohttp
 
 MAX_PAGE_BYTES = 1_500_000
 MAX_REDIRECTS = 3
-MAX_PAGES = 8
+MAX_PAGES = 6
 MAX_CONCURRENCY = 3
-MAX_PASSAGES = 6
+MAX_PASSAGES = 4
 MAX_PAGE_TEXT = 12_000
 ALLOWED_TYPES = {"text/html", "application/xhtml+xml", "text/plain"}
 BLOCK_TAGS = {"p", "li", "h1", "h2", "h3", "h4", "blockquote", "pre", "td"}
@@ -198,7 +198,7 @@ def _select_passages(blocks: list[str], query: str) -> list[str]:
     selected = []
     for _, _, block in scored[:MAX_PASSAGES]:
         if block not in selected:
-            selected.append(block)
+            selected.append(block[:1000])
     return selected
 
 
@@ -271,8 +271,8 @@ async def _read_one(session: aiohttp.ClientSession, row: dict, query: str, semap
                 "source_url": final_url,
                 "domain": host.lower(),
                 "search_snippet": fallback,
-                "chunk_content": "\n\n".join(passages)[:7000],
-                "research_content": "\n\n".join(passages)[:7000],
+                "chunk_content": "\n\n".join(passages)[:4200],
+                "research_content": "\n\n".join(passages)[:4200],
                 "page_reading": {
                     "status": "full_page_read",
                     "page_title": parser_title[:300] or str(row.get("filename") or "")[:300],
