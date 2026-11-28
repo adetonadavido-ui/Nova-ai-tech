@@ -47,6 +47,14 @@ def main() -> int:
     if config.get("peft_type") != "LORA":
         print("Only PEFT LoRA adapters are supported by this loader.", file=sys.stderr)
         return 1
+    adapter_base = config.get("base_model_name_or_path")
+    if adapter_base and adapter_base != expected_base:
+        print("Adapter config base model does not match the configured inference model.", file=sys.stderr)
+        return 1
+    rank = config.get("r", 16)
+    if not isinstance(rank, int) or rank < 1 or rank > 16:
+        print("Adapter rank exceeds the configured safe serving limit of 16.", file=sys.stderr)
+        return 1
     print(f"{name}|{adapter}")
 
 
