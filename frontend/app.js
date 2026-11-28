@@ -839,6 +839,26 @@ function renderResponseInsights(messageElement, data) {
   panel.append(evidenceDetail);
   const conflicts=Array.isArray(research.conflicts)?research.conflicts:[];
   if(research.citation_audit){const audit=research.citation_audit;const status=audit.status==="citations_present"?"Citation IDs linked to the evidence list":audit.status==="no_sources_available"?"No retrieved sources to cite":audit.status==="sources_available_but_not_cited"?"Sources were retrieved but the answer did not include inline citation IDs":"Some citation IDs do not match retrieved evidence";panel.append(makeElement("p","nova-metric-line",status));if(audit.unknown_ids&&audit.unknown_ids.length)panel.append(makeElement("p","nova-muted","Unmatched citation IDs: "+audit.unknown_ids.join(", ")));}
+  const claimCheck=research.claim_verification;
+  if(claimCheck&&Array.isArray(claimCheck.claims)){
+    const summary=claimCheck.summary||{};
+    const detail=makeElement("details","nova-insight-section");
+    detail.append(makeElement("summary","","Claim-level evidence checks ("+(claimCheck.claim_count||0)+")"));
+    detail.append(makeElement("p","nova-metric-line",(summary.supported||0)+" supported · "+(summary.partial||0)+" partial · "+(summary.needs_review||0)+" needs review · "+(summary.insufficient_or_uncited||0)+" insufficient/uncited"));
+    const list=makeElement("div","nova-assumption-list");
+    claimCheck.claims.forEach(claim=>{
+      const item=makeElement("article","nova-assumption-item");
+      item.append(makeElement("strong","","["+(claim.status||"unchecked").replaceAll("_"," ")+"] "+(claim.claim_id||"Claim")));
+      item.append(makeElement("p","",claim.text||""));
+      if(claim.citation_ids?.length)item.append(makeElement("small","nova-muted","Cited evidence: "+claim.citation_ids.join(", ")));
+      if(claim.reason)item.append(makeElement("small","nova-muted",claim.reason));
+      (claim.matched_evidence||[]).forEach(match=>item.append(makeElement("small","nova-source-id","Matched: "+(match.citation_id||"Evidence")+" · "+(match.source_name||"Source"))));
+      list.append(item);
+    });
+    detail.append(list);
+    (claimCheck.methodology||[]).forEach(note=>detail.append(makeElement("small","nova-muted",note)));
+    panel.append(detail);
+  }
   if(conflicts.length){const detail=makeElement("details","nova-insight-section");detail.append(makeElement("summary","","Possible source conflicts ("+conflicts.length+")"));const list=makeElement("div","nova-assumption-list");conflicts.forEach(conflict=>{const item=makeElement("article","nova-assumption-item");item.append(makeElement("strong","","Needs review · "+(conflict.topic||"Different claims")));(conflict.claims||[]).forEach(claim=>{item.append(makeElement("p","","["+(claim.citation_id||"Source")+"] "+(claim.source_name||"Source")+": "+(claim.claim||"")));if(claim.source_url&&/^https:\/\//i.test(claim.source_url)){const link=makeElement("a","nova-source-link","Open source ↗");link.href=claim.source_url;link.target="_blank";link.rel="noopener noreferrer";item.append(link);}});item.append(makeElement("small","",conflict.note||"Check context before concluding."));list.append(item);});detail.append(list);panel.append(detail);}
   if(Array.isArray(research.methodology)&&research.methodology.length){const detail=makeElement("details","nova-insight-section");detail.append(makeElement("summary","","How source reliability is assessed"));const list=makeElement("ul","nova-task-list");research.methodology.forEach(note=>list.append(makeElement("li","nova-task-item",note)));detail.append(list);panel.append(detail);}
   const multi=research.multi_stage||{}, batches=Array.isArray(multi.question_batches)?multi.question_batches:[], unresolved=Array.isArray(multi.unresolved_questions)?multi.unresolved_questions:[];
