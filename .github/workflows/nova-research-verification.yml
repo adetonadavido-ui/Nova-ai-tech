@@ -113,6 +113,16 @@ jobs:
             --tokenizer artifacts/nova-scratch-deep-cpu/tokenizer.json \
             --output artifacts/checkpoint-validation.json
 
+      - name: Diagnose first-token distribution for baseline and SFT candidate
+        env:
+          PYTHONPATH: training
+        run: |
+          python training/diagnose_generation.py \
+            --baseline artifacts/nova-scratch-deep-cpu/pretrain-best.pt \
+            --candidate artifacts/nova-scratch-deep-cpu/best.pt \
+            --tokenizer artifacts/nova-scratch-deep-cpu/tokenizer.json \
+            --output artifacts/first-token-diagnostics.json
+
       - name: Run multi-domain inference smoke test
         env:
           PYTHONPATH: training
