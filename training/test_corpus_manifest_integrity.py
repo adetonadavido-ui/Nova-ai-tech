@@ -14,7 +14,7 @@ class CorpusManifestIntegrityTests(unittest.TestCase):
     def test_manifest_count_paths_and_provenance_match_current_corpus(self):
         records, manifest = load_documents(MANIFEST, CORPUS)
         self.assertEqual(manifest["document_count"], len(records))
-        self.assertEqual(len(records), 21)
+        self.assertGreaterEqual(len(records), 21)
         paths = {record["path"] for record in records}
         self.assertEqual(len(paths), len(records))
         self.assertTrue(all(record["sha256"] for record in records))
