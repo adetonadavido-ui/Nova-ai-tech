@@ -691,3 +691,26 @@ Run the experiment manager tests with:
 ```bash
 python -m unittest discover -s training -p "test_experiment_manager.py"
 ```
+
+
+## NOVA Model Quality Intelligence v1.3
+
+The controller now runs `training/model_quality_intelligence.py` after held-out evaluation and category scorecard generation. It scans the selected run root for `evaluation.json` reports, validates checkpoint and test SHA-256 values, deduplicates checkpoint identities, and groups reports only when they use the same held-out test-file hash. It reports non-empty, exact-match, and expected-keyword rates, empty responses, repeated-response instances, category coverage, and metric deltas against the previous report path in each group.
+
+Run it independently:
+
+```bash
+python training/model_quality_intelligence.py \\
+  --root training/runs \\
+  --output training/runs/model-quality-intelligence.json
+```
+
+The offline dashboard displays the resulting history and regression signals. Report paths are sorted lexically, not inferred training timestamps; use chronologically meaningful run directory names when building a longitudinal history. Different held-out test hashes are kept separate. A single report is only a baseline. Exact-match and keyword metrics are weak signals, and a negative delta is a review prompt rather than proof of a regression. No checkpoint is ranked, selected, activated, or approved automatically.
+
+Tests:
+
+```bash
+python -m unittest discover -s training -p "test_model_quality_intelligence.py"
+python -m unittest discover -s training -p "test_runtime_dashboard.py"
+python -m unittest discover -s training -p "test_training_orchestrator.py"
+```
