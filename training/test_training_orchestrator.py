@@ -27,17 +27,19 @@ class OrchestratorPlanTests(unittest.TestCase):
             validation=Path("validation.jsonl"), test=Path("test.jsonl")))
         self.assertEqual([x[0] for x in plan], [
             "environment_preflight", "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
-            "sft_dataset_validation", "instruction_finetuning",
-            "independent_heldout_evaluation", "evaluation_category_scorecard",
-            "scratch_checkpoint_compatibility", "final_checkpoint_compatibility",
-            "scratch_checkpoint_register", "final_checkpoint_register",
-            "checkpoint_registry_verify", "model_lineage_index", "model_version_comparison", "run_dashboard"])
+            "scratch_checkpoint_compatibility", "sft_dataset_validation", "instruction_finetuning",
+            "final_checkpoint_compatibility", "independent_heldout_evaluation",
+            "evaluation_category_scorecard", "scratch_checkpoint_register",
+            "final_checkpoint_register", "checkpoint_registry_verify",
+            "model_lineage_index", "model_version_comparison", "run_dashboard"])
 
     def test_standalone_test_evaluation_is_included(self):
         plan = build_plan(self.args(base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
-        self.assertEqual(plan[3][0], "independent_heldout_evaluation")
-        self.assertEqual(plan[4][0], "evaluation_category_scorecard")
-        self.assertEqual(plan[-4][0], "checkpoint_registry_verify")
+        self.assertEqual(plan[3][0], "base_checkpoint_compatibility")
+        self.assertEqual(plan[4][0], "independent_heldout_evaluation")
+        self.assertEqual(plan[5][0], "evaluation_category_scorecard")
+        self.assertEqual(plan[6][0], "base_checkpoint_register")
+        self.assertEqual(plan[7][0], "checkpoint_registry_verify")
         self.assertEqual(plan[-3][0], "model_lineage_index")
         self.assertEqual(plan[-2][0], "model_version_comparison")
         self.assertEqual(plan[-1][0], "run_dashboard")
@@ -46,8 +48,12 @@ class OrchestratorPlanTests(unittest.TestCase):
     def test_category_scorecard_follows_heldout_evaluation(self):
         plan = build_plan(self.args(base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
         names = [name for name, _ in plan]
+        self.assertLess(names.index("base_checkpoint_compatibility"),
+                        names.index("independent_heldout_evaluation"))
         self.assertLess(names.index("independent_heldout_evaluation"),
                         names.index("evaluation_category_scorecard"))
+        self.assertLess(names.index("evaluation_category_scorecard"),
+                        names.index("base_checkpoint_register"))
         scorecard = dict(plan)["evaluation_category_scorecard"]
         self.assertIn("evaluation_suite.py", scorecard)
         self.assertIn("evaluation-scorecard.json", scorecard)
@@ -94,6 +100,10 @@ class OrchestratorPlanTests(unittest.TestCase):
             pretrain=True, train=Path("train.jsonl"),
             validation=Path("validation.jsonl"), test=Path("test.jsonl")))
         names = [name for name, _ in plan]
+        self.assertLess(names.index("scratch_checkpoint_compatibility"),
+                        names.index("sft_dataset_validation"))
+        self.assertLess(names.index("final_checkpoint_compatibility"),
+                        names.index("independent_heldout_evaluation"))
         self.assertLess(names.index("final_checkpoint_compatibility"),
                         names.index("final_checkpoint_register"))
         self.assertLess(names.index("final_checkpoint_register"),
