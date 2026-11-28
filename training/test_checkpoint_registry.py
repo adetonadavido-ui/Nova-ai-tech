@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from checkpoint_artifact_registry import register_checkpoint, load_registry, verify_record, recover_latest
+from checkpoint_artifact_registry import register_checkpoint, load_registry, verify_record, recover_latest, verify_all
 
 class CheckpointRegistryTests(unittest.TestCase):
     def test_register_verify_and_recover_latest(self):
@@ -29,6 +29,18 @@ class CheckpointRegistryTests(unittest.TestCase):
             self.assertFalse(verify_record(record)["verified"])
             with self.assertRaises(ValueError):
                 recover_latest(registry, root / "restored.pt")
+
+    def test_verify_all_reports_tampered_artifacts_as_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            checkpoint = root / "best.pt"
+            checkpoint.write_bytes(b"original")
+            registry = root / "registry.jsonl"
+            register_checkpoint(checkpoint, registry)
+            checkpoint.write_bytes(b"tampered")
+            result = verify_all(registry)
+            self.assertEqual(result["status"], "integrity_failure")
+            self.assertEqual(result["failed_count"], 1)
 
     def test_duplicate_registration_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
