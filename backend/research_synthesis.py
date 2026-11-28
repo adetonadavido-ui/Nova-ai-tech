@@ -189,3 +189,18 @@ def build_research_prompt(analysis: dict) -> str:
         "Research analysis for this response:\n"
         + json.dumps(analysis, ensure_ascii=False)
     )
+
+
+
+def audit_answer_citations(answer: str, analysis: dict) -> dict:
+    """Check whether model citation markers map to evidence returned to the caller."""
+    cited = sorted(set(re.findall(r"\[(E\d+)\]", answer or "")))
+    known = {str(item.get("citation_id")) for item in analysis.get("source_assessments", [])}
+    unknown = [item for item in cited if item not in known]
+    return {
+        "status": "unknown_citation_ids" if unknown else ("citations_present" if cited else ("no_sources_available" if not known else "sources_available_but_not_cited")),
+        "cited_ids": cited,
+        "unknown_ids": unknown,
+        "available_ids": sorted(known),
+        "note": "This checks citation-ID traceability only; it does not prove that a cited source supports the nearby sentence.",
+    }
