@@ -8,6 +8,6 @@ A transformer uses attention to combine information from different token positio
 
 The model begins with initial weights. In training from scratch, those weights are randomly initialised and adjusted using the training corpus. An optimiser such as AdamW updates parameters based on gradients. A validation set is kept separate from the training examples so the team can estimate performance on unseen documents. A final test set should remain untouched until model choices are complete.
 
-A lower training loss does not automatically mean that a model is useful, factual, safe, or fair. A model can memorise a small corpus. It can also produce fluent statements that are incorrect. Evaluation should include held-out tasks, factual checks, privacy tests, robustness tests, and human review. Results should be reported with methods and limitations.
+A lower training loss does not automatically mean that a model is useful, factual, safe, or fair. A model can memorise a small corpus. It can also produce fluent statements that are incorrect. Evaluation should include held-out tasks, factual checks, privacy tests, robustness tests, and human review.
 
 Pretraining is not the same as instruction tuning. Pretraining teaches statistical continuation patterns. Instruction tuning uses reviewed examples of requests and helpful responses to encourage task-following behaviour. Safety evaluation and deployment controls are additional responsibilities. A small model trained on a small corpus is a research experiment, not a replacement for a mature general-purpose assistant.
