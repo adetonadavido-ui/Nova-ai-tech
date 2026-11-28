@@ -37,10 +37,10 @@ class OrchestratorPlanTests(unittest.TestCase):
         plan = build_plan(self.args(base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
         self.assertEqual(plan[3][0], "independent_heldout_evaluation")
         self.assertEqual(plan[4][0], "evaluation_category_scorecard")
-        self.assertEqual(plan[-6][0], "checkpoint_registry_verify")
-        self.assertEqual(plan[-5][0], "model_lineage_index")
-        self.assertEqual(plan[-4][0], "model_version_comparison")
-        self.assertEqual(plan[-3][0], "run_dashboard")
+        self.assertEqual(plan[-4][0], "checkpoint_registry_verify")
+        self.assertEqual(plan[-3][0], "model_lineage_index")
+        self.assertEqual(plan[-2][0], "model_version_comparison")
+        self.assertEqual(plan[-1][0], "run_dashboard")
 
 
     def test_category_scorecard_follows_heldout_evaluation(self):
