@@ -23,7 +23,10 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
     manifest = args.manifest.resolve()
     audit = out / "corpus-audit.json"
     comparison = out / "tokenizer-comparison.json"
+    needs_torch = args.pretrain or bool(args.train or args.validation)
     plan = [
+        ("environment_preflight", command("preflight.py", "--corpus", corpus, "--manifest", manifest,
+             "--output", out / "preflight-report.json", *(["--needs-torch"] if needs_torch else []))),
         ("corpus_audit", command("audit_corpus.py", "--corpus", corpus, "--manifest", manifest,
              "--output", audit, "--vocab-size", args.vocab_size, "--seed", args.seed,
              "--validation-fraction", args.validation_fraction)),
