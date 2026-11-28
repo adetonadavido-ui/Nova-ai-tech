@@ -109,6 +109,7 @@ class _PageParser(HTMLParser):
         self.title_parts = []
         self.meta = {}
         self.blocks = []
+        self._total_block_chars = 0
         self._title = False
         self._skip = 0
         self._block_tag = None
@@ -157,8 +158,11 @@ class _PageParser(HTMLParser):
 
     def _flush(self):
         value = " ".join(self._block_parts).strip()
-        if len(value) >= 35:
-            self.blocks.append(value[:1800])
+        if len(value) >= 35 and len(self.blocks) < 2000 and self._total_block_chars < MAX_PAGE_TEXT:
+            bounded = value[:min(1200, MAX_PAGE_TEXT - self._total_block_chars)]
+            if len(bounded) >= 35:
+                self.blocks.append(bounded)
+                self._total_block_chars += len(bounded)
         self._block_tag = None
         self._block_parts = []
 
