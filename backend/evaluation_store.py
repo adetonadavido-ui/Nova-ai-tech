@@ -20,6 +20,7 @@ async def persist_evaluation(request: Request, record: dict) -> str | None:
             "workstream_count": record["workstream_count"],
             "connected_tool_count": record["connected_tool_count"],
             "evidence_count": record["evidence_count"],
+            "assumption_count": record["assumption_count"],
             "retrieved_evidence_count": record["retrieved_evidence_count"],
             "answer_characters": record["answer_characters"],
             "completion_status": record["completion_status"],
@@ -40,7 +41,7 @@ async def list_evaluations(request: Request) -> list[dict]:
         "GET",
         f"/rest/v1/nova_evaluation_records?owner_id=eq.{owner_id}"
         "&select=id,plan_id,model,complexity,planned_task_count,planned_tool_count,"
-        "connected_tool_count,evidence_count,retrieved_evidence_count,answer_characters,"
+        "connected_tool_count,evidence_count,assumption_count,retrieved_evidence_count,answer_characters,"
         "completion_status,user_rating,user_feedback,created_at&order=created_at.desc&limit=30",
         token,
     )
