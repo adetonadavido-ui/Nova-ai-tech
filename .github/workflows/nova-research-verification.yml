@@ -93,10 +93,12 @@ jobs:
           python training/sft_nova.py \
             --checkpoint artifacts/nova-scratch-deep-cpu/best.pt \
             --corpus training/corpus \
-            --steps 1500 \
+            --steps 2000 \
             --eval-interval 100 \
             --batch-size 4 \
-            --learning-rate 0.00005 \
+            --learning-rate 0.00002 \
+            --min-training-pairs 300 \
+            --min-validation-pairs 15 \
             --seed 42
 
       - name: Compare pretraining and instruction-tuned answers

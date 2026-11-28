@@ -49,6 +49,20 @@ Answer two.
         self.assertTrue(any(path.name.startswith("dialogue-") for path in train_files))
         self.assertEqual(len(validation_files), 2)
 
+    def test_large_corpus_holds_out_three_dialogue_documents(self):
+        files = [Path(f"doc-{i}.md") for i in range(100)]
+        for i in range(83):
+            files[i] = Path(f"dialogue-topic-{i}.md")
+        metadata = [{"path": str(path)} for path in files]
+        train_files, validation_files, _, _ = split_documents(
+            files, metadata, validation_fraction=0.10, seed=42
+        )
+        validation_dialogues = [
+            path for path in validation_files if path.name.startswith("dialogue-")
+        ]
+        self.assertGreaterEqual(len(validation_dialogues), 3)
+        self.assertTrue(any(path.name.startswith("dialogue-") for path in train_files))
+
     def test_encode_pair_masks_prompt_and_trains_answer_plus_eos(self):
         inputs, targets, mask = encode_pair(
             {"question": "What is a variable?", "answer": "A named storage location."},

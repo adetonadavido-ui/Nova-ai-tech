@@ -165,6 +165,7 @@ def main():
     )
     initial_validation_loss = evaluate(model, validation_examples, args.batch_size, device)
     best_validation_loss = initial_validation_loss
+    best_step = 0
     best_state = {key: value.detach().cpu().clone() for key, value in model.state_dict().items()}
     history = []
 
@@ -186,6 +187,7 @@ def main():
             print(json.dumps(row), flush=True)
             if validation_loss < best_validation_loss:
                 best_validation_loss = validation_loss
+                best_step = step
                 best_state = {
                     key: value.detach().cpu().clone()
                     for key, value in model.state_dict().items()
@@ -203,6 +205,7 @@ def main():
         "validation_dialogue_pairs": len(validation_pairs),
         "initial_validation_response_loss": initial_validation_loss,
         "best_validation_response_loss": best_validation_loss,
+        "best_step": best_step,
         "history": history,
         "objective": "cross-entropy only on assistant response tokens and EOS; user prompt tokens are masked",
     }
@@ -219,7 +222,8 @@ def main():
         "validation_dialogue_pairs": len(validation_pairs),
         "initial_validation_response_loss": initial_validation_loss,
         "best_validation_response_loss": best_validation_loss,
-        "steps": args.steps,
+        "best_step": best_step,
+        "steps_requested": args.steps,
     }
     (run_dir / "sft-report.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
