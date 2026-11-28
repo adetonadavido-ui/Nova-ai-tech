@@ -365,7 +365,7 @@ def main():
                     args.output / "best.pt", model, optimizer, scaler, config,
                     "tokenizer.json", step, best, args, corpus_fingerprint,
                 )
-            registry_path = args.output.parent / "checkpoint-registry.jsonl"
+            registry_path = args.output.parent / "checkpoint-artifact-registry.jsonl"
             for checkpoint_path in (args.output / "last.pt", args.output / "best.pt"):
                 if checkpoint_path.is_file():
                     registered = register_checkpoint(checkpoint_path, registry_path, args.output)
