@@ -144,6 +144,16 @@ async def hybrid_search(token: str, query: str, limit: int) -> list[dict]:
             fused[key]["similarity"] = row.get("similarity")
         else:
             fused[key] = {**row, "_rrf": 1.0 / (60 + rank), "match_type": "semantic"}
+    # Mix the shared, NOVA-authored foundation with the user's private library.
+    # Built-in passages are clearly labelled and never stored in a user's account.
+    from builtin_knowledge import search_builtin
+    for rank, row in enumerate(search_builtin(query, limit=min(limit * 2, 10)), start=1):
+        key = str(row.get("chunk_id"))
+        score = 1.0 / (60 + rank)
+        if key in fused:
+            fused[key]["_rrf"] += score
+        else:
+            fused[key] = {**row, "_rrf": score}
     ranked = sorted(fused.values(), key=lambda item: item["_rrf"], reverse=True)[:limit]
     for row in ranked:
         row.pop("_rrf", None)
