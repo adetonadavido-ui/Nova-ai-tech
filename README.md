@@ -193,3 +193,12 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - The response API returns a `research` object containing source assessments, conflict candidates, citation count, independent-domain count and methodology notes. The dashboard displays source signals and possible conflicts with links.
 - Public web results are still search snippets only; NOVA does not fetch arbitrary source pages or independently verify their full contents in this release. High-stakes claims need direct primary-source review.
 - This is deterministic source-analysis plus one configured model's synthesis pass, not a separate fact-checking model or parallel agent swarm. No tests, GitHub Actions, external provider checks or live deployment were run for this change.
+
+
+## Multi-Stage Research Agent
+- Public research requests are decomposed into up to three focused questions. Explicitly multi-part requests retain their question boundaries; broad single requests receive fact/background, evidence/primary-source, and disagreement/limitations angles.
+- NOVA runs one bounded search batch per question (up to four results per initial search), evaluates gaps, then performs at most two targeted follow-up searches (up to three results each). Search batches execute sequentially and use the existing public-web permission scope.
+- Results are deduplicated by stable URL-derived source ID while retaining question IDs, search stages and query provenance. The final evidence ledger assigns traceable citation IDs across the merged result set.
+- NOVA compares source overlap and possible conflict candidates across batches, distinguishes repeated sources from independent corroboration, and asks the model for a consolidated report organised by research question.
+- The API returns question batches, follow-up attempts, unresolved questions, cross-batch comparisons and a qualitative confidence assessment with explicit limitations. Confidence is capped at moderate because the web integration currently supplies snippets rather than verified full-page content.
+- Question decomposition is deterministic, not a separate planner-model call. Search loops are bounded to at most five searches. No tests, CI, live search-provider verification or deployment were run for this milestone.
