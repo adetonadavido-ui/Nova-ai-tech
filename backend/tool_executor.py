@@ -262,16 +262,24 @@ async def execute_selected_tools(request, plan: dict, query: str, use_knowledge:
                 "research_batches": research_batches,
             })
         elif tool_id == "knowledge_base":
-            if not use_knowledge:
-                tool["execution"] = "skipped"
-                tool["reason"] = "The user has not enabled Use my library for this request."
-                audit.append({"tool_id": tool_id, "permission": "read_own_knowledge", "authorized": False, "status": "skipped_user_choice"})
+            permissions = set(tool.get("permissions", []))
+            if "read_shared_core_knowledge" not in permissions:
+                tool["execution"] = "denied"
+                tool["reason"] = "The tool did not declare permission to read shared NOVA-Core knowledge."
+                audit.append({"tool_id": tool_id, "permission": "read_shared_core_knowledge", "authorized": False, "status": "denied"})
                 continue
-            try:
-                from knowledge_api import retrieve_knowledge_for_chat
-                knowledge_rows = await retrieve_knowledge_for_chat(request, query)
-                scope = "private_library_and_shared_core" if has_bearer else "shared_core_only"
-            except HTTPException:
+            if use_knowledge:
+                try:
+                    from knowledge_api import retrieve_knowledge_for_chat
+                    knowledge_rows = await retrieve_knowledge_for_chat(request, query)
+                    scope = "private_library_and_shared_core" if has_bearer else "shared_core_only"
+                except HTTPException:
+                    from builtin_knowledge import search_builtin
+                    knowledge_rows = search_builtin(query, limit=5)
+                    scope = "shared_core_only"
+            else:
+                # Shared NOVA-owned references are available by default. This path
+                # never reads a user's private library or requires sign-in.
                 from builtin_knowledge import search_builtin
                 knowledge_rows = search_builtin(query, limit=5)
                 scope = "shared_core_only"
@@ -282,14 +290,14 @@ async def execute_selected_tools(request, plan: dict, query: str, use_knowledge:
             tool["result_count"] = len(knowledge_rows)
             tool["permission_scope"] = scope
             tool["reason"] = (
-                "Retrieved the signed-in user's own private library plus shared core passages."
+                "Retrieved shared NOVA-Core references and the signed-in user's own library after explicit opt-in."
                 if scope == "private_library_and_shared_core"
-                else "Retrieved shared NOVA core knowledge only; no private library access was granted."
+                else "Retrieved shared NOVA-Core references only; private library access was not requested or granted."
             )
             audit.append({
-                "tool_id": tool_id, "permission": "read_own_knowledge",
-                "authorized": scope == "private_library_and_shared_core",
-                "scope": scope, "status": tool["execution"],
-                "result_count": len(knowledge_rows), "user_opt_in": True,
+                "tool_id": tool_id, "permission": "read_shared_core_knowledge",
+                "authorized": True, "scope": scope, "status": tool["execution"],
+                "result_count": len(knowledge_rows), "user_opt_in": use_knowledge,
+                "private_library_accessed": scope == "private_library_and_shared_core",
             })
     return sources, audit
