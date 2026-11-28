@@ -1,6 +1,6 @@
 import json, tempfile, unittest
 from pathlib import Path
-from review_corpus_documents import CHECKS, apply_reviews
+from review_corpus_documents import CHECKS, apply_reviews, build_template
 
 class ReviewCorpusTests(unittest.TestCase):
     def setUp(self):
@@ -23,6 +23,32 @@ class ReviewCorpusTests(unittest.TestCase):
             "reviewer":"Independent reviewer","reviewed_at":"2026-11-28T20:00:00Z",
             "checks":checks or {key:True for key in CHECKS},"notes":"Checked against trusted references and project review rubric."
         }]}
+    def test_review_template_includes_non_synthetic_corpus_documents(self):
+        (self.root / "reference.md").write_text("Original reference material", encoding="utf-8")
+        import hashlib
+        reference_hash = hashlib.sha256((self.root / "reference.md").read_bytes()).hexdigest()
+        manifest = {"documents": [
+            self.manifest["documents"][0],
+            {"path": "reference.md", "review_status": "project_owner_authorized_research_use", "human_reviewed": False},
+        ]}
+        packet = build_template(manifest)
+        self.assertEqual({row["path"] for row in packet["reviews"]}, {"dialogue.md", "reference.md"})
+        self.assertEqual(len(packet["reviews"]), 2)
+        self.assertIn(reference_hash, {row["sha256"] for row in packet["reviews"]})
+
+    def test_can_apply_review_to_non_synthetic_document(self):
+        (self.root / "reference.md").write_text("Original reference material", encoding="utf-8")
+        import hashlib
+        digest = hashlib.sha256((self.root / "reference.md").read_bytes()).hexdigest()
+        manifest = {"documents": [{"path": "reference.md", "review_status": "pending", "human_reviewed": False}]}
+        packet = {"reviews": [{
+            "path": "reference.md", "sha256": digest, "decision": "approve",
+            "reviewer": "Independent reviewer", "reviewed_at": "2026-11-28T20:00:00Z",
+            "checks": {key: True for key in CHECKS}, "notes": "Reviewed the complete document."
+        }]}
+        updated = apply_reviews(manifest, packet)
+        self.assertEqual(updated["documents"][0]["review_status"], "independently_human_reviewed")
+
     def test_approves_only_with_all_six_checks_and_records_audit_trail(self):
         updated=apply_reviews(self.manifest, self.packet())
         item=updated["documents"][0]
