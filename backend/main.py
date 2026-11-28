@@ -30,6 +30,7 @@ from reasoning_planner import build_reasoning_plan, audit_visible_result
 from scientific_verification import build_scientific_verification
 from memory_intelligence import build_memory_context
 from system_reliability import build_system_diagnostics
+from model_fallback import fallback_candidates, retryable_http_status, fallback_event
 from model_registry import list_open_models, default_open_model, get_open_model
 from builtin_knowledge import load_passages
 
@@ -53,6 +54,7 @@ class Settings(BaseSettings):
     nova_max_context_chars: int = 24000
     nova_max_output_tokens: int = 1200
     nova_build_commit: str = ""
+    nova_model_fallback_enabled: bool = False
 
 
 settings = Settings()
@@ -484,16 +486,48 @@ async def chat(payload: ChatRequest, request: Request):
         body["top_p"] = 0.8
     else:
         body["temperature"] = 0.4
+    fallback_attempts = []
+    candidates = fallback_candidates(
+        chosen_model, allowed, settings.nova_model_fallback_enabled
+    )
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(45.0, connect=10.0)) as client:
-            response = await client.post(url, headers=headers, json=body)
-            response.raise_for_status()
-            data = response.json()
+            data = None
+            for attempt_index, candidate_model in enumerate(candidates):
+                body["model"] = candidate_model
+                try:
+                    response = await client.post(url, headers=headers, json=body)
+                    response.raise_for_status()
+                    data = response.json()
+                    chosen_model = candidate_model
+                    break
+                except httpx.HTTPStatusError as exc:
+                    has_fallback = attempt_index + 1 < len(candidates)
+                    if not (has_fallback and retryable_http_status(exc.response.status_code)):
+                        raise
+                    reason = "rate_limited" if exc.response.status_code == 429 else "provider_unavailable"
+                    fallback_attempts.append(fallback_event(candidate_model, reason))
+                except httpx.TimeoutException:
+                    if attempt_index + 1 >= len(candidates):
+                        raise
+                    fallback_attempts.append(fallback_event(candidate_model, "timeout"))
+                except httpx.RequestError:
+                    if attempt_index + 1 >= len(candidates):
+                        raise
+                    fallback_attempts.append(fallback_event(candidate_model, "connection_error"))
+        if data is None:
+            raise ValueError("No model response was received")
         reply = data["choices"][0]["message"]["content"]
         if not isinstance(reply, str) or not reply.strip():
             raise ValueError("Empty model response")
         final_reply = reply.strip()
         research["memory_intelligence"] = research_memory_diagnostics
+        research["model_fallback"] = {
+            "enabled": settings.nova_model_fallback_enabled,
+            "used": bool(fallback_attempts),
+            "attempts": fallback_attempts,
+            "selected_model": chosen_model,
+        }
         research["citation_audit"] = audit_answer_citations(final_reply, research)
         research["claim_verification"] = verify_claims(final_reply, research, sources)
         research["evidence_verification"] = build_evidence_verification(
