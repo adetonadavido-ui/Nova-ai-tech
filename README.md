@@ -150,3 +150,15 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - `backend/context_manager.py` selects the newest contiguous conversation history that fits the configured character budget. The latest user message is retained, and older history is dropped first.
 - `NOVA_MAX_CONTEXT_CHARS` defaults to 24,000 characters; `NOVA_MAX_HISTORY_MESSAGES` defaults to 20 and `NOVA_MAX_MESSAGE_CHARS` defaults to 8,000. Character budgeting is a predictable safeguard, not an exact model-token calculation. System instructions, retrieved documents and saved memory are separate context and are not included in this history-only budget.
 - These additions are source-code changes only. They have not been runtime-tested or deployed in this milestone.
+
+
+## Research and Reasoning Orchestrator
+- `backend/research_orchestrator.py` builds a bounded plan for direct or multi-step requests, assigns workstreams (planner, decomposer, source selector, evidence auditor, synthesizer and reviewer), selects relevant integrations, and builds an evidence ledger from sources actually retrieved.
+- Workstreams are sequential roles performed by the configured chat model. They are not independent parallel agents and do not imply extra model instances.
+- `/api/chat` now returns additive `plan`, `evidence`, `evaluation` and optional `evaluation_record_id` fields alongside the existing reply and source list.
+- The Knowledge Base is selectable when the user enables **Use my library**. Web search, code workspace, calendar, file, and voice/vision integrations are still marked planned unless separately implemented; the planner may identify them but never fabricates execution or results.
+- Retrieved passages are tracked with source IDs, names, types and retrieval status. The model is instructed to separate evidence from assumptions and produce one consolidated response without exposing private chain-of-thought.
+- `backend/evaluation_store.py` stores aggregate process metrics for signed-in users. It does not store prompts or generated answers. Records are private through RLS in migration `backend/migrations/005_evaluation_records.sql`.
+- `GET /api/evaluations` lists the signed-in user's latest 30 records. `POST /api/evaluations/{id}/feedback` stores an optional 1–5 user rating and short feedback.
+- Evaluation metrics include task/workstream/tool/evidence counts and response length. They are process metrics, not an automatic factual-accuracy score. Human ratings and task-specific benchmarks are needed to judge answer quality.
+- Apply migration 005 to the dedicated NOVA Supabase project before expecting persistent evaluation history. Guest chats still receive an in-response evaluation summary but are not persisted.
