@@ -447,7 +447,7 @@ async def chat(payload: ChatRequest, request: Request):
         return ChatResponse(
             reply=final_reply,
             model=chosen_model,
-            sources=[{"filename": row.get("filename"), "chunk_id": row.get("chunk_id"), "match_type": row.get("match_type", "reference"), "url": row.get("source_url")} for row in sources],
+            sources=[{"filename": row.get("filename"), "chunk_id": row.get("chunk_id"), "match_type": row.get("match_type", "reference"), "url": row.get("source_url"), "retrieval_quality": row.get("retrieval_quality", {})} for row in sources],
             plan=plan,
             evidence=evidence,
             research=research,
