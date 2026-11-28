@@ -55,7 +55,7 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertLess(names.index("evaluation_category_scorecard"),
                         names.index("base_checkpoint_register"))
         scorecard = dict(plan)["evaluation_category_scorecard"]
-        self.assertIn("evaluation_suite.py", scorecard)
+        self.assertTrue(any(part.endswith("evaluation_suite.py") for part in scorecard))
         self.assertIn("evaluation-scorecard.json", scorecard)
 
     def test_existing_checkpoint_evaluation_requires_torch_preflight(self):
@@ -73,7 +73,7 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertLess(names.index("scratch_checkpoint_register"),
                         names.index("checkpoint_registry_verify"))
         validate = dict(plan)["scratch_checkpoint_compatibility"]
-        self.assertIn("validate_checkpoint.py", validate)
+        self.assertTrue(any(part.endswith("validate_checkpoint.py") for part in validate))
         register = dict(plan)["scratch_checkpoint_register"]
         self.assertIn("register", register)
         self.assertIn("best.pt", register)
@@ -118,6 +118,19 @@ class OrchestratorPlanTests(unittest.TestCase):
     def test_partial_sft_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
             build_plan(self.args(train=Path("train.jsonl")))
+
+
+    def test_test_only_input_is_evaluation_not_partial_sft(self):
+        plan = build_plan(self.args(
+            base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
+        names = [name for name, _ in plan]
+        self.assertIn("independent_heldout_evaluation", names)
+        self.assertNotIn("sft_dataset_validation", names)
+        self.assertNotIn("instruction_finetuning", names)
+
+    def test_validation_without_train_is_rejected_as_partial_sft(self):
+        with self.assertRaisesRegex(ValueError, "SFT requires all three files"):
+            build_plan(self.args(validation=Path("validation.jsonl"), test=Path("test.jsonl")))
 
     def test_sft_requires_a_checkpoint(self):
         with self.assertRaises(ValueError):
