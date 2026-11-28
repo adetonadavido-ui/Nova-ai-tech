@@ -273,3 +273,12 @@ does not require or create a GPU, but generation can be slow.
 Open `/monitoring.html` on the deployed NOVA service, or select **Control centre → System monitoring** in the workspace. The page refreshes operational snapshots every 30 seconds and can be refreshed manually. It combines API health, system diagnostics, model-runtime probe, readiness blockers and process-local request metrics.
 
 The dashboard is intentionally read-only. Request telemetry is bounded and process-local; it resets on restart and is not a distributed monitoring or alerting system. The page does not show prompts, model responses, provider credentials, authorization headers, query strings or client IP addresses. The monitoring endpoint exposes aggregate counters only; use hosting-provider access controls and private deployment settings when operating a non-public administrative environment.
+
+
+### Research workflow execution policy
+
+The long-running NOVA-Scratch research workflow is manual-dispatch only. Ordinary
+source commits run the lightweight reliability CI, not a CPU training job. This
+prevents accidental training runs and unnecessary hosted-runner usage. A manual
+research run must still pass the corpus, test, checkpoint and human-review gates;
+a completed training job alone does not approve a model for release.
