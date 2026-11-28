@@ -13,6 +13,25 @@ class EvidenceVerificationTests(unittest.TestCase):
         )
         self.assertEqual(result["claims"][0]["status"], "strong_lexical_alignment")
 
+    def test_citation_remains_attached_to_its_sentence(self):
+        sources = [
+            {"chunk_content": "The speed of light in vacuum is approximately 299792458 metres per second."},
+            {"chunk_content": "Plants use photosynthesis to convert light energy into chemical energy."},
+        ]
+        research = {"source_assessments": [
+            {"citation_id": "E1", "source_name": "Physics"},
+            {"citation_id": "E2", "source_name": "Biology"},
+        ]}
+        result = build_evidence_verification(
+            "The speed of light in vacuum is approximately 299792458 metres per second. [E1] "
+            "Plants use photosynthesis to convert light energy into chemical energy. [E2]",
+            sources, research,
+        )
+        self.assertEqual(result["claim_count"], 2)
+        self.assertEqual(result["claims"][0]["citation_ids"], ["E1"])
+        self.assertEqual(result["claims"][0]["status"], "strong_lexical_alignment")
+        self.assertEqual(result["claims"][1]["citation_ids"], ["E2"])
+
     def test_invalid_citation_detected(self):
         result = build_evidence_verification(
             "The speed of light in vacuum is a constant physical quantity. [E9]",
