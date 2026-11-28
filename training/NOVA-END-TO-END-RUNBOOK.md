@@ -95,6 +95,17 @@ python training/package_for_serving.py \\
 A failed gate blocks packaging. The gate is research-demo-only and cannot
 approve production.
 
+Before starting Docker, independently verify the copied package:
+
+```bash
+python training/verify_serving_package.py \
+  --package-dir training/runs/nova-first-research/serving-package
+```
+
+This rechecks the package file layout, tokenizer metadata, sizes and SHA-256
+hashes without loading the checkpoint. A successful result is an integrity
+check only; it is not an inference test or production approval.
+
 ## F. Build and start the local CPU inference service
 
 \`\`\`bash
