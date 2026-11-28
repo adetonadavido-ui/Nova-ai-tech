@@ -32,6 +32,26 @@ class EvaluationSuiteTests(unittest.TestCase):
         self.assertEqual(result["status"], "coverage_complete")
         self.assertIn("not a release approval", " ".join(result["limitations"]))
 
+    def test_default_taxonomy_matches_nova_draft_benchmark_domains(self):
+        from evaluation_suite import DEFAULT_CATEGORIES
+        expected = {
+            "artificial-intelligence",
+            "biology",
+            "chemistry",
+            "computing",
+            "databases",
+            "defensive-cybersecurity",
+            "engineering",
+            "environment",
+            "mathematics",
+            "networking",
+            "physics",
+            "privacy",
+            "statistics",
+            "technical-writing",
+        }
+        self.assertEqual(set(DEFAULT_CATEGORIES), expected)
+
     def test_duplicate_ids_are_rejected(self):
         report = self.report()
         report["predictions"].append(dict(report["predictions"][0]))
