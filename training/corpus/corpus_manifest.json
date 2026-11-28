@@ -4,37 +4,37 @@
   "corpus_status": "initial_original_research_corpus",
   "documents": [
     {
-      "path": "texts/computing-foundations.md",
+      "path": "computing-foundations.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true
     },
     {
-      "path": "texts/data-and-privacy.md",
+      "path": "data-and-privacy.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true
     },
     {
-      "path": "texts/mathematical-reasoning.md",
+      "path": "mathematical-reasoning.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true
     },
     {
-      "path": "texts/scientific-method.md",
+      "path": "scientific-method.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true
     },
     {
-      "path": "texts/software-engineering.md",
+      "path": "software-engineering.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true
     },
     {
-      "path": "texts/ai-model-basics.md",
+      "path": "ai-model-basics.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true
