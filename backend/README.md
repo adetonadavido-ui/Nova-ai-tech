@@ -259,3 +259,29 @@ The dashboard is read-only and uses DOM text nodes for returned values. It does
 not display prompts, answers, secrets, authorization headers, query strings or
 client IP addresses. Telemetry is process-local and bounded; no durable history,
 alert delivery, multi-instance aggregation or uptime guarantee is implied.
+
+## NOVA v3.0–v3.2 — Advanced Intelligence Architecture
+
+The chat response now includes bounded reasoning and knowledge diagnostics at
+`research.advanced_intelligence`, plus deterministic specialist review at
+`research.specialist_review`. The specialist pipeline runs evidence inventory,
+lexical coverage, entity-candidate review, claim-warning aggregation and visible
+output checks in sequence. These are deterministic software roles, not
+independent parallel LLM agents.
+
+The private knowledge graph API is mounted at `/api/graph`. It stores only
+explicitly submitted, user-scoped entity and relationship candidates with
+evidence notes and SHA-256 provenance digests. All new records start in
+`needs_review`; hashes do not prove source authenticity or truth.
+
+**Required setup:** apply `backend/migrations/007_private_knowledge_graph.sql`
+in the NOVA Supabase SQL editor before using the graph endpoints. A GitHub
+commit does not apply a database migration. See
+`backend/NOVA-V3.1-KNOWLEDGE-GRAPH.md`.
+
+Capability status is available at `GET /api/advanced/status`.
+
+Current boundaries: independent parallel model agents, semantic graph
+reasoning, automatic memory learning, and production model release are not
+implemented or approved. NOVA-Scratch pretraining remains blocked until its
+corpus passes the independent human-review gate.
