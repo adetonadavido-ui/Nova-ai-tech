@@ -106,10 +106,16 @@ def main() -> None:
     if args.action == "register":
         result = register_checkpoint(args.checkpoint, args.registry, args.run_root)
     elif args.action == "verify":
-        result = [dict(record, verification=verify_record(record)) for record in load_registry(args.registry)]
+        checks = [dict(record, verification=verify_record(record)) for record in load_registry(args.registry)]
+        failed = sum(1 for item in checks if not item["verification"]["verified"])
+        result = {"status": "verified" if failed == 0 else "integrity_failure",
+                  "verified_count": len(checks) - failed, "failed_count": failed,
+                  "records": checks}
     else:
         result = recover_latest(args.registry, args.destination)
     print(json.dumps(result, indent=2))
+    if args.action == "verify" and result["failed_count"]:
+        raise SystemExit(1)
 
 if __name__ == "__main__":
     main()
