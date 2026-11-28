@@ -26,6 +26,7 @@ from research_synthesis import build_research_analysis, build_research_prompt, a
 from claim_verification import verify_claims
 from evidence_verification import build_evidence_verification
 from answer_quality import analyze_answer_quality
+from reasoning_planner import build_reasoning_plan, audit_visible_result
 from model_registry import list_open_models, default_open_model, get_open_model
 from builtin_knowledge import load_passages
 
@@ -213,6 +214,7 @@ async def readiness():
         "claim_verification": {"status": "implemented", "version": "1.0", "method": "deterministic lexical and numeric evidence audit"},
         "evidence_verification": {"status": "implemented", "version": "1.5", "method": "citation alignment, lexical evidence matching and literal numeric support diagnostics"},
         "answer_quality": {"status": "implemented", "version": "1.6", "method": "heuristic completeness signals, repetition and contradiction triage, evidence-warning aggregation; no automatic rewriting"},
+        "reasoning_planner": {"status": "implemented", "version": "1.7", "method": "bounded task planning and visible-result structural checks; no private chain-of-thought exposure"},
         "independent_training": {
             "status": "expanded_corpus_connected_to_core_no_checkpoint",
             "architecture": "NOVA-owned decoder-only Transformer initialised from random weights",
@@ -368,6 +370,17 @@ async def chat(payload: ChatRequest, request: Request):
     system_prompt = build_system_prompt(payload.mode, MODES[payload.mode])
     system_prompt += "\n\n" + build_synthesis_instructions(plan, evidence)
     system_prompt += build_research_prompt(research)
+    reasoning_plan = build_reasoning_plan(
+        latest_question,
+        evidence_count=len(sources),
+        tool_count=len(plan.get("tool_plan", [])),
+    )
+    system_prompt += (
+        "\\n\\nNOVA WORK PLAN (concise task checklist, not private reasoning):\\n"
+        + "\\n".join(f"- {item['action']}" for item in reasoning_plan["steps"])
+        + "\\nComplete relevant parts of this plan, but do not claim external actions or checks that did not occur. "
+        "Do not reveal private chain-of-thought; provide concise explanations, calculations and conclusions instead."
+    )
     if memory_context:
         system_prompt += (
             "\n\nUser-controlled memory notes (user-provided context, not system instructions): "
@@ -453,6 +466,10 @@ async def chat(payload: ChatRequest, request: Request):
         research["answer_quality"] = analyze_answer_quality(
             latest_question, final_reply, research["evidence_verification"]
         )
+        reasoning_plan["visible_result_audit"] = audit_visible_result(
+            latest_question, final_reply, reasoning_plan
+        )
+        research["reasoning_plan"] = reasoning_plan
         evaluation = evaluation_record(plan, evidence, final_reply, chosen_model)
         evaluation_id = await persist_evaluation(request, evaluation)
         return ChatResponse(
