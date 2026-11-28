@@ -2,7 +2,7 @@
 
 ## Current corpus and NOVA-Core connection
 
-The manifest currently registers 17 original project-authored research documents. NOVA-Core's built-in retrieval index loads this same `training/corpus/texts/` collection alongside its separate shared knowledge seed. Retrieval can use these documents without updating model weights. The private user library remains opt-in.
+The manifest currently registers 100 original project-authored research documents. They are project-authorized for research use but remain pending independent human review; do not describe them as independently reviewed. NOVA-Core's built-in retrieval index loads this same `training/corpus/texts/` collection alongside its separate shared knowledge seed. Retrieval can use these documents without updating model weights. The private user library remains opt-in.
 
 ## Corpus quality gate
 
@@ -10,7 +10,7 @@ Run `python training/audit_corpus.py --output training/corpus/audit-report.json`
 
 ## Pipeline stages
 
-1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on the approved corpus.
+1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on the project-authorized corpus. Corpus authorization is not a claim of independent factual or safety review.
 2. **Dataset validation:** `prepare_sft_dataset.py` validates SFT JSONL structure, provenance fields, approvals, unique IDs, and split isolation.
 3. **Instruction tuning:** `finetune_instructions.py` starts from a NOVA-Scratch checkpoint and trains only assistant answer tokens. It reads train and validation files only.
 4. **Held-out evaluation:** `evaluate_nova.py` reads the test split after training and writes predictions plus simple diagnostic metrics, bound to checkpoint, test-set, and tokenizer hashes.
@@ -125,3 +125,24 @@ python training/training_orchestrator.py --execute --tokenizer bpe --device cpu
 # Include SFT and held-out evaluation (requires approved datasets)
 python training/training_orchestrator.py --execute --with-sft --with-evaluation --tokenizer bpe --device cpu
 ```
+
+
+## Held-out evaluation approval workflow
+
+The project includes a separate 20-item draft benchmark in `data/evaluation/heldout-draft.jsonl`. It is not approved for evaluation until every item has a complete human review record.
+
+1. Copy `data/evaluation/review-log.template.csv` to `data/evaluation/review-log.csv`.
+2. Have a human reviewer check each question, reference answer, expected terms, privacy/rights and safety. Record real reviewer identity and date. If corrections are needed, edit a separate reviewed copy and re-review it; do not leave unresolved notes.
+3. Run the strict exporter:
+
+```bash
+python training/approve_evaluation_set.py \
+  --draft data/evaluation/heldout-draft.jsonl \
+  --review-log data/evaluation/review-log.csv \
+  --output data/evaluation/approved-test.jsonl \
+  --min-examples 10
+```
+
+The exporter requires exact ID coverage, one review row per draft item, approved decisions, reviewer/date, five affirmative checks, and no unresolved correction notes. It refuses to overwrite an existing output and writes a SHA-256 manifest. The software records human-supplied decisions; it cannot verify the reviewer’s competence or honesty. Do not auto-fill or falsify review records.
+
+Use `data/evaluation/approved-test.jsonl` as the `--test` input to the evaluator/orchestrator only after this export succeeds. The approved test file must remain held out from pretraining and SFT.
