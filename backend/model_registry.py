@@ -6,6 +6,21 @@ provision GPU capacity, or enable an inference endpoint.
 
 OPEN_WEIGHT_MODELS = [
     {
+        "id": "nova-scratch",
+        "name": "NOVA-Scratch (independent research model)",
+        "publisher": "NovaTech",
+        "license": "NOVA project output; verify training-corpus rights before release",
+        "parameters": "config-dependent",
+        "modalities": ["text"],
+        "context_window": 512,
+        "role": "independent-research",
+        "status": "training-pipeline-ready-no-checkpoint",
+        "recommended_for": "Future NOVA-owned scratch pretraining experiments after corpus and GPU preparation.",
+        "serving_engines": ["NOVA scratch inference server"],
+        "model_card_url": "",
+        "notes": "Architecture and training/serving code are in this repository. No NOVA-Scratch weights have been trained or activated yet.",
+    },
+    {
         "id": "Qwen/Qwen3.8-27B",
         "name": "Qwen3.8-27B",
         "publisher": "Qwen",
