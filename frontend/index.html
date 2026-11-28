@@ -146,6 +146,24 @@
             <textarea id="memoryEditor" rows="7" maxlength="6000" placeholder="Example: I prefer beginner-friendly explanations, clear steps and practical examples. My current project is NOVA AI."></textarea>
             <div class="memory-actions"><button class="primary-button" id="saveMemory" type="button">Save memory</button><button class="secondary-button" id="clearMemory" type="button">Clear memory</button><span id="memoryStatus" class="muted-note">Sign in to load your private memory.</span></div>
           </div>
+          <div class="memory-card">
+            <div class="memory-heading"><div><b>Memory library</b><small>Save individual preferences, goals, projects and learning notes. New items stay out of chats until you enable them.</small></div><span class="status-chip">Private to you</span></div>
+            <form id="memoryItemForm" class="memory-item-form">
+              <label class="memory-label" for="memoryItemCategory">Category</label>
+              <select id="memoryItemCategory" required><option value="preference">Preference</option><option value="goal">Goal</option><option value="project">Project</option><option value="learning">Learning</option><option value="workflow">Workflow</option><option value="other">Other</option></select>
+              <label class="memory-label" for="memoryItemTitle">Title</label>
+              <input id="memoryItemTitle" maxlength="120" required placeholder="e.g. How I like to learn">
+              <label class="memory-label" for="memoryItemContent">Note</label>
+              <textarea id="memoryItemContent" rows="3" maxlength="1500" required placeholder="Write a short note you want to save. Do not include passwords, keys or sensitive information."></textarea>
+              <label class="memory-item-consent"><input id="memoryItemUseInChat" type="checkbox"> Allow NOVA to use this note when it is relevant in my chats</label>
+              <button class="primary-button" id="saveMemoryItem" type="submit">＋ Save memory item</button>
+            </form>
+            <div class="memory-item-heading"><b>Your memory items</b><button class="secondary-button" id="refreshMemoryItems" type="button">↻ Refresh</button></div>
+            <div id="memoryItemsList" class="memory-item-list"><p class="muted-note">Sign in to load your memory items.</p></div>
+            <div class="memory-item-heading"><b>Learning insights</b><button class="secondary-button" id="refreshLearningInsights" type="button">Refresh</button></div>
+            <div id="learningInsights" class="learning-insights"><p class="muted-note">Your private feedback summary will appear here after you sign in.</p></div>
+            <p class="muted-note">NOVA analyses your ratings but does not train itself on your conversations or change its model weights.</p>
+          </div>
           <button class="secondary-button" id="clearSessionData" type="button">Clear this session</button></div>
           <div class="settings-panel" id="settings-about"><h2>About NOVA AI</h2><p>NOVA is an AI assistant product by NovaTech.</p><div class="about-logo">✳ <b>NOVA AI</b></div><div class="setting-row"><div><b>Version</b><small>Early product preview</small></div><span>0.3</span></div><div class="setting-row"><div><b>Tagline</b><small>Think. Learn. Create.</small></div><span>NovaTech</span></div><div class="setting-row"><div><b>AI connection</b><small>Provider credentials and deployment required.</small></div><span class="status-chip">Not connected</span></div><a class="repo-link" href="https://github.com/adetonadavido-ui/Nova-ai-tech" target="_blank" rel="noreferrer">View source repository ↗</a></div>
         </div>
