@@ -22,9 +22,15 @@ Do not invent consent or mark unreviewed material approved.
 From the repository root, run the training and inference unit-test suites:
 
 ```bash
+python -m unittest discover -s backend -p "test_*.py"
 python -m unittest discover -s training -p "test_*.py"
 python -m unittest discover -s inference -p "test_*.py"
 ```
+
+The backend suite includes runtime-selection security tests. They verify
+that remote self-hosted endpoints require HTTPS and a long bearer secret,
+that credentials cannot be embedded in endpoint URLs, and that public
+diagnostics do not disclose endpoint addresses or secrets.
 
 A passing test suite checks the implemented software paths; it does not prove
 that a model has learned useful behaviour or is safe to deploy. Record the
