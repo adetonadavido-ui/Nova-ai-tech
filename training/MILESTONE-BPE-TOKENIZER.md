@@ -10,6 +10,15 @@
 - Updated the inference server to load either supported tokenizer format.
 - Kept tokenizer/checkpoint compatibility explicit: do not swap tokenizer files for existing checkpoints.
 
+## Vocabulary integrity hardening
+
+The tokenizer now reuses an existing token ID when distinct merge paths produce
+the same byte sequence. This keeps the model vocabulary contiguous and avoids
+unused embedding rows. Loading also validates the special-token metadata,
+base-byte count, hexadecimal merge pieces, merge ordering dependencies, and
+duplicate merge pairs. Regression tests cover duplicate outputs, vocabulary
+contiguity, invalid merge references, and incompatible metadata.
+
 ## Verification still required
 
 The GitHub source commits are not evidence that tests passed or that a model trained.
