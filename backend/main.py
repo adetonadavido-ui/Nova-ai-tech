@@ -28,6 +28,7 @@ from evidence_verification import build_evidence_verification
 from answer_quality import analyze_answer_quality
 from reasoning_planner import build_reasoning_plan, audit_visible_result
 from scientific_verification import build_scientific_verification
+from memory_intelligence import build_memory_context
 from model_registry import list_open_models, default_open_model, get_open_model
 from builtin_knowledge import load_passages
 
@@ -217,6 +218,7 @@ async def readiness():
         "answer_quality": {"status": "implemented", "version": "1.6", "method": "heuristic completeness signals, repetition and contradiction triage, evidence-warning aggregation; no automatic rewriting"},
         "reasoning_planner": {"status": "implemented", "version": "1.7", "method": "bounded task planning and visible-result structural checks; no private chain-of-thought exposure"},
         "scientific_verification": {"status": "implemented", "version": "1.8", "method": "safe arithmetic AST checks, explicit SI unit registry and simple chemical atom-count balance diagnostics"},
+        "memory_intelligence": {"status": "implemented", "version": "1.9", "method": "bounded user-controlled memory context, credential-pattern redaction and repeated-key conflict diagnostics; no automatic memory creation"},
         "independent_training": {
             "status": "expanded_corpus_connected_to_core_no_checkpoint",
             "architecture": "NOVA-owned decoder-only Transformer initialised from random weights",
@@ -358,7 +360,13 @@ async def chat(payload: ChatRequest, request: Request):
             user_token,
         )
         if memory_rows and memory_rows[0].get("summary", "").strip():
-            memory_context = memory_rows[0]["summary"].strip()
+            memory_report = build_memory_context(memory_rows[0]["summary"])
+            memory_context = memory_report["context"]
+            research_memory_diagnostics = memory_report
+        else:
+            research_memory_diagnostics = {"schema": "nova-memory-intelligence-v1.9", "included_chars": 0, "conflicts": []}
+    else:
+        research_memory_diagnostics = {"schema": "nova-memory-intelligence-v1.9", "included_chars": 0, "conflicts": []}
     evidence = make_evidence_ledger(sources)
     research = build_research_analysis(sources, evidence)
     multi_stage = next(
@@ -460,6 +468,7 @@ async def chat(payload: ChatRequest, request: Request):
         if not isinstance(reply, str) or not reply.strip():
             raise ValueError("Empty model response")
         final_reply = reply.strip()
+        research["memory_intelligence"] = research_memory_diagnostics
         research["citation_audit"] = audit_answer_citations(final_reply, research)
         research["claim_verification"] = verify_claims(final_reply, research, sources)
         research["evidence_verification"] = build_evidence_verification(
