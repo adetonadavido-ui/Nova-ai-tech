@@ -9,6 +9,7 @@ import hashlib
 import re
 import unicodedata
 from typing import Any
+from urllib.parse import urlparse
 
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_+-]{1,}", re.I)
 INJECTION_PATTERNS = (
@@ -44,7 +45,12 @@ def inspect_passage(query: str, row: dict, rank: int) -> dict:
     filename = _clean_text(row.get("filename") or row.get("source_name") or "Unlabelled source", 180)
     chunk_id = _clean_text(row.get("chunk_id") or row.get("id") or "", 180)
     source_url = row.get("source_url")
-    if not isinstance(source_url, str) or not source_url.startswith(("https://", "http://")):
+    try:
+        parsed_url = urlparse(source_url) if isinstance(source_url, str) else None
+        if (parsed_url is None or parsed_url.scheme not in {"https", "http"} or not parsed_url.hostname
+                or parsed_url.username or parsed_url.password):
+            source_url = None
+    except ValueError:
         source_url = None
     digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
     result = dict(row)
@@ -96,11 +102,15 @@ def evaluate_retrieval(expected: dict[str, list[str]], retrieved: dict[str, list
         raise ValueError("expected relevance labels are required")
     per_query = []
     for query_id, relevant in expected.items():
-        if not isinstance(query_id, str) or not isinstance(relevant, list) or not relevant:
+        if not isinstance(query_id, str) or not query_id.strip() or not isinstance(relevant, list) or not relevant:
             raise ValueError("Each query needs a non-empty list of relevant chunk IDs")
-        relevant_set = {str(item) for item in relevant}
+        if any(not isinstance(item, str) or not item.strip() for item in relevant):
+            raise ValueError("Relevant chunk IDs must be non-empty strings")
+        relevant_set = set(relevant)
         ranked = retrieved.get(query_id, []) if isinstance(retrieved, dict) else []
-        ranked = [str(item) for item in ranked[:k]]
+        if not isinstance(ranked, list) or any(not isinstance(item, str) or not item.strip() for item in ranked):
+            raise ValueError(f"Retrieved chunk IDs for {query_id} must be non-empty strings")
+        ranked = ranked[:k]
         hits = [index for index, item in enumerate(ranked, 1) if item in relevant_set]
         per_query.append({
             "query_id": query_id,
