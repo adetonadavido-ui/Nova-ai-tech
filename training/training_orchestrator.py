@@ -98,6 +98,9 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         if has_sft:
             learning_args.extend(["--dataset-manifest", out / "sft-dataset-manifest.json"])
         plan.append(("learning_intelligence_plan", command("learning_intelligence.py", *learning_args)))
+        plan.append(("research_cycle_proposal", command("research_cycle_planner.py",
+            "--learning-plan", out / "learning-intelligence-plan.json",
+            "--output", out / "research-cycle-proposal.json")))
 
     # Register every checkpoint participating in this run only after its
     # tokenizer/architecture compatibility gate has passed.
