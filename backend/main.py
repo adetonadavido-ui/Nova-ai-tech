@@ -25,6 +25,7 @@ from tool_executor import execute_selected_tools
 from research_synthesis import build_research_analysis, build_research_prompt, audit_answer_citations, attach_multi_stage_research
 from claim_verification import verify_claims
 from model_registry import list_open_models, default_open_model, get_open_model
+from builtin_knowledge import load_passages
 
 
 class Settings(BaseSettings):
@@ -202,16 +203,21 @@ async def readiness():
     elif not model_ready:
         blockers.append("The selected model endpoint has not passed its model-list validation.")
     if not knowledge_configured():
-        blockers.append("The NOVA private knowledge database is not connected.")
+        blockers.append("The NOVA private knowledge database is not connected; shared NOVA-Core references remain available.")
+    core_passages = load_passages()
+    scratch_documents = len({row.get("filename") for row in core_passages if row.get("collection") == "scratch-corpus"})
     return {
         "application": {"status": "running", "build_commit": settings.nova_build_commit or None},
         "claim_verification": {"status": "implemented", "version": "1.0", "method": "deterministic lexical and numeric evidence audit"},
         "independent_training": {
-            "status": "pipeline_prepared_no_checkpoint",
+            "status": "expanded_corpus_connected_to_core_no_checkpoint",
             "architecture": "NOVA-owned decoder-only Transformer initialised from random weights",
             "training_runner": "training/pretrain_from_scratch.py",
+            "corpus_manifest": "training/corpus/corpus_manifest.json",
+            "corpus_documents": scratch_documents,
+            "connected_to_nova_core": True,
             "checkpoint_available": False,
-            "note": "A reviewed corpus and CUDA cloud GPU run are still required; no model weights are claimed as trained.",
+            "note": "Original NOVA-Scratch documents are indexed by NOVA-Core retrieval. This does not mean the model weights have been trained; no checkpoint is claimed as available.",
         },
         "model_runtime": {"configured": runtime.configured, "validation": diagnostics},
         "knowledge_base": {"configured": knowledge_configured(), "semantic_search": knowledge_configured() and embeddings_configured()},
