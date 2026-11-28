@@ -91,7 +91,7 @@ create policy "NOVA graph relationships delete own"
     using ((select auth.uid()) = user_id);
 
 create or replace function public.nova_graph_touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = '' as $
 begin
     new.updated_at = now();
     return new;
