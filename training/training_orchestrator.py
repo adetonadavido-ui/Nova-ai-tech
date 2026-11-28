@@ -9,6 +9,7 @@ import json
 import subprocess
 import sys
 from datetime import datetime, timezone
+from runtime_telemetry import emit_event
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,10 +139,12 @@ def main() -> int:
     def save_manifest():
         run_manifest.write_text(json.dumps(run_record, indent=2) + "\n", encoding="utf-8")
     save_manifest()
+    emit_event(args.output_dir.resolve(), "orchestrator", "run_started", stage_count=len(plan))
     for index, (name, cmd) in enumerate(plan, 1):
         run_record["stages"][index-1]["status"] = "running"
         run_record["stages"][index-1]["started_at"] = datetime.now(timezone.utc).isoformat()
         save_manifest()
+        emit_event(args.output_dir.resolve(), "orchestrator", "stage_started", stage_name=name, command=cmd)
         print(f"\n[{index}/{len(plan)}] START {name}", flush=True)
         result = subprocess.run(cmd, cwd=ROOT, check=False)
         if result.returncode != 0:
@@ -151,6 +154,7 @@ def main() -> int:
             run_record["failed_stage"] = name
             run_record["finished_at"] = datetime.now(timezone.utc).isoformat()
             save_manifest()
+            emit_event(args.output_dir.resolve(), "orchestrator", "stage_failed", stage_name=name, return_code=result.returncode)
             print(json.dumps({"status": "stopped", "failed_stage": name,
                               "return_code": result.returncode,
                               "completed_stages": [entry["name"] for entry in run_record["stages"] if entry["status"] == "completed"],
@@ -160,10 +164,12 @@ def main() -> int:
         run_record["stages"][index-1]["return_code"] = 0
         run_record["stages"][index-1]["finished_at"] = datetime.now(timezone.utc).isoformat()
         save_manifest()
+        emit_event(args.output_dir.resolve(), "orchestrator", "stage_completed", stage_name=name, return_code=0)
         print(f"[{index}/{len(plan)}] PASS {name}", flush=True)
     run_record["status"] = "commands_completed"
     run_record["finished_at"] = datetime.now(timezone.utc).isoformat()
     save_manifest()
+    emit_event(args.output_dir.resolve(), "orchestrator", "run_completed", completed_stage_count=len(plan))
     print(json.dumps({"status": "pipeline_commands_completed",
                       "completed_stages": [name for name, _ in plan],
                       "manifest": str(run_manifest),
