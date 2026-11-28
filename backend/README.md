@@ -205,6 +205,7 @@ Supabase and is not a substitute for deployed end-to-end smoke tests.
 Run:
 
     python -m unittest discover -s backend -p "test_api_contracts.py"
+    python -m unittest discover -s backend -p "test_monitoring_dashboard.py"
     python -m unittest discover -s backend -p "test_system_reliability.py"
 
 
