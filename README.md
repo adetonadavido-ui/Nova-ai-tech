@@ -59,7 +59,7 @@ The hosted chat and embedding APIs use the hosted provider key. A chat model ID 
 - The provider API key and approved chat model still need to be configured privately before AI chat and embeddings can run.
 - Semantic indexing requires an embeddings model that returns exactly 1536 dimensions.
 - The re-index endpoint processes up to 500 missing sections per click; repeat until the remaining sections are indexed.
-- Projects, saved chat history, real background automations, web research and external tools are not fully implemented.
+- Projects and real background automations are not fully implemented. Public web research is best-effort through a fixed search provider; arbitrary page fetching and other external integrations remain unavailable.
 - The current backend rate limiter is in-memory and is not shared across multiple instances.
 - NOVA's orchestration and intelligence layer is NOVA-owned code, but this release does not contain NOVA-trained model weights.
 - Local mode only connects to an already-running compatible model server; it does not download or train a model automatically.
