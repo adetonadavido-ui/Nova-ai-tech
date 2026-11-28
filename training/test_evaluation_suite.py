@@ -42,6 +42,16 @@ class EvaluationSuiteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "predictions list"):
             build_scorecard({})
 
+    def test_duplicate_required_categories_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must be unique"):
+            build_scorecard(self.report(), required_categories=["science", "Science"])
+
+    def test_non_string_case_id_is_rejected(self):
+        report = self.report()
+        report["predictions"][0]["id"] = 123
+        with self.assertRaisesRegex(ValueError, "string id"):
+            build_scorecard(report)
+
 
 if __name__ == "__main__":
     unittest.main()
