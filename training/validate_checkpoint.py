@@ -54,11 +54,18 @@ def validate(checkpoint_path: Path, tokenizer_path: Path) -> dict:
         raise ValueError("Checkpoint width must be divisible by attention heads.")
 
     metadata = json.loads(tokenizer_path.read_text(encoding="utf-8"))
+    if not isinstance(metadata, dict):
+        raise ValueError("Tokenizer metadata root must be a dictionary.")
     fmt = metadata.get("format")
     if fmt == "nova-byte-bpe-v1":
         tokenizer = NOVABPETokenizer.from_file(tokenizer_path)
         tokenizer_type = "bpe"
     elif fmt == "nova-word-v1":
+        vocab = metadata.get("vocab")
+        if not isinstance(vocab, dict):
+            raise ValueError("Word tokenizer vocab must be a dictionary.")
+        if "<|unk|>" not in vocab:
+            raise ValueError("Word tokenizer is missing required token <|unk|>.")
         tokenizer = NOVATokenizer.from_file(tokenizer_path)
         tokenizer_type = "word"
     else:
