@@ -251,7 +251,7 @@ python -m unittest discover -s training -p "test_runtime_*.py"
 ## NOVA checkpoint registry and recovery
 
 Every scratch-pretraining and instruction-tuning checkpoint save is registered
-in the run's parent directory as `checkpoint-registry.jsonl`. Registry entries
+in the run's parent directory as `checkpoint-artifact-registry.jsonl`. Registry entries
 record the run root, relative checkpoint path, file size, registration time,
 and SHA-256. The registry is append-only and duplicate registrations are
 idempotent. Verification hashes files without loading or deserializing them.
@@ -259,7 +259,7 @@ idempotent. Verification hashes files without loading or deserializing them.
 Verify all registered entries:
 
 ```bash
-python training/checkpoint_registry.py --registry training/runs/<run>/checkpoint-registry.jsonl verify --all
+python training/checkpoint_artifact_registry.py --registry training/runs/<run>/checkpoint-registry.jsonl verify --all
 ```
 
 Recover the newest intact registered checkpoint to a new, non-existing path:
