@@ -172,7 +172,7 @@ def main():
     parser = argparse.ArgumentParser(description="Train NOVA-Scratch from random weights.")
     parser.add_argument("--corpus", type=Path, default=Path("training/corpus"))
     parser.add_argument("--manifest", type=Path, default=Path("training/corpus/corpus_manifest.json"))
-    parser.add_argument("--output", type=Path, default=Path("training/runs/nova-scratch-v0.0.3"))
+    parser.add_argument("--output", type=Path, default=Path("training/runs/nova-scratch-v0.0.4"))
     parser.add_argument("--vocab-size", type=int, default=12000)
     parser.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto")
     parser.add_argument("--context", type=int, default=64)
@@ -343,7 +343,7 @@ def main():
 
     manifest = {
         "model_name": "NOVA-Scratch",
-        "version": "0.0.3-research",
+        "version": "0.0.4-research",
         "initialisation": "random",
         "architecture": "decoder-only Transformer",
         "parameters": model.parameter_count(),
