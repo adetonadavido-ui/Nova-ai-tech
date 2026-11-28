@@ -68,6 +68,9 @@ def validate_and_export(draft_path: Path, review_path: Path, output_path: Path,
             raise ValueError(f"Draft item {item_id} has no prompt messages.")
         if any(not isinstance(m, dict) or m.get("role") == "assistant" for m in item["messages"]):
             raise ValueError(f"Draft item {item_id} must contain prompt-only messages.")
+        if any(m.get("role") not in {"system", "user"} for m in item["messages"]):
+            raise ValueError(f"Draft item {item_id} contains an unsupported prompt role.")
+        draft_by_id[item_id] = item
 
     with review_path.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
