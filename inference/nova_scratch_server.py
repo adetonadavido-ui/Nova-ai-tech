@@ -163,6 +163,13 @@ def generate(prompt: str, max_tokens: int, temperature: float, top_p: float) -> 
     for _ in range(max_tokens):
         context = input_ids[:, -config.context_length:]
         logits = model(context)[:, -1, :].float()
+        blocked_ids = [
+            tokenizer.token_to_id(token)
+            for token in ("<|pad|>", "<|bos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>")
+        ]
+        blocked_ids = [token_id for token_id in blocked_ids if token_id is not None and token_id != eos_id]
+        if blocked_ids:
+            logits[:, blocked_ids] = float("-inf")
         if temperature <= 0:
             next_id = torch.argmax(logits, dim=-1, keepdim=True)
         else:
