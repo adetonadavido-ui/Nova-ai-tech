@@ -6,7 +6,7 @@ model providers, Supabase, or other external services.
 import unittest
 
 from pydantic import ValidationError
-from main import app, ChatMessage, ChatRequest
+import asyncio\nfrom main import app, ChatMessage, ChatRequest, monitoring_summary
 
 
 class ApiRouteContractTests(unittest.TestCase):
@@ -29,6 +29,14 @@ class ApiRouteContractTests(unittest.TestCase):
             ("DELETE", "/api/memory"),
         }
         self.assertTrue(expected.issubset(routes))
+
+    def test_monitoring_summary_returns_privacy_safe_aggregate(self):
+        report = asyncio.run(monitoring_summary())
+        self.assertEqual(report["schema"], "nova-request-telemetry-v1")
+        self.assertIn("latency_ms", report)
+        self.assertFalse(report["privacy"]["request_bodies_stored"])
+        self.assertFalse(report["privacy"]["headers_stored"])
+        self.assertNotIn("requests", report)
 
     def test_chat_request_accepts_supported_modes(self):
         for mode in ("general", "study", "coding", "creative"):
