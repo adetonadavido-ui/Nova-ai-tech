@@ -1,0 +1,3 @@
+{"prompt":"Explain photosynthesis to a beginner in two sentences.","expected_contains":["sunlight","plant"]}
+{"prompt":"What should an AI assistant do when it is unsure about a factual answer?","expected_contains":["uncertainty","verify"]}
+{"prompt":"Explain why passwords and API keys should be kept private.","expected_contains":["private","secret"]}
