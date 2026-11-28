@@ -49,7 +49,7 @@ def build_plan(query: str, use_knowledge: bool = False) -> dict:
             tasks[1]["subquestions"] = parts[:TASK_LIMIT]
 
     catalogue = {item["id"]: item for item in list_tools()}
-    desired = ["knowledge_base"] if use_knowledge else []
+    desired = ["knowledge_base"]
     # The web tool is deliberately identified as unavailable to this backend.
     if any(word in clean.casefold() for word in ("research", "compare", "versus", " vs ", "latest", "today", "current", "recent", "news", "price", "2026", "web search", "search online", "look up", "sources", "source links", "reliable sources", "fact check", "verify", "citation", "cite")):
         desired.append("web_search")
@@ -72,7 +72,7 @@ def build_plan(query: str, use_knowledge: bool = False) -> dict:
             "permissions": list(tool.get("permissions", [])),
             "execution": "available" if tool["status"] == "available" else "not_connected",
             "reason": (
-                "Relevant to the request and enabled for this chat."
+                "Shared NOVA-Core knowledge is searched by default; private user documents are accessed only when Use my library is enabled."
                 if tool_id == "knowledge_base" and use_knowledge
                 else "Relevant capability identified, but this integration is not connected for execution."
             ),
