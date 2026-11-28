@@ -17,6 +17,7 @@ from knowledge_api import router as knowledge_router, configured as knowledge_co
 
 from tool_registry import list_tools
 from nova_core import resolve_runtime, build_system_prompt, runtime_public_status
+from runtime_diagnostics import inspect_runtime
 from model_registry import list_open_models, default_open_model, get_open_model
 
 
@@ -106,6 +107,19 @@ async def list_models():
         "default": resolve_runtime(settings).default_model if resolve_runtime(settings).default_model in models else (models[0] if models else None),
         "configured": bool(resolve_runtime(settings).configured and models),
         "runtime": runtime_public_status(settings),
+    }
+
+
+@app.get("/api/runtime/status")
+async def runtime_status():
+    """Probe the configured model endpoint without exposing credentials or URLs."""
+    runtime = resolve_runtime(settings)
+    diagnostics = await inspect_runtime(runtime)
+    return {
+        "runtime": runtime_public_status(settings),
+        "diagnostics": diagnostics,
+        "allowed_models": configured_models(),
+        "note": "A successful endpoint probe does not replace an end-to-end chat check.",
     }
 
 
