@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from nova_core import resolve_runtime, runtime_public_status, runtime_route_url
+from nova_core import resolve_runtime, runtime_public_status, runtime_route_url, runtime_route_url
 
 
 def settings(**overrides):
@@ -132,6 +132,21 @@ class RuntimeResolutionTests(unittest.TestCase):
         runtime = resolve_runtime(settings())
         with self.assertRaises(ValueError):
             runtime_route_url(runtime, "../admin")
+
+    def test_openai_compatible_routes_are_joined_exactly_once(self):
+        runtime = resolve_runtime(settings(
+            nova_model_backend="local",
+            nova_local_model_base_url="https://inference.example/v1/",
+            nova_local_model_name="nova-scratch",
+            nova_local_model_api_key="a" * 32,
+        ))
+        self.assertEqual(runtime_route_url(runtime, "models"), "https://inference.example/v1/models")
+        self.assertEqual(runtime_route_url(runtime, "chat/completions"), "https://inference.example/v1/chat/completions")
+
+    def test_runtime_route_rejects_unapproved_paths(self):
+        runtime = resolve_runtime(settings())
+        with self.assertRaises(ValueError):
+            runtime_route_url(runtime, "admin/secrets")
 
 
 if __name__ == "__main__":
