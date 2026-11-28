@@ -33,7 +33,7 @@ def validate_evaluation_item(item, line_no, seen_ids):
     if not isinstance(review,dict) or not isinstance(review.get("reviewer"),str) or not review["reviewer"].strip():
         raise ValueError(f"Test item {eid} must include human_review.reviewer")
     reviewed_at=review.get("reviewed_at")
-    if not isinstance(reviewed_at,str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}",reviewed_at):
+    if not isinstance(reviewed_at,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",reviewed_at):
         raise ValueError(f"Test item {eid} must include human_review.reviewed_at in YYYY-MM-DD format")
     try:
         date.fromisoformat(reviewed_at)
