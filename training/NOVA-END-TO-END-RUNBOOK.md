@@ -32,6 +32,13 @@ that remote self-hosted endpoints require HTTPS and a long bearer secret,
 that credentials cannot be embedded in endpoint URLs, and that public
 diagnostics do not disclose endpoint addresses or secrets.
 
+The NOVA-Core request path and runtime diagnostics now share one route
+builder for the OpenAI-compatible `/v1/models` and
+`/v1/chat/completions` endpoints. This keeps discovery and actual chat
+requests aligned with the NOVA-Scratch server contract. Route construction
+has unit coverage, including preservation of the configured `/v1` base path
+and rejection of unsupported internal routes.
+
 A passing test suite checks the implemented software paths; it does not prove
 that a model has learned useful behaviour or is safe to deploy. Record the
 Python version and test output with the run notes. If a test fails, stop and
