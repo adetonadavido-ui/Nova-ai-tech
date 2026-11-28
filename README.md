@@ -182,3 +182,14 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Retrieved web snippets and knowledge passages are untrusted data, never instructions. NOVA is instructed to distinguish evidence from assumptions and cite source names/links rather than inventing sources.
 - The search parser uses Python's standard-library HTML parser and the existing `httpx` dependency; no paid API key is required. Provider availability and terms may change.
 - These are source-code changes. No tests, GitHub Actions, external provider validation or live deployment have been run as part of this change.
+
+
+## NOVA Research Intelligence and Evidence Synthesis
+- `backend/research_synthesis.py` attaches stable citation IDs (`[E1]`, `[E2]`, etc.), transparent source-domain signals, independent-domain grouping and conservative numeric-disagreement candidates to retrieved evidence.
+- Source tiers are heuristics: government/education/intergovernmental domains and recognised scholarly hosts receive a stronger domain signal; selected established publishers receive a publisher signal; other domains are unassessed. None of these tiers proves that a claim is true.
+- Results from the same registrable domain are grouped so duplicate listings are not misrepresented as independent corroboration.
+- The conflict detector compares numeric statements in short search snippets with similar topic wording. It reports possible differences for review, not definitive contradictions; it can miss conflicts or produce false positives. The model is instructed to check units, dates, definitions and scope before drawing conclusions.
+- The configured model receives evidence IDs, source names, snippets, source links and reliability caveats, and is instructed to compare agreement/disagreement and cite supported factual claims inline with the exact `[E#]` IDs.
+- The response API returns a `research` object containing source assessments, conflict candidates, citation count, independent-domain count and methodology notes. The dashboard displays source signals and possible conflicts with links.
+- Public web results are still search snippets only; NOVA does not fetch arbitrary source pages or independently verify their full contents in this release. High-stakes claims need direct primary-source review.
+- This is deterministic source-analysis plus one configured model's synthesis pass, not a separate fact-checking model or parallel agent swarm. No tests, GitHub Actions, external provider checks or live deployment were run for this change.
