@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import httpx
 
+from nova_core import runtime_route_url
+
 
 async def inspect_runtime(runtime, timeout_seconds: float = 5.0) -> dict:
     result = {
@@ -34,7 +36,7 @@ async def inspect_runtime(runtime, timeout_seconds: float = 5.0) -> dict:
             timeout=httpx.Timeout(timeout_seconds, connect=3.0),
             follow_redirects=False,
         ) as client:
-            response = await client.get(runtime.base_url.rstrip("/") + "/models", headers=headers)
+            response = await client.get(runtime_route_url(runtime, "models"), headers=headers)
         if response.status_code in (401, 403):
             result.update(
                 status="authentication_rejected",
