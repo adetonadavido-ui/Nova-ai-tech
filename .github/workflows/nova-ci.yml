@@ -34,3 +34,7 @@ jobs:
         run: python -m compileall -q backend training inference
       - name: Run complete backend test suite
         run: python -m pytest -q backend
+      - name: Run dependency-free corpus governance tests
+        env:
+          PYTHONPATH: training
+        run: python -m pytest -q training/test_pretrain_review_gate.py training/test_review_corpus_documents.py
