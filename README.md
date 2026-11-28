@@ -20,6 +20,8 @@
 - `backend/evaluation/sample.jsonl`: starter evaluation prompts and simple expected-content checks.
 - `backend/knowledge_api.py`: Supabase Auth, private document storage, chunking orchestration, embedding creation, hybrid retrieval and re-indexing.
 - `backend/knowledge.py`: bounded text extraction and overlapping chunking.
+- `backend/retrieval_intelligence.py`: retrieval provenance, passage bounds, relevance diagnostics, duplicate suppression, instruction-like content warnings, and offline retrieval metrics.
+- `backend/evaluate_retrieval.py`: benchmark evaluator for human-labelled query-to-chunk relevance judgments.
 - `backend/migrations/001_knowledge_base.sql`: private documents, chunks, storage bucket and keyword search.
 - `backend/migrations/002_semantic_knowledge.sql`: pgvector column, HNSW index and semantic search function.
 - `backend/migrations/003_chunk_embedding_updates.sql`: owner-scoped update permission required for secure embedding backfills.
