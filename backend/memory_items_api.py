@@ -86,7 +86,7 @@ async def create_memory_item(payload: MemoryItemCreate, request: Request):
 @router.patch("/{item_id}")
 async def update_memory_item(item_id: UUID, payload: MemoryItemUpdate, request: Request):
     user_id, token = await current_user(request)
-    changes = payload.model_dump(exclude_unset=True)
+    changes = payload.model_dump(exclude_unset=True, exclude_none=True)
     if not changes:
         raise HTTPException(status_code=422, detail="Provide at least one field to update.")
     if "title" in changes and changes["title"] is not None:
