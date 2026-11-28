@@ -79,12 +79,14 @@ Start a fresh BPE research run (do not reuse a word-tokenizer run directory):
 python training/pretrain_from_scratch.py --tokenizer bpe --vocab-size 2000 --output training/runs/nova-scratch-bpe-v0.0.5
 ```
 
-The scratch inference server recognises either tokenizer format from
-`tokenizer.json`. A checkpoint's vocabulary and tokenizer format are coupled;
+The scratch inference server, instruction fine-tuner, and held-out evaluator recognise either tokenizer format from
+`tokenizer.json`. The SFT checkpoint records its tokenizer type so inference can verify compatibility. A checkpoint's vocabulary and tokenizer format are coupled;
 never replace the tokenizer file beside an existing checkpoint. BPE guarantees
 byte coverage, not factual knowledge or assistant quality, and can produce
 longer sequences than a word tokenizer. Select it only after comparing
 sequence lengths, throughput, and held-out loss.
+
+BPE is supported by instruction fine-tuning and held-out evaluation as well. Supply the BPE base checkpoint and its matching tokenizer; do not substitute a word-level tokenizer.
 
 Run tokenizer unit tests:
 
