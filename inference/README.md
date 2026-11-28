@@ -177,3 +177,6 @@ above. Configure a long private \`NOVA_INFERENCE_API_KEY\`; optionally set
 \`/v1/models\` and a small \`/v1/chat/completions\` request. These runtime
 checks must be performed on a machine with the required dependencies and
 trusted artifacts; they have not been run by the GitHub file editor.
+
+
+**NOVA-Core compatibility:** the serving API accepts up to 1,200 output tokens, matching the backend's current `NOVA_MAX_OUTPUT_TOKENS` default. A smaller checkpoint context window may still limit useful generated output.
