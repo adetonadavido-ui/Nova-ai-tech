@@ -7,7 +7,9 @@ mandatory before any release decision.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import statistics
 from collections import defaultdict
 from pathlib import Path
 
@@ -87,7 +89,7 @@ def build_scorecard(report: dict, required_categories=DEFAULT_CATEGORIES,
     for output in normalized_outputs:
         output_counts[output] += 1
     repeated_outputs = [
-        {"response_sha256": __import__("hashlib").sha256(output.encode("utf-8")).hexdigest(),
+        {"response_sha256": hashlib.sha256(output.encode("utf-8")).hexdigest(),
          "count": count, "character_count": len(output)}
         for output, count in output_counts.items() if count > 1
     ]
@@ -98,7 +100,7 @@ def build_scorecard(report: dict, required_categories=DEFAULT_CATEGORIES,
         "unique_normalized_responses": len(output_counts),
         "repeated_response_groups": len(repeated_outputs),
         "repeated_response_instances": sum(item["count"] for item in repeated_outputs),
-        "median_response_characters": __import__("statistics").median(response_lengths) if response_lengths else 0,
+        "median_response_characters": statistics.median(response_lengths) if response_lengths else 0,
         "min_response_characters": min(response_lengths) if response_lengths else 0,
         "max_response_characters": max(response_lengths) if response_lengths else 0,
         "repeated_response_hashes": repeated_outputs,
