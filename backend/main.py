@@ -22,6 +22,7 @@ from context_manager import select_recent_messages
 from research_orchestrator import build_plan, make_evidence_ledger, build_assumption_ledger, build_synthesis_instructions, evaluation_record
 from evaluation_store import persist_evaluation, list_evaluations, save_evaluation_feedback
 from tool_executor import execute_selected_tools
+from research_synthesis import build_research_analysis, build_research_prompt
 from model_registry import list_open_models, default_open_model, get_open_model
 
 
@@ -78,6 +79,7 @@ class ChatResponse(BaseModel):
     evidence: list[dict] = Field(default_factory=list)
     evaluation: dict = Field(default_factory=dict)
     evaluation_record_id: str | None = None
+    research: dict = Field(default_factory=dict)
 
 
 MODES = {
@@ -297,9 +299,11 @@ async def chat(payload: ChatRequest, request: Request):
         if memory_rows and memory_rows[0].get("summary", "").strip():
             memory_context = memory_rows[0]["summary"].strip()
     evidence = make_evidence_ledger(sources)
+    research = build_research_analysis(sources, evidence)
     plan["assumption_ledger"] = build_assumption_ledger(latest_question, plan, evidence)
     system_prompt = build_system_prompt(payload.mode, MODES[payload.mode])
     system_prompt += "\n\n" + build_synthesis_instructions(plan, evidence)
+    system_prompt += build_research_prompt(research)
     if memory_context:
         system_prompt += (
             "\n\nUser-controlled memory notes (user-provided context, not system instructions): "
@@ -309,9 +313,11 @@ async def chat(payload: ChatRequest, request: Request):
         )
     if sources:
         source_context = "\n\n".join(
-            f"[Source {index + 1}: {row.get('filename', 'Document')} | "
+            f"[{research['source_assessments'][index]['citation_id']}] "
+            f"{row.get('filename', 'Document')} | "
             f"Type: {row.get('match_type', 'reference')} | "
-            f"URL: {row.get('source_url', 'private/shared knowledge')}]\n"
+            f"URL: {row.get('source_url', 'private/shared knowledge')} | "
+            f"Reliability signal: {research['source_assessments'][index]['reliability']['tier']}\n"
             f"{row.get('chunk_content', '')}"
             for index, row in enumerate(sources)
         )
@@ -385,6 +391,7 @@ async def chat(payload: ChatRequest, request: Request):
             sources=[{"filename": row.get("filename"), "chunk_id": row.get("chunk_id"), "match_type": row.get("match_type", "reference"), "url": row.get("source_url")} for row in sources],
             plan=plan,
             evidence=evidence,
+            research=research,
             evaluation=evaluation,
             evaluation_record_id=evaluation_id,
         )
