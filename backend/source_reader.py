@@ -307,7 +307,9 @@ async def _read_one(session: aiohttp.ClientSession, row: dict, query: str, semap
 
 async def read_search_result_pages(sources: list[dict], query: str, limit: int = MAX_PAGES) -> dict:
     """Read only a bounded set of validated search-result pages."""
-    selected = [row for row in sources if row.get("match_type") == "web_search"][:max(1, min(limit, MAX_PAGES))]
+    web_sources = [row for row in sources if row.get("match_type") == "web_search"]
+    web_sources.sort(key=lambda row: ("primary_source" not in (row.get("research_stages") or []), str(row.get("source_url") or "")))
+    selected = web_sources[:max(1, min(limit, MAX_PAGES))]
     if not selected:
         return {"attempted": 0, "full_page_reads": 0, "snippet_fallbacks": 0, "max_pages": MAX_PAGES}
     resolver = _PublicOnlyResolver()
