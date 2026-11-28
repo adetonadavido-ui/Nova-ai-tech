@@ -397,3 +397,16 @@ does not invent or pre-approve benchmark examples. Each held-out test record
 must be reviewed by a human before evaluation. Category coverage is not a
 capability pass, and these automated metrics do not establish correctness,
 factuality, privacy, safety, or release readiness.
+
+Compare two checkpoint evaluation reports on the exact same held-out test
+file (the tool checks matching test SHA-256 and case IDs):
+
+```bash
+python training/compare_evaluations.py \
+  --baseline training/runs/baseline/evaluation.json \
+  --candidate training/runs/candidate/evaluation.json \
+  --output training/runs/model-evaluation-comparison.json
+```
+
+This reports descriptive per-category changes, not statistical significance
+or a model-quality certification.
