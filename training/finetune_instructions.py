@@ -14,6 +14,7 @@ from nova_tokenizer import NOVATokenizer
 from nova_bpe_tokenizer import NOVABPETokenizer
 from compute_engine import select_device
 from runtime_telemetry import emit_event, verify_artifacts
+from checkpoint_registry import register_checkpoint
 
 def sha256(path):
     h=hashlib.sha256()
@@ -145,6 +146,12 @@ def main():
                         "train_sha256":sha256(a.train),"validation_sha256":sha256(a.validation)}
             torch.save(checkpoint,a.output/"last.pt")
             if improved: torch.save(checkpoint,a.output/"best.pt")
+            registry_path = a.output.parent / "checkpoint-registry.jsonl"
+            for checkpoint_path in (a.output / "last.pt", a.output / "best.pt"):
+                if checkpoint_path.is_file():
+                    registered = register_checkpoint(checkpoint_path, registry_path, a.output)
+                    emit_event(a.output, "instruction_finetuning", "checkpoint_registered",
+                               checkpoint=checkpoint_path.name, sha256=registered["sha256"])
             emit_event(a.output, "instruction_finetuning", "checkpoint_saved", step=step,
                        best_validation_loss=best, artifacts=verify_artifacts(a.output, ("best.pt", "last.pt")) )
     shutil_copy=__import__("shutil").copy2
