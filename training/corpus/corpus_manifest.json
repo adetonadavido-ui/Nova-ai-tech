@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project": "NOVA-Scratch",
-  "corpus_status": "initial_original_research_corpus",
+  "corpus_status": "expanded_original_research_corpus_v1",
   "documents": [
     {
       "path": "texts/computing-foundations.md",
@@ -38,6 +38,73 @@
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true
+    },
+    {
+      "path": "texts/algorithms-and-data-structures.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/databases-and-data-modeling.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/networks-and-internet.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/operating-systems-and-computing-resources.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/statistics-and-probability.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/physics-measurement-and-mechanics.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/biology-ecology-and-field-methods.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/cybersecurity-defensive-engineering.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/product-reliability-and-observability.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/technical-writing-and-communication.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
+    },
+    {
+      "path": "texts/ai-evaluation-and-dataset-governance.md",
+      "source": "Original educational and technical text authored specifically for the NOVA project",
+      "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
+      "consent": true
     }
-  ]
+  ],
+  "document_count": 17
 }
