@@ -226,7 +226,7 @@ async def chat(payload: ChatRequest, request: Request):
     if not runtime.configured or not allowed:
         raise HTTPException(
             status_code=503,
-            detail="NOVA's AI provider is not configured yet. Add approved model IDs and the API key in server environment settings.",
+            detail="NOVA's selected model runtime is not configured. Check the server-side model backend settings.",
         )
     chosen_model = payload.model or runtime.default_model or allowed[0]
     if chosen_model not in allowed:
