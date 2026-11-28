@@ -50,6 +50,15 @@ class RetrievalIntelligenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_retrieval({}, {}, 5)
 
+    def test_retrieval_metrics_reject_malformed_rankings(self):
+        with self.assertRaisesRegex(ValueError, "Retrieved chunk IDs"):
+            evaluate_retrieval({"q1": ["a"]}, {"q1": "not-a-list"}, 5)
+
+    def test_rejects_source_urls_with_embedded_credentials(self):
+        result = inspect_passage("math", {"chunk_content": "math notes",
+            "source_url": "https://user:secret@example.org/private"}, 1)
+        self.assertIsNone(result["source_url"])
+
 
 if __name__ == "__main__":
     unittest.main()
