@@ -11,6 +11,7 @@ import json
 import math
 import random
 import time
+import platform
 from pathlib import Path
 from contextlib import nullcontext
 
@@ -133,6 +134,7 @@ def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step
         "step": step,
         "best_validation_loss": best,
         "seed": args.seed,
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "device": str(next(model.parameters()).device)},
         "corpus_fingerprint": corpus_fingerprint,
         "python_rng_state": random.getstate(),
         "numpy_rng_state": np.random.get_state(),
@@ -159,6 +161,7 @@ def main():
     parser.add_argument("--learning-rate", type=float, default=3e-4)
     parser.add_argument("--validation-fraction", type=float, default=0.10)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--deterministic", action=argparse.BooleanOptionalAction, default=True, help="Request deterministic PyTorch algorithms where supported.")
     parser.add_argument("--resume", type=Path, default=None, help="Resume from this run's last.pt checkpoint.")
     args = parser.parse_args()
 
@@ -181,6 +184,10 @@ def main():
     random.seed(args.seed)
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
+    torch.use_deterministic_algorithms(args.deterministic, warn_only=True)
+    if hasattr(torch.backends, "cudnn"):
+        torch.backends.cudnn.deterministic = args.deterministic
+        torch.backends.cudnn.benchmark = not args.deterministic
     if device.type == "cuda":
         torch.cuda.manual_seed_all(args.seed)
 
@@ -298,10 +305,15 @@ def main():
         "train_documents": train_meta,
         "validation_documents": validation_meta,
         "total_target_steps": args.steps,
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic},
         "best_validation_loss": best,
         "history_this_session": history,
         "elapsed_seconds_this_session": round(time.time() - started, 2),
         "compute_device": str(device),
+        "python_version": platform.python_version(),
+        "numpy_version": np.__version__,
+        "torch_version": torch.__version__,
+        "deterministic_algorithms_requested": args.deterministic,
         "hardware": (torch.cuda.get_device_name(device) if device.type == "cuda" else device.type),
         "training_status": "scratch_pretraining_completed",
         "release_status": "not_approved_for_production",
