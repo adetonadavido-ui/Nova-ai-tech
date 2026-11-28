@@ -1,5 +1,5 @@
 import unittest
-from scientific_verification import safe_evaluate, verify_arithmetic_claim, convert_unit, verify_chemical_equation, build_scientific_verification
+from scientific_verification import (safe_evaluate, verify_arithmetic_claim, convert_unit, verify_chemical_equation, build_scientific_verification, verify_ratio, verify_percentage)
 
 
 class ScientificVerificationTests(unittest.TestCase):
