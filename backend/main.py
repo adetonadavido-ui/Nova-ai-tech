@@ -44,6 +44,7 @@ class Settings(BaseSettings):
     nova_max_message_chars: int = 8000
     nova_max_context_chars: int = 24000
     nova_max_output_tokens: int = 1200
+    nova_build_commit: str = ""
 
 
 settings = Settings()
@@ -162,6 +163,8 @@ async def health():
         "status": "ok",
         "service": "nova-ai-api",
         "version": app.version,
+        "build_commit": settings.nova_build_commit or None,
+        "research_engine": {"enabled": True, "page_reader": "bounded_safe_html_text", "max_pages": 6},
         "provider_configured": bool(resolve_runtime(settings).configured and configured_models()),
         "model_runtime": runtime_public_status(settings),
         "knowledge_status": "ready" if knowledge_configured() else "not_connected",
@@ -373,11 +376,6 @@ async def chat(payload: ChatRequest, request: Request):
     elif chosen_model == "Qwen/Qwen3-4B-Instruct-2507":
         body["temperature"] = 0.7
         body["top_p"] = 0.8
-    elif chosen_model in {"gpt-6.2-sol"}:
-        body["reasoning_effort"] = "low"
-    elif chosen_model in {"gpt-6-luna"}:
-        body["reasoning_effort"] = "none"
-        body["temperature"] = 0.4
     elif runtime.backend == "local":
         body["temperature"] = 0.6
         body["top_p"] = 0.8
