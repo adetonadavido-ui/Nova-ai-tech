@@ -70,3 +70,11 @@ The backend test workflow is set to manual dispatch only. Pushes to the main bra
 
 ## Tool catalogue
 `GET /api/tools` returns the server-owned list of planned integrations and their permission scopes. The catalogue is descriptive only: a tool remains unavailable until a secure provider adapter and explicit authorisation flow are implemented.
+
+
+## Private knowledge base
+NOVA includes Supabase Auth routes, verified-user document listing, private Storage uploads, TXT/Markdown/PDF/DOCX extraction, overlapping text chunking, full-text search, document deletion and optional source-grounded chat retrieval. The frontend receives only the Supabase publishable key. Database, Storage and search requests use the signed-in user's access token so row-level security remains active.
+
+Configure NOVA_SUPABASE_URL and NOVA_SUPABASE_PUBLISHABLE_KEY in the backend environment after creating a separate NOVA Supabase project. Apply backend/migrations/001_knowledge_base.sql to that project. Never apply it to APEX FOOTBALL. Upload and account features remain disabled until those values are configured.
+
+Each document is limited to 5 MB and 120 text chunks. Search uses Postgres full-text ranking. Semantic embeddings and vector search are a later upgrade. Chat can retrieve matching private sections and return source filenames for attribution.

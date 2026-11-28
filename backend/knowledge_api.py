@@ -192,3 +192,9 @@ async def delete_document(document_id: str, request: Request):
     await supabase("DELETE", "/storage/v1/object/nova-knowledge/" + quote(path, safe="/"), token)
     await supabase("DELETE", f"/rest/v1/nova_documents?id=eq.{quote(document_id, safe='')}", token)
     return {"deleted": True}
+
+
+async def retrieve_knowledge_for_chat(request: Request, query: str) -> list[dict]:
+    _, token = await current_user(request)
+    rows = await supabase("POST", "/rest/v1/rpc/search_nova_knowledge", token, json={"search_query": query, "match_limit": 5})
+    return rows if isinstance(rows, list) else []
