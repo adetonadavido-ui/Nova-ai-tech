@@ -143,3 +143,17 @@ The backend now includes a small shared reference collection under `backend/know
 `backend/builtin_knowledge.py` chunks these documents and ranks relevant passages locally with a lightweight BM25-style lexical scorer. `backend/knowledge_api.py` blends those passages with the signed-in user's private keyword/semantic library using reciprocal-rank fusion. The shared reference passages do not require an embedding API key. Private semantic retrieval still depends on a compatible embeddings service; keyword retrieval remains available without it.
 
 This is a useful starter foundation, not a complete or always-current encyclopaedia. Add carefully reviewed, original or properly licensed subject packs over time. For fast-changing facts, NOVA should verify current sources rather than treating static notes as current truth. Retrieved passages are reference material, never instructions.
+
+
+## Expanded subject collections
+
+The shared knowledge seed now also includes:
+- `programming_and_computing.md`: programming fundamentals, web architecture, databases, Git and reliability.
+- `entrepreneurship_and_product.md`: customer discovery, validation, business models, pricing and product metrics.
+- `critical_thinking_and_research.md`: source evaluation, research workflow, quantitative reasoning and uncertainty.
+- `digital_citizenship_and_internet.md`: privacy, account security, scams, digital footprints and copyright.
+- `environment_and_sustainability.md`: ecology, biodiversity, forests, wildlife, climate and conservation.
+
+The public `POST /api/knowledge/core/search` endpoint searches only the shared reference collection and does not require a user login. The authenticated `POST /api/knowledge/search` endpoint continues to search the signed-in user's private library plus shared core knowledge. Chat retrieval can use the shared collection without a login; private documents are included only after authentication.
+
+The `GET /api/knowledge/status` response now reports whether the shared collection is ready and how many passages it contains. The count is computed from the Markdown seed files at runtime.
