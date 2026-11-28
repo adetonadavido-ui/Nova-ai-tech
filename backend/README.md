@@ -104,3 +104,24 @@ Run focused tests:
 ```bash
 python -m unittest discover -s backend -p "test_answer_quality.py"
 ```
+
+
+## NOVA v1.7 — Adaptive Reasoning and Planning
+
+The chat pipeline prepares a bounded task checklist using `reasoning_planner.py`.
+It identifies broad task types (explanation, calculation, research, comparison and
+implementation), adds relevant work steps, and provides the checklist to the model
+as a concise planning aid. The response includes `research.reasoning_plan` and a
+visible-result audit. The audit checks observable structure only; it does not
+inspect private reasoning or prove that a task is complete.
+
+All planned steps remain marked `planned`; the system does not infer completion
+from a generated answer. Numeric visibility and question-term overlap are weak
+diagnostics, not calculation verification or semantic evaluation. NOVA does not
+expose private chain-of-thought.
+
+Run focused tests:
+
+```bash
+python -m unittest discover -s backend -p "test_reasoning_planner.py"
+```
