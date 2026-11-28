@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     nova_local_model_base_url: str = ""
     nova_local_model_name: str = ""
     nova_local_model_api_key: str = ""
-    nova_open_model_id: str = "Qwen/Qwen3.8-27B"
+    nova_open_model_id: str = "Qwen/Qwen3-0.6B"
     nova_allowed_origins: str = "http://localhost:5500,http://127.0.0.1:5500"
     nova_rate_limit: int = 20
     nova_rate_window_seconds: int = 60
