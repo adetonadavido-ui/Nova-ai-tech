@@ -41,11 +41,8 @@ class NOVABPETokenizer:
         for path in files:
             text = Path(path).read_text(encoding="utf-8")
             for part in SPECIAL_PATTERN.split(text):
-                if not part:
-                    continue
-                if part in SPECIAL:
-                    continue
-                sequences.append(list(part.encode("utf-8")))
+                if part and part not in SPECIAL:
+                    sequences.append([bytes([value]) for value in part.encode("utf-8")])
         merges = []
         max_merges = vocab_size - len(SPECIAL) - 256
         for _ in range(max_merges):
@@ -57,37 +54,22 @@ class NOVABPETokenizer:
             best_count = max(counts.values())
             if best_count < min_frequency:
                 break
-            # Stable tie-break makes training reproducible across runs.
             best_pair = min(pair for pair, count in counts.items() if count == best_count)
-            left, right = best_pair
-            merges.append((bytes([left]), bytes([right])) if not merges else cls._pair_bytes(best_pair, sequences))
-            merged = left + right
+            merges.append(best_pair)
+            merged = best_pair[0] + best_pair[1]
             updated = []
             for sequence in sequences:
-                out, i = [], 0
-                while i < len(sequence):
-                    if i + 1 < len(sequence) and (sequence[i], sequence[i + 1]) == best_pair:
+                out, index = [], 0
+                while index < len(sequence):
+                    if index + 1 < len(sequence) and (sequence[index], sequence[index + 1]) == best_pair:
                         out.append(merged)
-                        i += 2
+                        index += 2
                     else:
-                        out.append(sequence[i])
-                        i += 1
+                        out.append(sequence[index])
+                        index += 1
                 updated.append(out)
             sequences = updated
-        return cls([(a.hex(), b.hex()) for a, b in merges])
-
-    @staticmethod
-    def _pair_bytes(pair, sequences):
-        # Recover the byte strings represented by the selected pair.
-        left_id, right_id = pair
-        lookup = {}
-        for sequence in sequences:
-            for piece in sequence:
-                lookup.setdefault(id(piece), piece)
-        # BPE training symbols are bytes initially and bytes objects after merges.
-        # Pair keys are the actual symbols, so callers use this helper only for
-        # the integer-pair case retained for backward clarity.
-        return bytes([left_id]), bytes([right_id])
+        return cls([(left.hex(), right.hex()) for left, right in merges])
 
     @classmethod
     def from_file(cls, path):
@@ -115,7 +97,8 @@ class NOVABPETokenizer:
                 break
             _, index = min(candidates)
             sequence[index:index + 2] = [sequence[index] + sequence[index + 1]]
-        return [self.merge_to_id.get(piece, self.byte_to_id[piece]) for piece in sequence]
+        return [self.merge_to_id[piece] if piece in self.merge_to_id else self.byte_to_id[piece]
+                for piece in sequence]
 
     def encode(self, text):
         ids = []
@@ -132,9 +115,7 @@ class NOVABPETokenizer:
         raw = bytearray()
         output = []
         for value in ids:
-            piece = self.id_to_piece.get(int(value))
-            if piece is None:
-                piece = self.id_to_piece[self.unk_id]
+            piece = self.id_to_piece.get(int(value), self.id_to_piece[self.unk_id])
             if isinstance(piece, str):
                 output.append(bytes(raw).decode("utf-8", errors="replace"))
                 raw.clear()
