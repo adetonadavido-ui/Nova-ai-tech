@@ -85,8 +85,28 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
             "--run-dir", final_checkpoint.parent, "--evaluation", evaluation,
             "--release-gate", out / "release-gate.json",
             "--destination", out / "serving-package")))
+    # Register every checkpoint participating in this run before verifying the registry.
+    # A registry verification with zero records is valid JSON, but is not evidence
+    # that the newly produced checkpoint was protected by an integrity record.
+    registry = out / "checkpoint-artifact-registry.jsonl"
+    checkpoints_to_register = []
+    if args.pretrain:
+        checkpoints_to_register.append(("scratch_checkpoint_register", out / "pretraining" / "best.pt"))
+    if args.base_checkpoint and not args.pretrain:
+        checkpoints_to_register.append(("base_checkpoint_register", args.base_checkpoint.resolve()))
+    if final_checkpoint is not None and (not args.pretrain or all(supplied_sft)):
+        checkpoints_to_register.append(("final_checkpoint_register", final_checkpoint))
+    seen_checkpoints = set()
+    for stage_name, checkpoint_path in checkpoints_to_register:
+        resolved = checkpoint_path.resolve()
+        if resolved in seen_checkpoints:
+            continue
+        seen_checkpoints.add(resolved)
+        plan.append((stage_name, command("checkpoint_artifact_registry.py",
+            "--registry", registry, "register", "--checkpoint", resolved,
+            "--run-root", resolved.parent)))
     plan.append(("checkpoint_registry_verify", command("checkpoint_artifact_registry.py",
-        "--registry", out / "checkpoint-artifact-registry.jsonl", "verify", "--all")))
+        "--registry", registry, "verify", "--all")))
     plan.append(("model_lineage_index", command("model_lineage.py", "--root", out,
         "--index", out / "model-lineage.jsonl", "index")))
     plan.append(("model_version_comparison", command("model_lineage.py", "--root", out,
