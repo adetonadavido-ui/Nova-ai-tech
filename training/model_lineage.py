@@ -109,6 +109,7 @@ def compare_records(records: list[dict]) -> dict:
         key = json.dumps({"stage": item.get("stage"), "architecture": item.get("architecture"),
                           "tokenizer_type": item.get("tokenizer_type"),
                           "tokenizer_format": item.get("tokenizer_format"),
+                          "parent_checkpoint_sha256": item.get("parent_checkpoint_sha256") if item.get("stage") == "sft" else None,
                           "config": item.get("config")}, sort_keys=True)
         groups.setdefault(key, []).append(item)
     comparisons = []
