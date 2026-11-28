@@ -143,12 +143,12 @@ def document_quality_profile(records):
     profiles = []
     for row in records:
         text = row["text"]
-        words = re.findall(r"\\b[\\w'-]+\\b", text.lower())
-        paragraphs = [part.strip() for part in re.split(r"\\n\\s*\\n", text) if part.strip()]
-        sentences = [part for part in re.split(r"(?<=[.!?])\\s+", text.strip()) if part.strip()]
-        headings = sum(bool(re.match(r"^#{1,6}\\s+", line)) for line in text.splitlines())
-        list_lines = sum(bool(re.match(r"^\\s*(?:[-*+] |\\d+[.)] )", line)) for line in text.splitlines())
-        code_lines = sum(line.lstrip().startswith(("    ", "\\t", "```")) for line in text.splitlines())
+        words = re.findall(r"\b[\w'-]+\b", text.lower())
+        paragraphs = [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
+        sentences = [part for part in re.split(r"(?<=[.!?])\s+", text.strip()) if part.strip()]
+        headings = sum(bool(re.match(r"^#{1,6}\s+", line)) for line in text.splitlines())
+        list_lines = sum(bool(re.match(r"^\s*(?:[-*+] |\d+[.)] )", line)) for line in text.splitlines())
+        code_lines = sum(line.lstrip().startswith(("    ", "\t", "```")) for line in text.splitlines())
         unique_ratio = len(set(words)) / len(words) if words else 0.0
         flags = []
         if len(words) < 120:
