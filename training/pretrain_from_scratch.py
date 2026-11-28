@@ -1,7 +1,7 @@
 """Pretrain NOVA-Scratch from random weights with document-level holdout.
 
-Requires a reviewed corpus manifest and a CUDA GPU. This is a small research
-runner, not a production foundation-model training claim.
+Uses NOVA Portable Compute to train on detected CUDA, Apple MPS, or CPU hardware.
+CPU is suitable only for small research experiments, not large-model training.
 """
 from __future__ import annotations
 
@@ -186,7 +186,7 @@ def write_tokens(files, tokenizer, path):
     with path.open("wb") as output:
         for file_path in files:
             text = file_path.read_text(encoding="utf-8")
-            ids = [bos, *tokenizer.encode(text).ids, eos]
+            ids = [bos, *tokenizer.encode(text), eos]
             if len(ids) > 1:
                 np.asarray(ids, dtype="<u4").tofile(output)
                 count += len(ids)
