@@ -36,6 +36,8 @@ def verify(package_dir: Path) -> dict:
             "Unexpected package contents; expected exactly "
             f"{sorted(EXPECTED_FILES)}, found {sorted(actual)}"
         )
+    if any(p.is_symlink() or not p.is_file() for p in root.iterdir()):
+        raise ValueError("Package entries must be regular files; symlinks and directories are blocked.")
 
     metadata = read_json(root / "serving-package.json")
     failures = []
@@ -78,7 +80,7 @@ def verify(package_dir: Path) -> dict:
         failures.append(f"Tokenizer metadata is invalid: {type(error).__name__}.")
 
     if failures:
-        raise ValueError("Serving package verification failed:\\n- " + "\\n- ".join(failures))
+        raise ValueError("Serving package verification failed:\n- " + "\n- ".join(failures))
     return {
         "status": "verified_research_demo_package",
         "package_dir": str(root),
@@ -97,7 +99,7 @@ def main() -> int:
     try:
         result = verify(args.package_dir)
     except (OSError, ValueError, json.JSONDecodeError) as error:
-        parser.exit(1, f"BLOCKED: {error}\\n")
+        parser.exit(1, f"BLOCKED: {error}\n")
     print(json.dumps(result, indent=2))
     return 0
 
