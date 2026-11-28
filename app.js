@@ -175,12 +175,14 @@ async function sendMessage(raw) {
     const response = await fetch(API_BASE_URL + "/api/chat", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages:conversation.slice(-20), ...(selectedModel ? {model:selectedModel} : {}), mode:selectedMode})
+      headers:{"Content-Type":"application/json", ...($("#useKnowledge")?.checked && getAccessToken() ? {Authorization:"Bearer " + getAccessToken()} : {})},
+      body:JSON.stringify({messages:conversation.slice(-20), ...(selectedModel ? {model:selectedModel} : {}), mode:selectedMode, use_knowledge:Boolean($("#useKnowledge")?.checked && getAccessToken())})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "NOVA could not answer. Please try again.");
     if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("NOVA received an empty response.");
     pending.textContent = data.reply;
+    if (data.sources?.length) pending.textContent += "\n\nSources: " + [...new Set(data.sources.map(item => item.filename).filter(Boolean))].join(", ");
     pending.className = "message assistant";
     conversation.push({role:"assistant",content:data.reply});
   } catch (error) {
@@ -253,7 +255,150 @@ $("#projectForm").addEventListener("submit", event => {
   $("#projectDialog").close();
   toast("Demo project added to this session.");
 });
-$("#addResource").addEventListener("click", () => toast("Document uploads will be added after secure storage is connected."));
+async function knowledgeRequest(path, options = {}) {
+  const token = getAccessToken();
+  if (!token) throw new Error("Sign in to your NOVA account before using the private library.");
+  const headers = {...(options.headers || {}), Authorization:"Bearer " + token};
+  const response = await fetch(API_BASE_URL + path, {...options, headers});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.detail || "Knowledge request failed.");
+  return data;
+}
+function knowledgeNotice(message, error = false) {
+  const el = $("#knowledgeNotice");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle("error", error);
+}
+async function refreshKnowledgeStatus() {
+  try {
+    const response = await fetch(API_BASE_URL + "/api/knowledge/status");
+    const status = await response.json();
+    $("#knowledgeStatus").textContent = status.upload_enabled ? "Private storage configured · 5 MB per file" : "Waiting for NOVA database setup";
+    if (!status.upload_enabled) knowledgeNotice(status.reason);
+    else knowledgeNotice(getAccessToken() ? "Your private library is ready." : "Sign in to access your documents.");
+  } catch {
+    $("#knowledgeStatus").textContent = "Backend offline";
+    knowledgeNotice("Connect the NOVA backend to activate document tools.", true);
+  }
+}
+async function refreshKnowledgeDocuments() {
+  const target = $("#knowledgeDocuments");
+  if (!target) return;
+  if (!getAccessToken()) {
+    target.replaceChildren();
+    const empty = document.createElement("p");
+    empty.className = "muted-note";
+    empty.textContent = "Sign in to view your private documents.";
+    target.append(empty);
+    $("#knowledgeCount").textContent = "Private library";
+    return;
+  }
+  try {
+    const rows = await knowledgeRequest("/api/knowledge/documents");
+    target.replaceChildren();
+    $("#knowledgeCount").textContent = rows.length + (rows.length === 1 ? " document" : " documents");
+    if (!rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted-note";
+      empty.textContent = "Your library is empty. Upload a note or project document to begin.";
+      target.append(empty);
+    }
+    rows.forEach(doc => {
+      const card = document.createElement("article");
+      card.className = "knowledge-document";
+      const badge = document.createElement("span");
+      badge.className = "knowledge-file-icon";
+      badge.textContent = doc.filename.toLowerCase().endsWith(".pdf") ? "PDF" : "DOC";
+      const info = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = doc.filename;
+      const meta = document.createElement("small");
+      meta.textContent = (doc.status || "uploaded") + " · " + new Date(doc.created_at).toLocaleDateString();
+      info.append(title, meta);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.addEventListener("click", async () => {
+        if (!confirm("Delete " + doc.filename + " from your private library?")) return;
+        try {
+          await knowledgeRequest("/api/knowledge/documents/" + encodeURIComponent(doc.id), {method:"DELETE"});
+          await refreshKnowledgeDocuments();
+          knowledgeNotice("Document deleted.");
+        } catch (error) { knowledgeNotice(error.message, true); }
+      });
+      card.append(badge, info, remove);
+      target.append(card);
+    });
+  } catch (error) { knowledgeNotice(error.message, true); }
+}
+$("#addResource")?.addEventListener("click", () => {
+  if (!getAccessToken()) { knowledgeNotice("Sign in to your NOVA account before uploading documents.", true); return; }
+  $("#knowledgeFileInput").click();
+});
+$("#knowledgeFileInput")?.addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { knowledgeNotice("This file is larger than the 5 MB limit.", true); event.target.value = ""; return; }
+  $("#addResource").disabled = true;
+  knowledgeNotice("Uploading and preparing " + file.name + "…");
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    const result = await knowledgeRequest("/api/knowledge/upload", {method:"POST", body:form});
+    knowledgeNotice(file.name + " added. " + result.chunks_created + " searchable sections created.");
+    await refreshKnowledgeDocuments();
+  } catch (error) { knowledgeNotice(error.message, true); }
+  finally { $("#addResource").disabled = false; event.target.value = ""; }
+});
+$("#knowledgeSearchForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const query = $("#knowledgeSearchInput").value.trim();
+  if (!query) return;
+  const results = $("#knowledgeResults");
+  results.hidden = false;
+  results.replaceChildren();
+  const loading = document.createElement("p");
+  loading.textContent = "Searching your library…";
+  results.append(loading);
+  try {
+    const data = await knowledgeRequest("/api/knowledge/search", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({query,limit:8})});
+    results.replaceChildren();
+    if (!data.results?.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No matching sections found.";
+      results.append(empty);
+      return;
+    }
+    data.results.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "knowledge-result";
+      const title = document.createElement("b");
+      title.textContent = item.filename || "Document";
+      const excerpt = document.createElement("p");
+      excerpt.textContent = item.chunk_content || "";
+      card.append(title, excerpt);
+      results.append(card);
+    });
+  } catch (error) {
+    results.replaceChildren();
+    const p = document.createElement("p");
+    p.textContent = error.message;
+    results.append(p);
+  }
+});
+$("#refreshKnowledge")?.addEventListener("click", async () => {
+  await refreshKnowledgeStatus();
+  await refreshKnowledgeDocuments();
+});
+$("#useKnowledge")?.addEventListener("change", event => {
+  if (event.target.checked && !getAccessToken()) {
+    event.target.checked = false;
+    toast("Sign in to use your private knowledge library.");
+  }
+});
+refreshKnowledgeStatus();
+
 
 $$(".settings-tab").forEach(button => button.addEventListener("click", () => {
   $$(".settings-tab").forEach(tab => tab.classList.toggle("active", tab === button));
