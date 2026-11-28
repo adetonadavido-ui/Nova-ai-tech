@@ -1,0 +1,17 @@
+# Build from repository root:
+# docker build -f inference/Dockerfile.scratch -t nova-scratch-inference .
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /opt/nova
+COPY inference/requirements-scratch.txt /opt/nova/requirements-scratch.txt
+RUN pip install --no-cache-dir --upgrade pip \
+ && pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
+ && pip install --no-cache-dir -r /opt/nova/requirements-scratch.txt
+COPY training /opt/nova/training
+COPY inference/nova_scratch_server.py /opt/nova/inference/nova_scratch_server.py
+RUN mkdir -p /models/nova-scratch
+ENV PYTHONPATH=/opt/nova
+ENV NOVA_CHECKPOINT_DIR=/models/nova-scratch
+ENV NOVA_MODEL_ID=nova-scratch
+EXPOSE 8000
+CMD ["uvicorn", "inference.nova_scratch_server:app", "--host", "0.0.0.0", "--port", "8000"]
