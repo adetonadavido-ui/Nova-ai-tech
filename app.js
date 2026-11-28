@@ -174,7 +174,6 @@ async function sendMessage(raw) {
   try {
     const response = await fetch(API_BASE_URL + "/api/chat", {
       method:"POST",
-      headers:{"Content-Type":"application/json"},
       headers:{"Content-Type":"application/json", ...($("#useKnowledge")?.checked && getAccessToken() ? {Authorization:"Bearer " + getAccessToken()} : {})},
       body:JSON.stringify({messages:conversation.slice(-20), ...(selectedModel ? {model:selectedModel} : {}), mode:selectedMode, use_knowledge:Boolean($("#useKnowledge")?.checked && getAccessToken())})
     });
