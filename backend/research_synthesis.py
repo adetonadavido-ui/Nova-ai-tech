@@ -151,6 +151,9 @@ def build_research_analysis(sources: list[dict], ledger: list[dict]) -> dict:
             "domain": host,
             "snippet": str(source.get("chunk_content") or "")[:1400],
             "permission_scope": str(source.get("permission_scope") or "shared_reference"),
+            "research_question_ids": list(source.get("research_question_ids") or []),
+            "research_stages": list(source.get("research_stages") or []),
+            "research_queries": list(source.get("research_queries") or []),
             "reliability": reliability,
             "independence_group": root or "private/shared library",
             "independent_domain_result_count": domain_counts.get(root, 1) if root else 1,
@@ -272,6 +275,39 @@ def attach_multi_stage_research(analysis: dict, multi_stage: dict) -> dict:
     unresolved = (multi_stage or {}).get("unresolved_questions", [])
     source_count = int(analysis.get("citation_count") or 0)
     domains = int(analysis.get("independent_web_domains") or 0)
+    source_by_id = {str(item.get("source_id") or ""): item for item in analysis.get("source_assessments", [])}
+    batch_comparison = []
+    source_sets = {}
+    for batch in batches:
+        ids = [str(item) for item in batch.get("evidence_source_ids", [])]
+        source_sets[str(batch.get("question_id") or "")] = set(ids)
+        batch_domains = sorted({
+            str(source_by_id.get(source_id, {}).get("domain") or "")
+            for source_id in ids if source_by_id.get(source_id, {}).get("domain")
+        })
+        batch_comparison.append({
+            "question_id": batch.get("question_id"),
+            "stage": batch.get("stage"),
+            "evidence_count": len(ids),
+            "domains": batch_domains,
+        })
+    shared_across_batches = []
+    question_ids = list(source_sets)
+    for index, left_id in enumerate(question_ids):
+        for right_id in question_ids[index + 1:]:
+            shared = sorted(source_sets[left_id] & source_sets[right_id])
+            if shared:
+                shared_across_batches.append({
+                    "question_ids": [left_id, right_id],
+                    "shared_source_ids": shared,
+                    "note": "The same source appeared in both batches; count it once when judging independent corroboration.",
+                })
+    analysis["cross_batch_comparison"] = {
+        "batches": batch_comparison,
+        "shared_sources": shared_across_batches,
+        "possible_conflict_count": len(analysis.get("conflicts", [])),
+        "note": "Cross-batch overlap and conflict candidates are comparison aids. The model must inspect the actual cited snippets before declaring agreement or disagreement.",
+    }
     if not source_count or not batches or len(unresolved) > 0:
         level = "limited"
     elif gaps or len(batches) < 3 or domains < 3:
