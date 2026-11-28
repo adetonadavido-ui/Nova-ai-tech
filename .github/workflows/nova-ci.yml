@@ -44,4 +44,5 @@ jobs:
             test_reasoning_planner \
             test_scientific_verification \
             test_memory_intelligence \
-            test_answer_quality
+            test_answer_quality \
+            test_evidence_verification
