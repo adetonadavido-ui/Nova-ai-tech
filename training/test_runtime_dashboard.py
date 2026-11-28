@@ -31,6 +31,13 @@ class RuntimeDashboardTests(unittest.TestCase):
                 "byte_bpe_tokenizer": {"vocab_size": 500, "fit_seconds": 0.3,
                     "validation": {"token_count_per_pass": 75, "tokens_per_second_median": 100.0, "unknown_rate": 0.0}}
             }))
+            (root / "cross-tokenizer-comparison.json").write_text(json.dumps({
+                "ranking_by_approx_validation_bits_per_byte": [{
+                    "tokenizer_type": "bpe", "approx_validation_bits_per_byte": 1.8,
+                    "training_tokens_per_second": 99.0, "steps_per_second": 2.0,
+                    "peak_cuda_memory_allocated_bytes": None, "checkpoint_sha256": "abc123"
+                }]
+            }))
             report = build(root)
             self.assertEqual(len(report["evaluation_history"]), 1)
             self.assertEqual(len(report["lineage_records"]), 1)
@@ -39,6 +46,9 @@ class RuntimeDashboardTests(unittest.TestCase):
             self.assertIsNotNone(report["tokenizer_comparison"])
             self.assertIn("Tokenizer benchmark", render(report))
             self.assertIn("120.0", render(report))
+            self.assertIsNotNone(report["cross_tokenizer_comparison"])
+            self.assertIn("Matched cross-tokenizer training runs", render(report))
+            self.assertIn("1.8", render(report))
 
 if __name__ == "__main__":
     unittest.main()
