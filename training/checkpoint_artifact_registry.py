@@ -67,6 +67,13 @@ def verify_record(record: dict) -> dict:
             "actual_sha256": actual_hash, "verified": bool(exists and actual_hash == record.get("sha256")),
             "size_bytes": path.stat().st_size if exists else None}
 
+def verify_all(registry: Path) -> dict:
+    checks = [dict(record, verification=verify_record(record)) for record in load_registry(registry)]
+    failed = sum(1 for item in checks if not item["verification"]["verified"])
+    return {"status": "verified" if failed == 0 else "integrity_failure",
+            "verified_count": len(checks) - failed, "failed_count": failed,
+            "records": checks}
+
 def recover_latest(registry: Path, destination: Path) -> dict:
     records = sorted(load_registry(registry), key=lambda item: item.get("registered_at_unix", 0), reverse=True)
     selected = None
@@ -106,11 +113,7 @@ def main() -> None:
     if args.action == "register":
         result = register_checkpoint(args.checkpoint, args.registry, args.run_root)
     elif args.action == "verify":
-        checks = [dict(record, verification=verify_record(record)) for record in load_registry(args.registry)]
-        failed = sum(1 for item in checks if not item["verification"]["verified"])
-        result = {"status": "verified" if failed == 0 else "integrity_failure",
-                  "verified_count": len(checks) - failed, "failed_count": failed,
-                  "records": checks}
+        result = verify_all(args.registry)
     else:
         result = recover_latest(args.registry, args.destination)
     print(json.dumps(result, indent=2))
