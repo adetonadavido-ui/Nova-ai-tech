@@ -209,3 +209,13 @@ Render API. A successful GitHub commit does not execute training. Do not pass
 `--execute` until dependencies are installed and the datasets/checkpoint are
 present on the machine running Python. No paid APIs or cloud GPU services are
 called.
+
+
+### Pipeline preflight
+
+The orchestrator begins with `training/preflight.py`. It checks the Python
+version, corpus and manifest paths, document-file presence, output-directory
+parent, and training dependencies when model training is requested. It writes
+`preflight-report.json` and blocks later stages if a prerequisite is missing.
+Preflight is a readiness check, not a substitute for executing and validating
+each subsequent stage.
