@@ -21,4 +21,4 @@ def test_evidence_digest_is_deterministic_and_source_bound():
     other_source = evidence_digest("Different source", "The text explicitly says X.")
     assert first == second
     assert first != other_source
-    assert first == hashlib.sha256(b"Book, chapter 2\\nThe text explicitly says X.").hexdigest()
+    assert first == hashlib.sha256(b"Book, chapter 2\nThe text explicitly says X.").hexdigest()
