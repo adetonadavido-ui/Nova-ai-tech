@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,17 +10,26 @@ class RuntimeDashboardTests(unittest.TestCase):
             report = build(Path(tmp))
             self.assertEqual(report["status"], "no_telemetry_found")
             self.assertEqual(report["event_count"], 0)
-            self.assertIn("not a production", render(report))
+            self.assertIn("not production approval", render(report))
 
-    def test_dashboard_includes_recorded_metrics(self):
+    def test_dashboard_collects_nested_events_lineage_and_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "events.jsonl").write_text(
+            run = root / "pretraining"
+            run.mkdir()
+            (run / "events.jsonl").write_text(
                 '{"event":"evaluation","stage":"pretraining","step":2,"validation_loss":1.2}\n',
                 encoding="utf-8")
+            (run / "best.pt").write_bytes(b"weights")
+            (root / "model-lineage.jsonl").write_text(
+                '{"stage":"scratch_pretraining","model_version":"0.1","tokenizer_type":"bpe","best_validation_loss":1.2,"release_status":"research"}\n',
+                encoding="utf-8")
+            (root / "model-comparison.json").write_text(json.dumps({"groups": []}))
             report = build(root)
             self.assertEqual(len(report["evaluation_history"]), 1)
-            self.assertIn("1.2", render(report))
+            self.assertEqual(len(report["lineage_records"]), 1)
+            self.assertEqual(len(report["artifacts"]["best.pt"]), 1)
+            self.assertIn("Model lineage", render(report))
 
 if __name__ == "__main__":
     unittest.main()
