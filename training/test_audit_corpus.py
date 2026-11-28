@@ -4,8 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from audit_corpus import (load_documents, split_records, coverage,
-                          near_duplicate_documents, review_status_summary,\n                          document_quality_profile)
+from audit_corpus import (
+    load_documents, split_records, coverage, near_duplicate_documents,
+    review_status_summary, document_quality_profile,
+)
 from nova_tokenizer import NOVATokenizer
 
 
