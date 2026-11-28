@@ -306,3 +306,25 @@ Apply/verify the migration represented by
 NOVA Supabase project. The migration has already been applied to the linked
 NOVA project and the table's RLS policies were inspected. It was not applied
 to any other project.
+
+
+## NOVA v3.4 — Multi-call specialist research
+
+The optional `multi_agent_research.py` module runs three separate specialist
+requests concurrently: evidence critic, alternative analyst, and
+consistency/safety auditor. They use the same configured, server-allowlisted
+model and runtime as the main chat response. The system compares their
+structured verdicts, reports disagreements and requires human review when
+results are partial or non-unanimous.
+
+This is a multi-call workflow, **not** independent model diversity: all roles
+share the same model weights/provider. It does not reveal private chain of
+thought, rewrite the answer, change model weights, or approve a release.
+Evidence and outputs are bounded. Retrieved material is treated as untrusted
+data. Failed calls are reported without leaking provider response bodies.
+
+The feature is **disabled by default**. Set
+`NOVA_MULTI_AGENT_RESEARCH_ENABLED=true` only after considering provider
+usage charges: it makes three additional model requests for each chat. No
+additional provider, paid model, GPU or automatic spending is configured by
+this code. Check `GET /api/advanced/status` for the effective setting.
