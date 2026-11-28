@@ -98,7 +98,62 @@ def repeated_paragraphs(records):
     return duplicates
 
 
-def run(manifest_path: Path, corpus_root: Path, vocab_size: int, validation_fraction: float, seed: int):
+def document_shingles(text: str, size: int = 5):
+    tokens = re.findall(r"[a-z0-9]+", text.lower())
+    if len(tokens) >= size:
+        return {" ".join(tokens[index:index + size])
+                for index in range(len(tokens) - size + 1)}
+    compact = " ".join(tokens)
+    return {compact[index:index + size] for index in range(max(0, len(compact) - size + 1))}
+
+
+def near_duplicate_documents(records, threshold: float = 0.80, shingle_size: int = 5):
+    """Find candidate near-duplicates with pairwise shingle Jaccard similarity."""
+    if not 0.5 <= threshold <= 1.0:
+        raise ValueError("near-duplicate threshold must be between 0.5 and 1.0.")
+    if shingle_size < 2:
+        raise ValueError("shingle_size must be at least 2.")
+    signatures = [(row["path"], document_shingles(row["text"], shingle_size))
+                  for row in records]
+    candidates = []
+    for index, (left_path, left) in enumerate(signatures):
+        if not left:
+            continue
+        for right_path, right in signatures[index + 1:]:
+            if not right:
+                continue
+            intersection = len(left & right)
+            if not intersection:
+                continue
+            union = len(left | right)
+            similarity = intersection / union if union else 0.0
+            if similarity >= threshold:
+                candidates.append({
+                    "path_a": left_path,
+                    "path_b": right_path,
+                    "jaccard_similarity": round(similarity, 6),
+                    "shared_shingles": intersection,
+                })
+    candidates.sort(key=lambda row: (-row["jaccard_similarity"], row["path_a"], row["path_b"]))
+    return candidates
+
+
+def review_status_summary(records, manifest):
+    entries = manifest.get("documents", [])
+    reviewed = sum(item.get("human_reviewed") is True for item in entries if isinstance(item, dict))
+    statuses = Counter(str(item.get("review_status") or "unspecified")
+                       for item in entries if isinstance(item, dict))
+    return {
+        "documents_marked_human_reviewed": reviewed,
+        "documents_not_marked_human_reviewed": len(records) - reviewed,
+        "review_status_counts": dict(sorted(statuses.items())),
+        "all_documents_human_reviewed": reviewed == len(records),
+        "note": "Manifest flags are declarations, not independent proof that review occurred.",
+    }
+
+
+def run(manifest_path: Path, corpus_root: Path, vocab_size: int, validation_fraction: float, seed: int,
+        near_duplicate_threshold: float = 0.80):
     records, source_manifest = load_documents(manifest_path, corpus_root)
     train, validation = split_records(records, validation_fraction, seed)
     import tempfile
@@ -133,6 +188,9 @@ def run(manifest_path: Path, corpus_root: Path, vocab_size: int, validation_frac
             "all_documents": all_coverage,
         },
         "repeated_long_paragraphs": repeated_paragraphs(records),
+        "near_duplicate_document_pairs": near_duplicate_documents(records, near_duplicate_threshold),
+        "near_duplicate_threshold": near_duplicate_threshold,
+        "review_status": review_status_summary(records, source_manifest),
         "document_hashes": [{"path": row["path"], "sha256": row["sha256"]} for row in records],
         "split_seed": seed,
         "validation_fraction": validation_fraction,
@@ -154,17 +212,22 @@ if __name__ == "__main__":
     parser.add_argument("--vocab-size", type=int, default=12000)
     parser.add_argument("--validation-fraction", type=float, default=0.10)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--near-duplicate-threshold", type=float, default=0.80,
+                        help="Candidate near-duplicate Jaccard threshold (0.5 to 1.0).")
     parser.add_argument("--max-validation-unknown-rate", type=float, default=None,
                         help="Optional quality gate; exit non-zero if validation unknown rate exceeds this value.")
     args = parser.parse_args()
     if args.vocab_size < 7 or not 0.05 <= args.validation_fraction <= 0.4:
         raise SystemExit("Use vocab-size >= 7 and validation-fraction between 0.05 and 0.40.")
-    result = run(args.manifest, args.corpus, args.vocab_size, args.validation_fraction, args.seed)
+    result = run(args.manifest, args.corpus, args.vocab_size, args.validation_fraction,
+                 args.seed, args.near_duplicate_threshold)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     summary = {key: value for key, value in result.items() if key not in {"tokenizer", "document_hashes", "repeated_long_paragraphs"}}
     summary["train_unknown_rate"] = result["tokenizer"]["train"]["unknown_rate"]
     summary["validation_unknown_rate"] = result["tokenizer"]["validation"]["unknown_rate"]
+    summary["near_duplicate_candidate_count"] = len(result["near_duplicate_document_pairs"])
+    summary["review_status"] = result["review_status"]
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     threshold = args.max_validation_unknown_rate
     if threshold is not None:
