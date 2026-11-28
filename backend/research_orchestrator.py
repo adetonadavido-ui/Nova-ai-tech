@@ -117,6 +117,43 @@ def make_evidence_ledger(sources: list[dict] | None = None) -> list[dict]:
     return ledger
 
 
+
+def build_assumption_ledger(query: str, plan: dict, ledger: list[dict]) -> list[dict]:
+    """Make missing evidence and unavailable tools explicit instead of guessing."""
+    assumptions = [{
+        "id": "assumption-1",
+        "statement": "Interpret the request using the details the user supplied; do not invent missing constraints.",
+        "basis": "No additional constraints are present in the request.",
+        "status": "working_assumption",
+    }]
+    planned = {item["id"]: item for item in plan.get("tool_plan", [])}
+    lowered = query.casefold()
+    if any(word in lowered for word in ("latest", "today", "current", "recent", "news", "price", "2026")):
+        web_tool = planned.get("web_search")
+        if not web_tool or web_tool.get("execution") != "available":
+            assumptions.append({
+                "id": f"assumption-{len(assumptions) + 1}",
+                "statement": "Time-sensitive claims cannot be independently verified by NOVA's backend in this run.",
+                "basis": "The backend web-search integration is not connected.",
+                "status": "unverified_limit",
+            })
+    if "knowledge_base" in planned and not ledger:
+        assumptions.append({
+            "id": f"assumption-{len(assumptions) + 1}",
+            "statement": "No matching knowledge passages were retrieved for this request.",
+            "basis": "The enabled knowledge search returned no evidence rows.",
+            "status": "retrieval_gap",
+        })
+    if ledger:
+        assumptions.append({
+            "id": f"assumption-{len(assumptions) + 1}",
+            "statement": "Retrieved passages may be incomplete or out of date; they support only the claims they contain.",
+            "basis": "The evidence ledger contains retrieved knowledge passages, not a complete external fact check.",
+            "status": "source_scope_limit",
+        })
+    return assumptions
+
+
 def build_synthesis_instructions(plan: dict, ledger: list[dict]) -> str:
     import json
     return (
@@ -145,6 +182,7 @@ def evaluation_record(plan: dict, ledger: list[dict], answer: str, model: str) -
         "workstream_count": len(plan["assignments"]),
         "connected_tool_count": sum(item["execution"] == "available" for item in plan["tool_plan"]),
         "evidence_count": len(ledger),
+        "assumption_count": len(plan.get("assumption_ledger", [])),
         "retrieved_evidence_count": sum(item["status"] == "retrieved" for item in ledger),
         "answer_characters": len(answer),
         "completion_status": "response_generated" if answer.strip() else "empty_response",
