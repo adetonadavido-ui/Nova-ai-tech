@@ -76,7 +76,7 @@ def make_prompt(messages: list[Message]) -> str:
 
 @torch.inference_mode()
 def generate(prompt: str, max_tokens: int, temperature: float, top_p: float) -> str:
-    ids = tokenizer.encode(prompt)
+    ids = [tokenizer.token_to_id("<|bos|>"), *tokenizer.encode(prompt)]
     ids = ids[-max(1, config.context_length - max_tokens):]
     input_ids = torch.tensor([ids], dtype=torch.long, device=DEVICE)
     output = []
