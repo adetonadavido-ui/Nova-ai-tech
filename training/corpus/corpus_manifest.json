@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project": "NOVA-Scratch",
-  "corpus_status": "expanded_original_research_corpus_v1",
+  "corpus_status": "expanded_original_research_corpus_v2_structured_dialogue",
   "documents": [
     {
       "path": "texts/computing-foundations.md",
@@ -104,7 +104,31 @@
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true
+    },
+    {
+      "path": "texts/dialogue-computing-v1.md",
+      "source": "Original educational dialogue examples authored specifically for the NOVA project",
+      "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
+      "consent": true
+    },
+    {
+      "path": "texts/dialogue-mathematics-v1.md",
+      "source": "Original educational dialogue examples authored specifically for the NOVA project",
+      "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
+      "consent": true
+    },
+    {
+      "path": "texts/dialogue-science-v1.md",
+      "source": "Original educational dialogue examples authored specifically for the NOVA project",
+      "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
+      "consent": true
+    },
+    {
+      "path": "texts/dialogue-reasoning-v1.md",
+      "source": "Original educational dialogue examples authored specifically for the NOVA project",
+      "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
+      "consent": true
     }
   ],
-  "document_count": 17
+  "document_count": 21
 }
