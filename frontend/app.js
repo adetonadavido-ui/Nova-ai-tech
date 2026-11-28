@@ -104,6 +104,7 @@ authForm.addEventListener("submit", async event => {
     await refreshKnowledgeDocuments();
     await refreshKnowledgeStatus();
     await loadConversationHistory();
+    await loadMemory();
   } catch (error) {
     authNotice.textContent = error.message;
   } finally {
@@ -177,7 +178,7 @@ async function sendMessage(raw) {
   try {
     const response = await fetch(API_BASE_URL + "/api/chat", {
       method:"POST",
-      headers:{"Content-Type":"application/json", ...($("#useKnowledge")?.checked && getAccessToken() ? {Authorization:"Bearer " + getAccessToken()} : {})},
+      headers:{"Content-Type":"application/json", ...(getAccessToken() ? {Authorization:"Bearer " + getAccessToken()} : {})},
       body:JSON.stringify({messages:conversation.slice(-20), ...(selectedModel ? {model:selectedModel} : {}), mode:selectedMode, use_knowledge:Boolean($("#useKnowledge")?.checked && getAccessToken())})
     });
     const data = await response.json().catch(() => ({}));
@@ -288,6 +289,7 @@ $("#signOut").addEventListener("click", async () => {
   clearAuthSession();
   activeConversationId = null; conversationTitle = ""; conversation.length = 0;
   $("#historyList").replaceChildren();
+  if ($("#memoryEditor")) $("#memoryEditor").value = "";
   workspace.hidden = true;
   authScreen.hidden = false;
   authForm.reset();
@@ -746,3 +748,57 @@ async function refreshIntegrationStatuses() {
   }
 }
 refreshIntegrationStatuses();
+
+
+/* User-controlled memory: only notes explicitly saved by the account owner are used. */
+async function memoryRequest(method = "GET", body = undefined) {
+  const token = getAccessToken();
+  if (!token) throw new Error("Sign in to manage your private NOVA memory.");
+  const response = await fetch(API_BASE_URL + "/api/memory", {
+    method,
+    headers:{"Content-Type":"application/json",Authorization:"Bearer " + token},
+    ...(body === undefined ? {} : {body:JSON.stringify(body)})
+  });
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.detail || "Memory request failed.");
+  return data;
+}
+async function loadMemory() {
+  const editor = $("#memoryEditor");
+  if (!editor || !getAccessToken()) return;
+  try {
+    const data = await memoryRequest();
+    editor.value = data.summary || "";
+    $("#memoryStatus").textContent = data.summary ? "Your saved notes are active in signed-in chats." : "No memory notes saved yet.";
+  } catch (error) {
+    $("#memoryStatus").textContent = error.message;
+  }
+}
+$("#saveMemory")?.addEventListener("click", async () => {
+  const editor = $("#memoryEditor");
+  if (!getAccessToken()) { toast("Sign in to save private memory."); return; }
+  const button = $("#saveMemory");
+  button.disabled = true;
+  try {
+    const data = await memoryRequest("PUT", {summary:editor.value});
+    editor.value = data.summary || "";
+    $("#memoryStatus").textContent = "Saved. NOVA can use these notes in your signed-in chats.";
+    toast("NOVA memory saved.");
+  } catch (error) {
+    $("#memoryStatus").textContent = error.message;
+    toast(error.message);
+  } finally { button.disabled = false; }
+});
+$("#clearMemory")?.addEventListener("click", async () => {
+  if (!getAccessToken()) { toast("Sign in to manage private memory."); return; }
+  if (!confirm("Clear all your saved NOVA memory notes?")) return;
+  const button = $("#clearMemory");
+  button.disabled = true;
+  try {
+    await memoryRequest("DELETE");
+    $("#memoryEditor").value = "";
+    $("#memoryStatus").textContent = "Memory cleared. NOVA will no longer receive these notes.";
+    toast("Saved memory cleared.");
+  } catch (error) { toast(error.message); }
+  finally { button.disabled = false; }
+});
