@@ -170,6 +170,35 @@ def verify_chemical_equation(equation: str) -> dict:
             "note": "Atom-count check only; it does not determine reaction feasibility or correct coefficients."}
 
 
+
+def verify_ratio(first: str, second: str, expected_first: str, expected_second: str) -> dict:
+    """Check whether two values preserve a proposed ratio, using exact fractions."""
+    try:
+        a, b = safe_evaluate(first), safe_evaluate(second)
+        x, y = safe_evaluate(expected_first), safe_evaluate(expected_second)
+    except ValueError as exc:
+        return {"status": "not_verifiable", "reason": str(exc)}
+    if b == 0 or y == 0:
+        return {"status": "not_verifiable", "reason": "A ratio denominator cannot be zero."}
+    actual_ratio, expected_ratio = a / b, x / y
+    return {"status": "verified" if actual_ratio == expected_ratio else "mismatch",
+            "actual_ratio": _fraction_text(actual_ratio),
+            "expected_ratio": _fraction_text(expected_ratio)}
+
+
+def verify_percentage(part: str, whole: str, claimed_percent: str) -> dict:
+    """Check a claimed percentage for a non-zero whole."""
+    try:
+        p, w, claimed = safe_evaluate(part), safe_evaluate(whole), safe_evaluate(claimed_percent)
+    except ValueError as exc:
+        return {"status": "not_verifiable", "reason": str(exc)}
+    if w == 0:
+        return {"status": "not_verifiable", "reason": "The whole cannot be zero."}
+    actual = p * 100 / w
+    return {"status": "verified" if actual == claimed else "mismatch",
+            "computed_percent": _fraction_text(actual),
+            "claimed_percent": _fraction_text(claimed)}
+
 def _extract_arithmetic_claims(answer: str) -> list[dict]:
     claims = []
     for line in answer.splitlines()[:80]:
