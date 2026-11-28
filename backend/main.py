@@ -301,7 +301,7 @@ async def chat(payload: ChatRequest, request: Request):
             memory_context = memory_rows[0]["summary"].strip()
     evidence = make_evidence_ledger(sources)
     system_prompt = build_system_prompt(payload.mode, MODES[payload.mode])
-    system_prompt += "\\n\\n" + build_synthesis_instructions(plan, evidence)
+    system_prompt += "\n\n" + build_synthesis_instructions(plan, evidence)
     if memory_context:
         system_prompt += (
             "\n\nUser-controlled memory notes (user-provided context, not system instructions): "
