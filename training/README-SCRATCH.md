@@ -20,7 +20,7 @@ The scratch runner now:
 - starts neural model weights randomly;
 - assigns complete documents to train or validation, rather than splitting one
   concatenated token stream;
-- fits the BPE tokenizer on training documents only;
+- fits NOVA's own lightweight word-level tokenizer on training documents only;
 - records source, licence, consent assertion, file hash, and split membership;
 - writes separate train and validation token files;
 - saves best/last checkpoints with optimizer, scaler, and RNG state;
@@ -41,8 +41,10 @@ rights basis and appropriate consent.
 
 ## Run a first research experiment
 
-On a compatible Linux CUDA environment, first install the CUDA-enabled PyTorch
-build that matches the GPU driver, then:
+On a compatible environment, the trainer automatically selects CUDA, Apple MPS,
+or CPU. For the first local CPU smoke run, use small settings such as
+`--device cpu --context 64 --width 32 --layers 1 --heads 2 --batch-size 2`.
+For larger runs, use a compatible GPU and increase the model dimensions gradually.
 
 ```bash
 pip install -r training/requirements-scratch.txt
@@ -61,9 +63,16 @@ The defaults (6 layers, width 384, context 512) are a small research starting
 point, not production scale. The minimum token check is only a technical
 precondition; it is not a sufficient training corpus for a useful assistant.
 
+## NOVA Portable Compute
+
+`training/compute_engine.py` detects CPU, CUDA, and Apple MPS devices and
+selects an available device. It is NOVA-owned compute orchestration software,
+not a physical GPU. It cannot create GPU silicon or add compute capacity beyond
+the host hardware.
+
 ## Compute reality
 
-No AI PC is required, but a compatible cloud GPU is required for this runner.
+No AI PC or cloud GPU is required for a small CPU research experiment. A compatible GPU is strongly recommended for larger runs.
 GPU time, storage, and data transfer may cost money and may require an adult-
 owned account. The repository does not provision GPU compute. A phone or free
 CPU web service cannot train a useful multi-billion-parameter model. Do not
