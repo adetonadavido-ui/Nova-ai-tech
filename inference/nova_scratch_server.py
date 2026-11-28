@@ -1,15 +1,17 @@
-"""OpenAI-compatible inference server for NOVA-Scratch checkpoints.
-
-This serves only a NOVA-owned checkpoint produced by pretrain_from_scratch.py.
-It is a minimal non-streaming research server, not a high-throughput engine.
-"""
+"""Authenticated OpenAI-compatible serving for trusted NOVA-Scratch checkpoints."""
 from __future__ import annotations
-import json, os, secrets, time, uuid
+import hashlib
+import json
+import os
+import secrets
+import time
+import uuid
 from pathlib import Path
 from typing import Any
+
 import torch
 from fastapi import FastAPI, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from training.nova_tokenizer import NOVATokenizer
 from training.nova_bpe_tokenizer import NOVABPETokenizer
 from training.nova_transformer import NOVATransformer, NOVATransformerConfig
@@ -17,54 +19,106 @@ from training.nova_transformer import NOVATransformer, NOVATransformerConfig
 CHECKPOINT_DIR = Path(os.getenv("NOVA_CHECKPOINT_DIR", "/models/nova-scratch"))
 API_KEY = os.getenv("NOVA_INFERENCE_API_KEY", "")
 MODEL_ID = os.getenv("NOVA_MODEL_ID", "nova-scratch")
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-app = FastAPI(title="NOVA Scratch Inference", version="0.1.1")
+EXPECTED_CHECKPOINT_SHA256 = os.getenv("NOVA_CHECKPOINT_SHA256", "").strip().lower()
+MAX_REQUEST_CHARS = int(os.getenv("NOVA_MAX_REQUEST_CHARS", "24000"))
+MAX_CONTEXT_MESSAGES = int(os.getenv("NOVA_MAX_CONTEXT_MESSAGES", "32"))
+if MAX_REQUEST_CHARS < 1000 or MAX_REQUEST_CHARS > 200000:
+    raise RuntimeError("NOVA_MAX_REQUEST_CHARS must be between 1000 and 200000.")
+if MAX_CONTEXT_MESSAGES < 1 or MAX_CONTEXT_MESSAGES > 64:
+    raise RuntimeError("NOVA_MAX_CONTEXT_MESSAGES must be between 1 and 64.")
+
+if torch.cuda.is_available():
+    DEVICE = torch.device("cuda")
+elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+    DEVICE = torch.device("mps")
+else:
+    DEVICE = torch.device("cpu")
+
+app = FastAPI(title="NOVA Scratch Inference", version="0.2.0")
 model = None
 tokenizer = None
 config = None
 eos_id = None
+checkpoint_sha256 = None
+tokenizer_sha256 = None
+loaded_at = None
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 @app.on_event("startup")
 def load_checkpoint():
-    global model, tokenizer, config, eos_id
+    global model, tokenizer, config, eos_id, checkpoint_sha256, tokenizer_sha256, loaded_at
     if not API_KEY:
         raise RuntimeError("NOVA_INFERENCE_API_KEY must be configured.")
-    checkpoint_path = CHECKPOINT_DIR / "best.pt"
-    tokenizer_path = CHECKPOINT_DIR / "tokenizer.json"
+    if len(API_KEY) < 24:
+        raise RuntimeError("NOVA_INFERENCE_API_KEY must contain at least 24 characters.")
+    checkpoint_path = (CHECKPOINT_DIR / "best.pt").resolve()
+    tokenizer_path = (CHECKPOINT_DIR / "tokenizer.json").resolve()
     if not checkpoint_path.is_file() or not tokenizer_path.is_file():
         raise RuntimeError("Checkpoint best.pt and tokenizer.json are required.")
-    # Checkpoints contain Python/NumPy RNG states. Only load checkpoints produced
-    # by this project from a trusted local source.
+    checkpoint_sha256 = sha256_file(checkpoint_path)
+    tokenizer_sha256 = sha256_file(tokenizer_path)
+    if EXPECTED_CHECKPOINT_SHA256 and not secrets.compare_digest(
+        checkpoint_sha256, EXPECTED_CHECKPOINT_SHA256
+    ):
+        raise RuntimeError("Checkpoint SHA-256 does not match NOVA_CHECKPOINT_SHA256.")
+    # This format includes Python/NumPy training state. Only load trusted local
+    # artifacts produced by NOVA; never accept checkpoint uploads over HTTP.
     state = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    if not isinstance(state, dict) or not isinstance(state.get("config"), dict):
+        raise RuntimeError("Invalid NOVA checkpoint structure.")
     config = NOVATransformerConfig(**state["config"])
-    model = NOVATransformer(config)
-    model.load_state_dict(state["model_state_dict"])
-    model.to(DEVICE).eval()
     tokenizer_data = json.loads(tokenizer_path.read_text(encoding="utf-8"))
     if tokenizer_data.get("format") == "nova-byte-bpe-v1":
         tokenizer = NOVABPETokenizer.from_file(tokenizer_path)
+        loaded_tokenizer_type = "bpe"
     elif tokenizer_data.get("format") == "nova-word-v1":
         tokenizer = NOVATokenizer.from_file(tokenizer_path)
+        loaded_tokenizer_type = "word"
     else:
         raise RuntimeError("Unsupported NOVA tokenizer format.")
     if tokenizer.get_vocab_size() != config.vocab_size:
         raise RuntimeError("Checkpoint vocabulary size does not match tokenizer.")
     checkpoint_tokenizer_type = state.get("training_args", {}).get("tokenizer_type", "word")
-    loaded_tokenizer_type = "bpe" if tokenizer_data.get("format") == "nova-byte-bpe-v1" else "word"
     if checkpoint_tokenizer_type != loaded_tokenizer_type:
-        raise RuntimeError(
-            "Checkpoint tokenizer type does not match tokenizer.json; restore the matching tokenizer."
-        )
+        raise RuntimeError("Checkpoint tokenizer type does not match tokenizer.json.")
+    if "<|bos|>" not in tokenizer.vocab if loaded_tokenizer_type == "word" else "<|bos|>" not in tokenizer.special_to_id:
+        raise RuntimeError("Tokenizer is missing the required BOS token.")
     eos_id = tokenizer.token_to_id("<|eos|>")
+    if eos_id is None:
+        raise RuntimeError("Tokenizer is missing the required EOS token.")
+    candidate = NOVATransformer(config)
+    candidate.load_state_dict(state["model_state_dict"], strict=True)
+    model = candidate.to(DEVICE).eval()
+    loaded_at = int(time.time())
 
 def require_auth(authorization: str | None):
-    supplied = authorization.removeprefix("Bearer ").strip() if authorization else ""
-    if not secrets.compare_digest(supplied, API_KEY):
+    supplied = authorization[7:].strip() if authorization and authorization.startswith("Bearer ") else ""
+    if not API_KEY or not secrets.compare_digest(supplied, API_KEY):
         raise HTTPException(status_code=401, detail="Invalid bearer token.")
 
 @app.get("/health")
 def health():
-    return {"status": "ok" if model is not None else "loading", "model": MODEL_ID, "device": DEVICE.type}
+    return {
+        "status": "ok" if model is not None and tokenizer is not None else "loading",
+        "service": "nova-scratch-inference",
+        "model": MODEL_ID,
+        "device": DEVICE.type,
+        "checkpoint_sha256": checkpoint_sha256,
+    }
+
+@app.get("/ready")
+def readiness():
+    if model is None or tokenizer is None:
+        raise HTTPException(status_code=503, detail="NOVA checkpoint is not loaded.")
+    return {"ready": True, "model": MODEL_ID, "device": DEVICE.type,
+            "checkpoint_sha256": checkpoint_sha256, "tokenizer_sha256": tokenizer_sha256,
+            "loaded_at_unix": loaded_at}
 
 @app.get("/v1/models")
 def models(authorization: str | None = Header(default=None)):
@@ -76,22 +130,32 @@ class Message(BaseModel):
     content: str = Field(min_length=1, max_length=12000)
 
 class ChatRequest(BaseModel):
-    model: str
-    messages: list[Message] = Field(min_length=1, max_length=32)
+    model: str = Field(min_length=1, max_length=120)
+    messages: list[Message] = Field(min_length=1, max_length=64)
     max_tokens: int = Field(default=128, ge=1, le=512)
-    temperature: float = Field(default=0.8, ge=0.0, le=2.0)
+    temperature: float = Field(default=0.7, ge=0.0, le=2.0)
     top_p: float = Field(default=0.9, gt=0.0, le=1.0)
 
+    @model_validator(mode="after")
+    def validate_request_size(self):
+        if len(self.messages) > MAX_CONTEXT_MESSAGES:
+            raise ValueError(f"At most {MAX_CONTEXT_MESSAGES} messages are allowed.")
+        total = sum(len(item.content) for item in self.messages)
+        if total > MAX_REQUEST_CHARS:
+            raise ValueError(f"Combined message content exceeds {MAX_REQUEST_CHARS} characters.")
+        if not any(item.role == "user" for item in self.messages):
+            raise ValueError("At least one user message is required.")
+        return self
+
 def make_prompt(messages: list[Message]) -> str:
-    parts = []
-    for item in messages:
-        parts.append(f"<|{item.role}|>\n{item.content.strip()}\n")
+    parts = [f"<|{item.role}|>\n{item.content.strip()}\n" for item in messages]
     parts.append("<|assistant|>\n")
     return "\n".join(parts)
 
 @torch.inference_mode()
 def generate(prompt: str, max_tokens: int, temperature: float, top_p: float) -> str:
-    ids = [tokenizer.token_to_id("<|bos|>"), *tokenizer.encode(prompt)]
+    bos_id = tokenizer.token_to_id("<|bos|>")
+    ids = [bos_id, *tokenizer.encode(prompt)]
     ids = ids[-config.context_length:]
     input_ids = torch.tensor([ids], dtype=torch.long, device=DEVICE)
     output = []
@@ -127,7 +191,10 @@ def chat(payload: ChatRequest, authorization: str | None = Header(default=None))
         raise HTTPException(status_code=404, detail="Requested model ID is not served.")
     prompt = make_prompt(payload.messages)
     started = time.time()
-    answer = generate(prompt, payload.max_tokens, payload.temperature, payload.top_p)
+    try:
+        answer = generate(prompt, payload.max_tokens, payload.temperature, payload.top_p)
+    except (RuntimeError, ValueError) as error:
+        raise HTTPException(status_code=500, detail="NOVA inference failed safely.") from error
     prompt_tokens = len(tokenizer.encode(prompt))
     completion_tokens = len(tokenizer.encode(answer))
     return {
@@ -141,4 +208,5 @@ def chat(payload: ChatRequest, authorization: str | None = Header(default=None))
                   "completion_tokens": completion_tokens,
                   "total_tokens": prompt_tokens + completion_tokens},
         "x_nova_elapsed_seconds": round(time.time() - started, 3),
+        "x_nova_checkpoint_sha256": checkpoint_sha256,
     }
