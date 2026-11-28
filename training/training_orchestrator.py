@@ -133,7 +133,7 @@ def main() -> int:
                   "started_at": datetime.now(timezone.utc).isoformat(),
                   "stages": [{"name": name, "command": cmd, "status": "pending"} for name, cmd in plan]}
     def save_manifest():
-        run_manifest.write_text(json.dumps(run_record, indent=2) + "\\n", encoding="utf-8")
+        run_manifest.write_text(json.dumps(run_record, indent=2) + "\n", encoding="utf-8")
     save_manifest()
     for index, (name, cmd) in enumerate(plan, 1):
         run_record["stages"][index-1]["status"] = "running"
