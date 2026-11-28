@@ -245,3 +245,21 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - The Knowledge Library supports private user documents when the NOVA database is connected. Supported uploads are not a general-purpose file-management integration.
 - File tools are partial through Knowledge Library uploads. Code workspace, calendar, voice/vision and background automation are not yet connected as NOVA runtime integrations.
 - `GET /api/tools` returns current capability notes and `GET /api/readiness` reports setup blockers. A catalogue entry is not evidence that an integration is active.
+
+
+## NOVA-Scratch model serving
+
+The repository includes a separate CPU-only serving image for checkpoints
+created by NOVA's own from-scratch training pipeline:
+`inference/Dockerfile.scratch`. It loads the paired `best.pt` and
+`tokenizer.json` artifacts, checks tokenizer compatibility, supports an
+optional expected checkpoint SHA-256, and exposes authenticated
+OpenAI-compatible chat endpoints plus liveness/readiness probes.
+
+This is a research serving path, not an activated production model. The
+ordinary NOVA backend already understands a private OpenAI-compatible local
+endpoint through `NOVA_MODEL_BACKEND=local` and the
+`NOVA_LOCAL_MODEL_*` settings. Keep the existing runtime selection until a
+real NOVA-Scratch checkpoint exists and has passed artifact, compatibility,
+authenticated inference, quality, safety and privacy review. The CPU image
+does not require or create a GPU, but generation can be slow.
