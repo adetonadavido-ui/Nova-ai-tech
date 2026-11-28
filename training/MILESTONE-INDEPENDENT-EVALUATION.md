@@ -9,6 +9,7 @@
 - The scorecard reports sample counts, nonempty-response rate, exact-match rate, and expected-keyword hit rate, plus missing/underrepresented categories.
 - `training/compare_evaluations.py` compares two checkpoint reports only when they share the exact same test-file SHA-256, case IDs, and category labels.
 - The central `training/training_orchestrator.py` now runs the scorecard after held-out inference.
+- Pipeline ordering was hardened: base/scratch checkpoints pass tokenizer/architecture compatibility checks before instruction tuning; final checkpoints pass the same gate before evaluation; registration happens only after compatibility checks.
 - Unit-test source files cover category scoring, duplicate IDs, malformed IDs, missing coverage, test-set mismatch, category mismatch, and orchestrator ordering.
 - `training/evaluation/README.md` documents human review, test isolation, execution, and interpretation.
 
@@ -29,7 +30,8 @@ on the separate human-review and release-gate process.
 The GitHub source changes were committed and fetched back for source-level
 confirmation. The repository test suites have **not** been executed in this
 environment, and no new training run, benchmark evaluation, model comparison,
-or production deployment is claimed. Run:
+or production deployment is claimed. The latest controller-ordering regression
+test source was updated but remains unexecuted. Run:
 
 ```bash
 python -m unittest discover -s training -p "test_*.py"
