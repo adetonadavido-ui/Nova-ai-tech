@@ -14,7 +14,7 @@ from nova_tokenizer import NOVATokenizer
 from nova_bpe_tokenizer import NOVABPETokenizer
 from compute_engine import select_device
 from runtime_telemetry import emit_event, verify_artifacts
-from checkpoint_registry import register_checkpoint
+from checkpoint_artifact_registry import register_checkpoint
 
 def sha256(path):
     h=hashlib.sha256()
