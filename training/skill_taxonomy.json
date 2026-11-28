@@ -1,0 +1,42 @@
+{
+  "schema": "nova-skill-taxonomy-v1",
+  "description": "Initial NOVA research taxonomy; labels are organizational metadata, not a capability benchmark.",
+  "skills": [
+    {
+      "skill": "arithmetic",
+      "category": "mathematics"
+    },
+    {
+      "skill": "algebra",
+      "category": "mathematics"
+    },
+    {
+      "skill": "measurement",
+      "category": "mathematics"
+    },
+    {
+      "skill": "kinematics",
+      "category": "physics"
+    },
+    {
+      "skill": "newtons-laws",
+      "category": "physics"
+    },
+    {
+      "skill": "equation-balancing",
+      "category": "chemistry"
+    },
+    {
+      "skill": "mole-ratios",
+      "category": "chemistry"
+    },
+    {
+      "skill": "statistics",
+      "category": "statistics"
+    },
+    {
+      "skill": "mean",
+      "category": "statistics"
+    }
+  ]
+}
