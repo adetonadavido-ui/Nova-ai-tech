@@ -9,6 +9,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import re
 from pathlib import Path
 
 
@@ -34,18 +36,28 @@ def load_run(run_dir: Path) -> dict:
     if not isinstance(performance, dict):
         raise ValueError(f"{root} has no training_performance metrics.")
     bpb = performance.get("best_validation_bits_per_byte")
-    if not isinstance(bpb, (int, float)) or bpb <= 0:
+    if not isinstance(bpb, (int, float)) or not math.isfinite(bpb) or bpb <= 0:
         raise ValueError(f"{root} has no valid best_validation_bits_per_byte.")
+    for field in ("source_manifest_sha256", "corpus_split_sha256"):
+        value = fingerprints.get(field)
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError(f"{root} has an invalid {field} fingerprint.")
     settings = fingerprints.get("training_settings")
     config = manifest.get("config")
     args = manifest.get("training_args")
     if not isinstance(settings, dict) or not isinstance(config, dict) or not isinstance(args, dict):
         raise ValueError(f"{root} is missing configuration metadata.")
+    tokenizer = manifest.get("tokenizer")
+    if not isinstance(tokenizer, dict) or not all(
+        isinstance(tokenizer.get(field), str) and tokenizer[field]
+        for field in ("type", "format")
+    ):
+        raise ValueError(f"{root} has incomplete tokenizer metadata.")
     return {
         "run_dir": str(root),
         "model_version": manifest.get("version"),
-        "tokenizer_type": manifest.get("tokenizer", {}).get("type"),
-        "tokenizer_format": manifest.get("tokenizer", {}).get("format"),
+        "tokenizer_type": tokenizer["type"],
+        "tokenizer_format": tokenizer["format"],
         "source_manifest_sha256": fingerprints.get("source_manifest_sha256"),
         "corpus_split_sha256": fingerprints.get("corpus_split_sha256"),
         "training_settings": settings,
