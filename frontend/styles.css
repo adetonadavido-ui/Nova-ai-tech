@@ -169,3 +169,5 @@ body.light .nova-feedback-rating,body.light .nova-feedback-note{background:#fff;
 @media(max-width:760px){.nova-response-insights{margin-left:0;padding:12px}.nova-dashboard-heading{align-items:flex-start;flex-direction:column}.nova-history-top{align-items:flex-start;flex-direction:column;gap:3px}}
 
 .nova-source-link{font-size:10px;color:#a99bff;text-decoration:none;font-weight:700;width:max-content}.nova-source-link:hover{text-decoration:underline}body.light .nova-source-link{color:#5948bd}
+
+.nova-source-quality{display:inline-flex;width:max-content;padding:3px 7px;border-radius:6px;background:rgba(133,148,190,.13);color:var(--text);font-size:10px;font-weight:700}.nova-evidence-item{gap:5px}
