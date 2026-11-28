@@ -4,13 +4,14 @@ This serves only a NOVA-owned checkpoint produced by pretrain_from_scratch.py.
 It is a minimal non-streaming research server, not a high-throughput engine.
 """
 from __future__ import annotations
-import os, secrets, time, uuid
+import json, os, secrets, time, uuid
 from pathlib import Path
 from typing import Any
 import torch
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 from training.nova_tokenizer import NOVATokenizer
+from training.nova_bpe_tokenizer import NOVABPETokenizer
 from training.nova_transformer import NOVATransformer, NOVATransformerConfig
 
 CHECKPOINT_DIR = Path(os.getenv("NOVA_CHECKPOINT_DIR", "/models/nova-scratch"))
@@ -39,7 +40,13 @@ def load_checkpoint():
     model = NOVATransformer(config)
     model.load_state_dict(state["model_state_dict"])
     model.to(DEVICE).eval()
-    tokenizer = NOVATokenizer.from_file(tokenizer_path)
+    tokenizer_data = json.loads(tokenizer_path.read_text(encoding="utf-8"))
+    if tokenizer_data.get("format") == "nova-byte-bpe-v1":
+        tokenizer = NOVABPETokenizer.from_file(tokenizer_path)
+    elif tokenizer_data.get("format") == "nova-word-v1":
+        tokenizer = NOVATokenizer.from_file(tokenizer_path)
+    else:
+        raise RuntimeError("Unsupported NOVA tokenizer format.")
     if tokenizer.get_vocab_size() != config.vocab_size:
         raise RuntimeError("Checkpoint vocabulary size does not match tokenizer.")
     eos_id = tokenizer.token_to_id("<|eos|>")
