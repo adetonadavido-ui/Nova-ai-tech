@@ -1,0 +1,662 @@
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const authScreen = $("#authScreen");
+const workspace = $("#workspace");
+const authForm = $("#authForm");
+const authNotice = $("#authNotice");
+const chatForm = $("#chatForm");
+const input = $("#messageInput");
+const messages = $("#messages");
+const welcome = $("#welcome");
+const sidebar = $("#sidebar");
+const conversation = [];
+const projects = [];
+let authMode = "signin";
+let currentView = "home";
+let toastTimer;
+const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");
+let selectedModel = "";
+let selectedMode = "general";
+let installPromptEvent = null;
+let authConfig = {configured:false};
+let authSession = null;
+const scheduleDrafts = [];
+
+function toast(message) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === "signup";
+  $("#authTitle").innerHTML = signup ? "Create your <span>NOVA</span> space" : "Welcome to <span>NOVA</span>";
+  $("#authSubtitle").textContent = signup ? "Set up your profile to get started." : "Sign in to your workspace and continue creating.";
+  $("#nameField").hidden = !signup;
+  $("#authName").required = signup;
+  $("#authPassword").autocomplete = signup ? "new-password" : "current-password";
+  $("#authSubmit").textContent = signup ? "Create account" : "Sign in";
+  $("#authSwitchText").textContent = signup ? "Already have an account?" : "New to NOVA?";
+  $("#authSwitch").textContent = signup ? "Sign in" : "Create an account";
+  authNotice.textContent = authConfig.configured ? "Sign in or create an account to access your private workspace." : "Secure accounts are waiting for NOVA’s separate database connection.";
+  authNotice.hidden = false;
+}
+$("#authSwitch").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
+function getAccessToken() {
+  if (authSession?.access_token) return authSession.access_token;
+  try { return sessionStorage.getItem("nova.access_token"); } catch { return null; }
+}
+function saveAuthSession(data) {
+  authSession = data;
+  try {
+    sessionStorage.setItem("nova.access_token", data.access_token);
+    sessionStorage.setItem("nova.refresh_token", data.refresh_token || "");
+    sessionStorage.setItem("nova.user", JSON.stringify(data.user || {}));
+  } catch {}
+}
+function clearAuthSession() {
+  authSession = null;
+  try { ["nova.access_token","nova.refresh_token","nova.user"].forEach(key => sessionStorage.removeItem(key)); } catch {}
+}
+async function authCall(path, body) {
+  const response = await fetch(API_BASE_URL + path, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.detail || data.msg || data.message || "Account request failed.");
+  return data;
+}
+async function loadAuthConfiguration() {
+  try {
+    const response = await fetch(API_BASE_URL + "/api/auth/config");
+    authConfig = await response.json();
+    authNotice.textContent = authConfig.configured ? "Sign in or create an account to access your private workspace." : "NOVA accounts activate after its separate database is connected.";
+  } catch {
+    authConfig = {configured:false};
+    authNotice.textContent = "NOVA backend is not connected.";
+  }
+}
+authForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!authConfig.configured) {
+    authNotice.textContent = "NOVA accounts are not active yet. Connect a separate NOVA database first.";
+    return;
+  }
+  const signup = authMode === "signup";
+  const email = $("#authEmail").value.trim();
+  const password = $("#authPassword").value;
+  const name = $("#authName").value.trim();
+  $("#authSubmit").disabled = true;
+  try {
+    const data = await authCall(signup ? "/api/auth/signup" : "/api/auth/signin", {email,password,...(signup ? {name} : {})});
+    if (signup && !data.access_token) {
+      authNotice.textContent = "Account request received. Check your email for a confirmation link, then sign in.";
+      return;
+    }
+    if (!data.access_token) throw new Error("No active session returned. Confirm your email and sign in.");
+    saveAuthSession(data);
+    const user = data.user || {};
+    const displayName = user.user_metadata?.display_name || user.email?.split("@")[0] || name || "NOVA user";
+    enterWorkspace(displayName, user.email || email);
+    await refreshKnowledgeDocuments();
+    await refreshKnowledgeStatus();
+  } catch (error) {
+    authNotice.textContent = error.message;
+  } finally {
+    $("#authSubmit").disabled = false;
+  }
+});
+loadAuthConfiguration();
+
+function enterWorkspace(name = "Nova Guest", email = "Demo workspace") {
+  authScreen.hidden = true;
+  workspace.hidden = false;
+  const firstName = (name || "Nova Guest").trim().split(/\s+/)[0];
+  $("#profileName").textContent = name;
+  $("#profileEmail").textContent = email;
+  $("#profileAvatar").textContent = firstName.charAt(0).toUpperCase() || "N";
+  $("#settingsName").textContent = name;
+  $("#settingsEmail").textContent = email;
+  $("#settingsAvatar").textContent = firstName.charAt(0).toUpperCase() || "N";
+  $("#greetingName").textContent = firstName;
+  navigate("home");
+}
+$("#demoEnter").addEventListener("click", () => enterWorkspace());
+
+function navigate(view) {
+  const valid = ["home", "chat", "projects", "library", "control", "settings"];
+  if (!valid.includes(view)) view = "home";
+  currentView = view;
+  $$(".view").forEach(section => section.classList.toggle("active", section.id === "view-" + view));
+  $$(".nav-item[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+  const titles = {home:"Overview",chat:"AI Assistant",projects:"Projects",library:"Knowledge library",control:"Control centre",settings:"Settings"};
+  $("#pageTitle").textContent = titles[view];
+  sidebar.classList.remove("open");
+  if (view === "chat") setTimeout(() => input.focus(), 80);
+}
+$$("[data-view]").forEach(button => button.addEventListener("click", event => {
+  event.preventDefault();
+  navigate(button.dataset.view);
+}));
+$("#menuButton").addEventListener("click", () => sidebar.classList.toggle("open"));
+document.addEventListener("click", event => {
+  const menu = $("#menuButton");
+  if (window.innerWidth <= 760 && sidebar.classList.contains("open") &&
+      !sidebar.contains(event.target) && !menu.contains(event.target)) sidebar.classList.remove("open");
+});
+
+function addMessage(text, kind) {
+  const el = document.createElement("div");
+  el.className = "message " + kind;
+  el.textContent = text;
+  messages.appendChild(el);
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
+  return el;
+}
+function setBusy(busy) {
+  const button = $(".send-button");
+  button.disabled = busy;
+  button.textContent = busy ? "…" : "↑";
+  input.disabled = busy;
+  chatForm.setAttribute("aria-busy", String(busy));
+}
+async function sendMessage(raw) {
+  const text = raw.trim();
+  if (!text || $(".send-button").disabled) return;
+  welcome.hidden = true;
+  conversation.push({role:"user",content:text});
+  addMessage(text,"user");
+  input.value = "";
+  input.style.height = "auto";
+  setBusy(true);
+  const pending = addMessage("NOVA is thinking…","system");
+  try {
+    const response = await fetch(API_BASE_URL + "/api/chat", {
+      method:"POST",
+      headers:{"Content-Type":"application/json", ...($("#useKnowledge")?.checked && getAccessToken() ? {Authorization:"Bearer " + getAccessToken()} : {})},
+      body:JSON.stringify({messages:conversation.slice(-20), ...(selectedModel ? {model:selectedModel} : {}), mode:selectedMode, use_knowledge:Boolean($("#useKnowledge")?.checked && getAccessToken())})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || "NOVA could not answer. Please try again.");
+    if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("NOVA received an empty response.");
+    pending.textContent = data.reply;
+    if (data.sources?.length) pending.textContent += "\n\nSources: " + [...new Set(data.sources.map(item => item.filename).filter(Boolean))].join(", ");
+    pending.className = "message assistant";
+    conversation.push({role:"assistant",content:data.reply});
+  } catch (error) {
+    pending.textContent = error.message || "Unable to connect to NOVA. Check the backend connection.";
+    pending.className = "message system";
+    conversation.pop();
+  } finally {
+    setBusy(false);
+    input.focus();
+  }
+}
+chatForm.addEventListener("submit", event => {
+  event.preventDefault();
+  sendMessage(input.value);
+});
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight,140) + "px";
+});
+function startNewChat(prompt = "") {
+  conversation.length = 0;
+  messages.replaceChildren();
+  welcome.hidden = false;
+  navigate("chat");
+  if (prompt) {
+    input.value = prompt;
+    input.focus();
+  } else {
+    input.value = "";
+    setTimeout(() => input.focus(), 80);
+  }
+}
+$("#newChat").addEventListener("click", () => startNewChat());
+$$("[data-action='new-chat']").forEach(button => button.addEventListener("click", () => startNewChat()));
+$$("[data-prompt]").forEach(button => button.addEventListener("click", () => startNewChat(button.dataset.prompt)));
+$("#clearChats").addEventListener("click", () => toast("There are no saved chats in this preview."));
+$("#signOut").addEventListener("click", async () => {
+  if (getAccessToken()) { try { await fetch(API_BASE_URL + "/api/auth/logout", {method:"POST",headers:{Authorization:"Bearer " + getAccessToken()}}); } catch {} }
+  clearAuthSession();
+  workspace.hidden = true;
+  authScreen.hidden = false;
+  authForm.reset();
+  setAuthMode("signin");
+  toast("You have exited the demo workspace.");
+});
+$("#helpButton").addEventListener("click", () => toast("NOVA AI is an early NovaTech product preview."));
+
+$("#createProject").addEventListener("click", () => $("#projectDialog").showModal());
+$("#emptyCreateProject").addEventListener("click", () => $("#projectDialog").showModal());
+$("#projectForm").addEventListener("submit", event => {
+  if (event.submitter && event.submitter.value === "cancel") return;
+  event.preventDefault();
+  const name = $("#projectName").value.trim();
+  const description = $("#projectDescription").value.trim();
+  if (!name) return;
+  projects.push({name,description});
+  const list = $("#projectList");
+  const card = document.createElement("article");
+  card.className = "project-card";
+  const title = document.createElement("b");
+  title.textContent = name;
+  const desc = document.createElement("p");
+  desc.textContent = description || "A new idea taking shape.";
+  const status = document.createElement("small");
+  status.textContent = "LOCAL PREVIEW · NOT SAVED";
+  card.append(title,desc,status);
+  list.appendChild(card);
+  $("#projectName").value = "";
+  $("#projectDescription").value = "";
+  $("#projectDialog").close();
+  toast("Demo project added to this session.");
+});
+async function knowledgeRequest(path, options = {}) {
+  const token = getAccessToken();
+  if (!token) throw new Error("Sign in to your NOVA account before using the private library.");
+  const headers = {...(options.headers || {}), Authorization:"Bearer " + token};
+  const response = await fetch(API_BASE_URL + path, {...options, headers});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.detail || "Knowledge request failed.");
+  return data;
+}
+function knowledgeNotice(message, error = false) {
+  const el = $("#knowledgeNotice");
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle("error", error);
+}
+async function refreshKnowledgeStatus() {
+  try {
+    const response = await fetch(API_BASE_URL + "/api/knowledge/status");
+    const status = await response.json();
+    $("#knowledgeStatus").textContent = status.upload_enabled ? "Private storage configured · 5 MB per file" : "Waiting for NOVA database setup";
+    if (!status.upload_enabled) knowledgeNotice(status.reason);
+    else knowledgeNotice(getAccessToken() ? "Your private library is ready." : "Sign in to access your documents.");
+  } catch {
+    $("#knowledgeStatus").textContent = "Backend offline";
+    knowledgeNotice("Connect the NOVA backend to activate document tools.", true);
+  }
+}
+async function refreshKnowledgeDocuments() {
+  const target = $("#knowledgeDocuments");
+  if (!target) return;
+  if (!getAccessToken()) {
+    target.replaceChildren();
+    const empty = document.createElement("p");
+    empty.className = "muted-note";
+    empty.textContent = "Sign in to view your private documents.";
+    target.append(empty);
+    $("#knowledgeCount").textContent = "Private library";
+    return;
+  }
+  try {
+    const rows = await knowledgeRequest("/api/knowledge/documents");
+    target.replaceChildren();
+    $("#knowledgeCount").textContent = rows.length + (rows.length === 1 ? " document" : " documents");
+    if (!rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted-note";
+      empty.textContent = "Your library is empty. Upload a note or project document to begin.";
+      target.append(empty);
+    }
+    rows.forEach(doc => {
+      const card = document.createElement("article");
+      card.className = "knowledge-document";
+      const badge = document.createElement("span");
+      badge.className = "knowledge-file-icon";
+      badge.textContent = doc.filename.toLowerCase().endsWith(".pdf") ? "PDF" : "DOC";
+      const info = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = doc.filename;
+      const meta = document.createElement("small");
+      meta.textContent = (doc.status || "uploaded") + " · " + new Date(doc.created_at).toLocaleDateString();
+      info.append(title, meta);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.addEventListener("click", async () => {
+        if (!confirm("Delete " + doc.filename + " from your private library?")) return;
+        try {
+          await knowledgeRequest("/api/knowledge/documents/" + encodeURIComponent(doc.id), {method:"DELETE"});
+          await refreshKnowledgeDocuments();
+          knowledgeNotice("Document deleted.");
+        } catch (error) { knowledgeNotice(error.message, true); }
+      });
+      card.append(badge, info, remove);
+      target.append(card);
+    });
+  } catch (error) { knowledgeNotice(error.message, true); }
+}
+$("#addResource")?.addEventListener("click", () => {
+  if (!getAccessToken()) { knowledgeNotice("Sign in to your NOVA account before uploading documents.", true); return; }
+  $("#knowledgeFileInput").click();
+});
+$("#knowledgeFileInput")?.addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { knowledgeNotice("This file is larger than the 5 MB limit.", true); event.target.value = ""; return; }
+  $("#addResource").disabled = true;
+  knowledgeNotice("Uploading and preparing " + file.name + "…");
+  try {
+    const form = new FormData();
+    form.append("file", file);
+    const result = await knowledgeRequest("/api/knowledge/upload", {method:"POST", body:form});
+    knowledgeNotice(file.name + " added. " + result.chunks_created + " searchable sections created.");
+    await refreshKnowledgeDocuments();
+  } catch (error) { knowledgeNotice(error.message, true); }
+  finally { $("#addResource").disabled = false; event.target.value = ""; }
+});
+$("#knowledgeSearchForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const query = $("#knowledgeSearchInput").value.trim();
+  if (!query) return;
+  const results = $("#knowledgeResults");
+  results.hidden = false;
+  results.replaceChildren();
+  const loading = document.createElement("p");
+  loading.textContent = "Searching your library…";
+  results.append(loading);
+  try {
+    const data = await knowledgeRequest("/api/knowledge/search", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({query,limit:8})});
+    results.replaceChildren();
+    if (!data.results?.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No matching sections found.";
+      results.append(empty);
+      return;
+    }
+    data.results.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "knowledge-result";
+      const title = document.createElement("b");
+      title.textContent = item.filename || "Document";
+      const excerpt = document.createElement("p");
+      excerpt.textContent = item.chunk_content || "";
+      card.append(title, excerpt);
+      results.append(card);
+    });
+  } catch (error) {
+    results.replaceChildren();
+    const p = document.createElement("p");
+    p.textContent = error.message;
+    results.append(p);
+  }
+});
+$("#refreshKnowledge")?.addEventListener("click", async () => {
+  await refreshKnowledgeStatus();
+  await refreshKnowledgeDocuments();
+});
+$("#useKnowledge")?.addEventListener("change", event => {
+  if (event.target.checked && !getAccessToken()) {
+    event.target.checked = false;
+    toast("Sign in to use your private knowledge library.");
+  }
+});
+refreshKnowledgeStatus();
+
+
+$$(".settings-tab").forEach(button => button.addEventListener("click", () => {
+  $$(".settings-tab").forEach(tab => tab.classList.toggle("active", tab === button));
+  $$(".settings-panel").forEach(panel => panel.classList.toggle("active", panel.id === "settings-" + button.dataset.settings));
+}));
+$("#themeSelect").addEventListener("change", event => {
+  document.body.classList.toggle("light", event.target.value === "light");
+  toast(event.target.value === "light" ? "Light theme enabled for this session." : "Dark theme enabled for this session.");
+});
+document.addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    startNewChat();
+  }
+  if (event.key === "Escape") sidebar.classList.remove("open");
+});
+setAuthMode("signin");
+
+
+const modelSelect = $("#modelSelect");
+const modeSelect = $("#modeSelect");
+modeSelect?.addEventListener("change", event => {
+  selectedMode = event.target.value;
+  toast("Response mode changed for the next message.");
+});
+$("#saveIntelligence")?.addEventListener("click", () => {
+  if (!selectedModel) {
+    toast("No approved model is available. Connect the backend first.");
+    return;
+  }
+  selectedMode = modeSelect?.value || "general";
+  $("#intelligenceStatus").textContent = "Approved model and response mode are ready for your next chat. Tool switches remain previews until integrations are connected.";
+  toast("Intelligence settings applied to this session.");
+});
+$("#scheduleInfo")?.addEventListener("click", () => toast("Scheduling will require a connected automation service and your explicit permission."));
+$("#openKnowledge")?.addEventListener("click", () => navigate("library"));
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}
+
+
+// Model options come from the server allowlist, never from arbitrary client input.
+async function loadAvailableModels() {
+  const select = $("#modelSelect");
+  if (!select) return;
+  try {
+    const response = await fetch(API_BASE_URL + "/api/models");
+    if (!response.ok) throw new Error("Model service unavailable");
+    const data = await response.json();
+    select.replaceChildren();
+    if (!data.models || data.models.length === 0) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No models configured on server";
+      select.append(option);
+      selectedModel = "";
+      return;
+    }
+    for (const item of data.models) {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.label || item.id;
+      select.append(option);
+    }
+    const savedModel = prefRead(prefKeys.model, "");
+    select.value = data.models.some(item => item.id === savedModel) ? savedModel : (data.default || data.models[0].id);
+    selectedModel = select.value;
+    $("#intelligenceStatus").textContent = data.configured ? "Approved models loaded from the server." : "Model IDs loaded. Provider credentials still need server setup.";
+  } catch {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Connect NOVA backend to load models";
+    select.replaceChildren(option);
+    selectedModel = "";
+  }
+}
+$("#modelSelect")?.addEventListener("change", event => {
+  selectedModel = event.target.value;
+  prefWrite(prefKeys.model, selectedModel);
+  toast(selectedModel ? "Approved model selected." : "No server model selected.");
+});
+loadAvailableModels();
+
+async function refreshKnowledgeStatus() {
+  const target = $("#knowledgeStatus");
+  if (!target) return;
+  try {
+    const response = await fetch(API_BASE_URL + "/api/knowledge/status");
+    const data = await response.json();
+    target.textContent = data.upload_enabled ? "Connected" : "Database setup required";
+  } catch {
+    target.textContent = "Backend not connected";
+  }
+}
+refreshKnowledgeStatus();
+
+
+/* Integration catalogue: detail-only until the secure provider is configured. */
+const integrationDescriptions = {
+  "Web research": "Would let NOVA search public websites and return source links. It will not access private accounts or browse as you without separate permission.",
+  "Knowledge base": "Would let you upload documents into your own private library. Each user's files must be protected by account authentication and row-level security.",
+  "Code workspace": "Would let NOVA read selected repositories and help with code. Repository access must be limited to the repositories you approve.",
+  "File tools": "Would let NOVA extract text from supported files you choose to upload. Files are not uploaded in this preview.",
+  "Calendar": "Would let NOVA create or read calendar events only after you authorise the calendar provider and choose the permissions.",
+  "Voice & vision": "Would enable supported speech and image workflows. Microphone, camera and image access must always be initiated by you."
+};
+$$("[data-integration]").forEach(button => button.addEventListener("click", () => {
+  const name = button.dataset.integration;
+  $("#integrationTitle").textContent = name;
+  $("#integrationDescription").textContent = integrationDescriptions[name] || "This integration is planned.";
+  $("#integrationDialog").showModal();
+}));
+
+/* Schedule builder saves local drafts only; it does not run background jobs. */
+const scheduleForm = $("#scheduleForm");
+if (scheduleForm) {
+  $("#scheduleTimezone").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "Device time zone";
+  const dateField = $("#scheduleAt");
+  const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+  dateField.min = localNow.toISOString().slice(0,16);
+  scheduleForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const title = $("#scheduleTitle").value.trim();
+    const at = $("#scheduleAt").value;
+    const repeat = $("#scheduleRepeat").value;
+    if (!title || !at) return;
+    scheduleDrafts.push({title, at, repeat});
+    renderScheduleDrafts();
+    scheduleForm.reset();
+    dateField.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    toast("Schedule draft saved on this device. It will not run automatically yet.");
+  });
+}
+function renderScheduleDrafts() {
+  const target = $("#scheduleDrafts");
+  if (!target) return;
+  target.replaceChildren();
+  if (!scheduleDrafts.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted-note";
+    empty.textContent = "No schedule drafts yet. Drafts are local previews and will not run automatically.";
+    target.append(empty);
+    return;
+  }
+  scheduleDrafts.forEach((draft, index) => {
+    const card = document.createElement("article");
+    card.className = "schedule-draft";
+    const copy = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = draft.title;
+    const details = document.createElement("small");
+    details.textContent = new Date(draft.at).toLocaleString() + " · " + draft.repeat + " · draft only";
+    copy.append(title, details);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", "Remove schedule draft");
+    remove.addEventListener("click", () => {
+      scheduleDrafts.splice(index, 1);
+      renderScheduleDrafts();
+    });
+    card.append(copy, remove);
+    target.append(card);
+  });
+}
+
+/* Android / desktop PWA install prompt. */
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPromptEvent = event;
+  const button = $("#installApp");
+  if (button) button.hidden = false;
+});
+$("#installApp")?.addEventListener("click", async () => {
+  if (!installPromptEvent) {
+    toast("Open your browser menu and choose Add to Home screen when available.");
+    return;
+  }
+  installPromptEvent.prompt();
+  await installPromptEvent.userChoice;
+  installPromptEvent = null;
+  $("#installApp").hidden = true;
+});
+window.addEventListener("appinstalled", () => {
+  $("#installApp").hidden = true;
+  toast("NOVA has been installed on this device.");
+});
+$("#clearSessionData")?.addEventListener("click", () => {
+  conversation.length = 0;
+  projects.length = 0;
+  scheduleDrafts.length = 0;
+  messages.replaceChildren();
+  $("#projectList")?.replaceChildren();
+  renderScheduleDrafts();
+  welcome.hidden = false;
+  toast("Current demo session cleared.");
+});
+
+
+/* Local display preferences only; never store credentials or chat content here. */
+const prefKeys = {theme:"nova.theme", compact:"nova.compact", motion:"nova.reduceMotion", mode:"nova.mode", model:"nova.model", capabilities:"nova.capabilities"};
+function prefRead(key, fallback) {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+}
+function prefWrite(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+function applyPreferences() {
+  const theme = prefRead(prefKeys.theme, "dark");
+  const compact = prefRead(prefKeys.compact, "false") === "true";
+  const reduceMotion = prefRead(prefKeys.motion, "false") === "true";
+  document.body.classList.toggle("light", theme === "light");
+  document.body.classList.toggle("compact", compact);
+  document.body.classList.toggle("reduce-motion", reduceMotion);
+  if ($("#themeSelect")) $("#themeSelect").value = theme;
+  if ($("#compactMode")) $("#compactMode").checked = compact;
+  if ($("#reduceMotion")) $("#reduceMotion").checked = reduceMotion;
+  selectedMode = prefRead(prefKeys.mode, "general");
+  if ($("#modeSelect")) $("#modeSelect").value = selectedMode;
+  let capabilities = {};
+  try { capabilities = JSON.parse(prefRead(prefKeys.capabilities, "{}")); } catch {}
+  $$("[data-capability]").forEach(item => {
+    if (Object.prototype.hasOwnProperty.call(capabilities, item.dataset.capability)) item.checked = Boolean(capabilities[item.dataset.capability]);
+  });
+}
+applyPreferences();
+$("#themeSelect")?.addEventListener("change", event => {
+  prefWrite(prefKeys.theme, event.target.value);
+  document.body.classList.toggle("light", event.target.value === "light");
+});
+$("#compactMode")?.addEventListener("change", event => {
+  prefWrite(prefKeys.compact, String(event.target.checked));
+  document.body.classList.toggle("compact", event.target.checked);
+});
+$("#reduceMotion")?.addEventListener("change", event => {
+  prefWrite(prefKeys.motion, String(event.target.checked));
+  document.body.classList.toggle("reduce-motion", event.target.checked);
+});
+modeSelect?.addEventListener("change", event => {
+  selectedMode = event.target.value;
+  prefWrite(prefKeys.mode, selectedMode);
+});
+$("#saveIntelligence")?.addEventListener("click", () => {
+  const capabilities = {};
+  $$("[data-capability]").forEach(item => { capabilities[item.dataset.capability] = item.checked; });
+  prefWrite(prefKeys.capabilities, JSON.stringify(capabilities));
+});
+
+async function refreshIntegrationStatuses() {
+  try {
+    const response = await fetch(API_BASE_URL + "/api/tools");
+    if (!response.ok) return;
+    const data = await response.json();
+    for (const tool of data.tools || []) {
+      const target = document.querySelector('[data-integration-status="' + tool.id + '"]');
+      if (target) target.textContent = tool.status === "connected" ? "Connected" : "Planned";
+    }
+  } catch {
+    $$("[data-integration-status]").forEach(target => { target.textContent = "Backend offline"; });
+  }
+}
+refreshIntegrationStatuses();

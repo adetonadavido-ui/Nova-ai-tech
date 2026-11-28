@@ -5,6 +5,8 @@ from typing import Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -179,3 +181,8 @@ async def chat(payload: ChatRequest, request: Request):
 
 
 app.include_router(knowledge_router)
+
+# Serve the NOVA web app from the same origin as its API.
+frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+if frontend_dir.is_dir():
+    app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
