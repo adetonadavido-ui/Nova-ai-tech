@@ -16,8 +16,8 @@ class _DuckDuckGoParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.results = []
-        self.snippets = []
         self._anchor = None
+        self._current_result = None
         self._snippet_tag = None
         self._snippet_parts = []
 
@@ -25,7 +25,7 @@ class _DuckDuckGoParser(HTMLParser):
         attrs = dict(attrs)
         classes = set((attrs.get("class") or "").split())
         if tag == "a" and "result__a" in classes:
-            self._anchor = {"href": attrs.get("href", ""), "title": ""}
+            self._anchor = {"href": attrs.get("href", ""), "title": "", "snippet": ""}
         if "result__snippet" in classes:
             self._snippet_tag = tag
             self._snippet_parts = []
@@ -41,15 +41,14 @@ class _DuckDuckGoParser(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == "a" and self._anchor is not None:
-            href = self._anchor.get("href", "")
-            if href:
-                self.results.append({
-                    "href": href,
-                    "title": self._anchor.get("title", "")[:240],
-                })
+            if self._anchor.get("href"):
+                self.results.append(self._anchor)
+                self._current_result = self._anchor
             self._anchor = None
         if self._snippet_tag == tag:
-            self.snippets.append(" ".join(self._snippet_parts).strip()[:700])
+            snippet = " ".join(self._snippet_parts).strip()[:700]
+            if self._current_result is not None:
+                self._current_result["snippet"] = snippet
             self._snippet_tag = None
             self._snippet_parts = []
 
