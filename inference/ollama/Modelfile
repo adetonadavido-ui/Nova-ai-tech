@@ -1,4 +1,4 @@
-FROM qwen3:4b
+FROM qwen3:0.6b
 
 # NOVA local development profile. This is a configured variant, not newly trained weights.
 PARAMETER num_ctx 4096
