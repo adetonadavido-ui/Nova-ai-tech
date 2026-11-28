@@ -196,8 +196,12 @@ async def logout(request: Request):
 
 @router.get("/knowledge/status")
 async def knowledge_status():
+    from builtin_knowledge import load_passages
+    core_passages = load_passages()
     return {
         "status": "ready" if configured() else "not_connected",
+        "shared_core_knowledge": "ready",
+        "shared_core_passages": len(core_passages),
         "upload_enabled": configured(),
         "authentication_enabled": configured(),
         "keyword_search": configured(),
