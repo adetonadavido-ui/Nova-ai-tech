@@ -64,8 +64,17 @@ def validate(checkpoint_path: Path, tokenizer_path: Path) -> dict:
         vocab = metadata.get("vocab")
         if not isinstance(vocab, dict):
             raise ValueError("Word tokenizer vocab must be a dictionary.")
-        if "<|unk|>" not in vocab:
-            raise ValueError("Word tokenizer is missing required token <|unk|>.")
+        required_tokens = ("<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>",
+                           "<|system|>", "<|user|>", "<|assistant|>")
+        missing_tokens = [token for token in required_tokens if token not in vocab]
+        if missing_tokens:
+            raise ValueError(f"Word tokenizer is missing required tokens: {missing_tokens}.")
+        try:
+            token_ids = [int(value) for value in vocab.values()]
+        except (TypeError, ValueError) as error:
+            raise ValueError("Word tokenizer vocabulary IDs must be integers.") from error
+        if len(set(token_ids)) != len(token_ids) or sorted(token_ids) != list(range(len(vocab))):
+            raise ValueError("Word tokenizer vocabulary IDs must be unique and contiguous from zero.")
         tokenizer = NOVATokenizer.from_file(tokenizer_path)
         tokenizer_type = "word"
     else:
