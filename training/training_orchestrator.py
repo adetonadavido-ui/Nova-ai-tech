@@ -67,6 +67,8 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         plan.append(("independent_heldout_evaluation", command("evaluate_nova.py",
             "--checkpoint", final_checkpoint, "--test", args.test.resolve(),
             "--output", evaluation, "--device", args.eval_device)))
+        plan.append(("evaluation_category_scorecard", command("evaluation_suite.py",
+            "--evaluation-report", evaluation, "--output", out / "evaluation-scorecard.json")))
     elif args.test:
         if checkpoint is None:
             raise ValueError("--test requires --base-checkpoint or --pretrain.")
@@ -74,6 +76,8 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         plan.append(("independent_heldout_evaluation", command("evaluate_nova.py",
             "--checkpoint", checkpoint, "--test", args.test.resolve(),
             "--output", evaluation, "--device", args.eval_device)))
+        plan.append(("evaluation_category_scorecard", command("evaluation_suite.py",
+            "--evaluation-report", evaluation, "--output", out / "evaluation-scorecard.json")))
 
     if args.review:
         if final_checkpoint is None or evaluation is None:
