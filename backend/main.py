@@ -27,6 +27,7 @@ from claim_verification import verify_claims
 from evidence_verification import build_evidence_verification
 from answer_quality import analyze_answer_quality
 from reasoning_planner import build_reasoning_plan, audit_visible_result
+from advanced_intelligence import build_advanced_intelligence_report
 from scientific_verification import build_scientific_verification
 from memory_intelligence import build_memory_context
 from system_reliability import build_system_diagnostics
@@ -568,6 +569,21 @@ async def chat(payload: ChatRequest, request: Request):
             latest_question, final_reply, reasoning_plan
         )
         research["reasoning_plan"] = reasoning_plan
+        advanced_evidence = [
+            {
+                "source_name": row.get("filename", "Knowledge source"),
+                "content": row.get("research_content") or row.get("chunk_content", ""),
+            }
+            for row in sources
+        ]
+        research["advanced_intelligence"] = build_advanced_intelligence_report(
+            latest_question,
+            evidence=advanced_evidence,
+            memory_report=research_memory_diagnostics,
+            answer=final_reply,
+            claim_verification=research["claim_verification"],
+            visible_result_audit=reasoning_plan["visible_result_audit"],
+        )
         evaluation = evaluation_record(plan, evidence, final_reply, chosen_model)
         evaluation_id = await persist_evaluation(request, evaluation)
         return ChatResponse(
