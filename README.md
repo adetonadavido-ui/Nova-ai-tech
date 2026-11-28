@@ -197,11 +197,11 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 
 ## Multi-Stage Research Agent
 - Public research requests are decomposed into up to three focused questions. Explicitly multi-part requests retain their question boundaries; broad single requests receive fact/background, evidence/primary-source, and disagreement/limitations angles.
-- NOVA runs one bounded search batch per question (up to four results per initial search), evaluates gaps, then performs at most two targeted follow-up searches (up to three results each). Search batches execute sequentially and use the existing public-web permission scope.
+- NOVA runs one bounded search batch per focused question (up to four results per initial search), always adds a dedicated official/primary-source search, evaluates gaps, then performs at most two targeted follow-up searches (up to three results each). Search batches execute sequentially and use the existing public-web permission scope.
 - Results are deduplicated by stable URL-derived source ID while retaining question IDs, search stages and query provenance. The final evidence ledger assigns traceable citation IDs across the merged result set.
 - NOVA compares source overlap and possible conflict candidates across batches, distinguishes repeated sources from independent corroboration, and asks the model for a consolidated report organised by research question.
-- The API returns question batches, follow-up attempts, unresolved questions, cross-batch comparisons and a qualitative confidence assessment with explicit limitations. Confidence is capped at moderate because the web integration currently supplies snippets rather than verified full-page content.
-- Question decomposition is deterministic, not a separate planner-model call. Search loops are bounded to at most five searches. No tests, CI, live search-provider verification or deployment were run for this milestone.
+- The API returns question batches, the dedicated primary-source batch, follow-up attempts, unresolved questions, cross-batch comparisons and a qualitative confidence assessment with explicit limitations. Up to six result pages are read, with primary-source-batch results prioritised. Confidence remains cautious because page reading does not independently certify claims.
+- Question decomposition is deterministic, not a separate planner-model call. Search loops are bounded to at most six searches (three focused searches, one primary-source search and up to two follow-ups). No tests, CI, live search-provider verification or deployment were run for this milestone.
 
 
 ## NOVA Source Reading and Verification Engine
