@@ -1,4 +1,4 @@
-"""NOVA AI API — secure, provider-agnostic chat foundation."""
+"""NOVA AI API — allowlisted model router and secure chat foundation."""
 from collections import defaultdict, deque
 from time import time
 from typing import Literal
@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     nova_ai_api_key: str = ""
     nova_ai_base_url: str = "https://api.openai.com/v1"
     nova_ai_model: str = ""
+    nova_ai_models: str = ""
     nova_allowed_origins: str = "http://localhost:5500,http://127.0.0.1:5500"
     nova_rate_limit: int = 20
     nova_rate_window_seconds: int = 60
@@ -24,17 +25,10 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
-app = FastAPI(title="NOVA AI API", version="0.1.0", description="Secure API foundation for NOVA AI.")
+app = FastAPI(title="NOVA AI API", version="0.2.0", description="Model-routed API foundation for NOVA AI.")
 origins = [item.strip() for item in settings.nova_allowed_origins.split(",") if item.strip()]
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
-)
-
-# Simple per-process protection for the starter. Use shared Redis-backed limiting in production.
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False,
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])
 _requests: dict[str, deque[float]] = defaultdict(deque)
 
 
@@ -45,6 +39,8 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+    model: str | None = Field(default=None, min_length=1, max_length=120)
+    mode: Literal["general", "study", "coding", "creative"] = "general"
 
 
 class ChatResponse(BaseModel):
@@ -52,20 +48,25 @@ class ChatResponse(BaseModel):
     model: str
 
 
-SYSTEM_PROMPT = (
-    "You are NOVA, the helpful AI assistant by NovaTech. "
-    "Be accurate, clear, respectful, and transparent about uncertainty. "
-    "Explain difficult ideas step by step, adapt to the user's level, and never claim "
-    "to have performed actions or accessed information you have not. "
-    "For coding, prefer secure, maintainable solutions and explain important trade-offs."
-)
+MODES = {
+    "general": "Be accurate, clear, respectful, and transparent about uncertainty. Never claim actions or access you do not have.",
+    "study": "Teach step by step from the learner's current level. Explain concepts simply, show worked examples, then offer practice.",
+    "coding": "Write secure, maintainable code. Explain architecture and trade-offs. Never claim code was tested unless it was.",
+    "creative": "Help brainstorm, structure, and refine original ideas. Respect constraints and distinguish facts from suggestions.",
+}
+
+
+def configured_models() -> list[str]:
+    models = [item.strip() for item in settings.nova_ai_models.split(",") if item.strip()]
+    if settings.nova_ai_model and settings.nova_ai_model not in models:
+        models.insert(0, settings.nova_ai_model)
+    return list(dict.fromkeys(models))
 
 
 def enforce_rate_limit(client_key: str) -> None:
     now = time()
-    window = settings.nova_rate_window_seconds
     bucket = _requests[client_key]
-    while bucket and now - bucket[0] > window:
+    while bucket and now - bucket[0] > settings.nova_rate_window_seconds:
         bucket.popleft()
     if len(bucket) >= settings.nova_rate_limit:
         raise HTTPException(status_code=429, detail="Too many requests. Please wait a moment and try again.")
@@ -74,21 +75,37 @@ def enforce_rate_limit(client_key: str) -> None:
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "service": "nova-ai-api", "version": app.version}
+    return {"status": "ok", "service": "nova-ai-api", "version": app.version,
+            "provider_configured": bool(settings.nova_ai_api_key and configured_models()),
+            "knowledge_status": "not_connected"}
+
+
+@app.get("/api/models")
+async def list_models():
+    models = configured_models()
+    return {"models": [{"id": model, "label": model} for model in models],
+            "default": settings.nova_ai_model if settings.nova_ai_model in models else (models[0] if models else None),
+            "configured": bool(settings.nova_ai_api_key and models)}
+
+
+@app.get("/api/knowledge/status")
+async def knowledge_status():
+    return {"status": "not_connected", "upload_enabled": False,
+            "reason": "Connect a dedicated NOVA database, private storage bucket and user authentication first."}
 
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(payload: ChatRequest, request: Request):
     client_key = request.client.host if request.client else "unknown"
     enforce_rate_limit(client_key)
+    allowed = configured_models()
+    if not settings.nova_ai_api_key or not allowed:
+        raise HTTPException(status_code=503, detail="NOVA's AI provider is not configured yet. Add approved model IDs and the API key in server environment settings.")
+    chosen_model = payload.model or settings.nova_ai_model or allowed[0]
+    if chosen_model not in allowed:
+        raise HTTPException(status_code=400, detail="That model is not enabled for this NOVA workspace.")
 
-    if not settings.nova_ai_api_key or not settings.nova_ai_model:
-        raise HTTPException(
-            status_code=503,
-            detail="NOVA's AI provider is not configured yet. Add the API key and model in the server environment."
-        )
-
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": "You are NOVA, the helpful AI assistant by NovaTech. " + MODES[payload.mode]}]
     for message in payload.messages[-settings.nova_max_history_messages:]:
         content = message.content.strip()
         if not content:
@@ -96,18 +113,13 @@ async def chat(payload: ChatRequest, request: Request):
         if len(content) > settings.nova_max_message_chars:
             raise HTTPException(status_code=413, detail="A message is too long.")
         messages.append({"role": message.role, "content": content})
-
     if not any(item["role"] == "user" for item in messages):
         raise HTTPException(status_code=400, detail="At least one user message is required.")
 
     url = settings.nova_ai_base_url.rstrip("/") + "/chat/completions"
     headers = {"Authorization": f"Bearer {settings.nova_ai_api_key}", "Content-Type": "application/json"}
-    body = {
-        "model": settings.nova_ai_model,
-        "messages": messages,
-        "max_tokens": settings.nova_max_output_tokens,
-        "temperature": 0.4,
-    }
+    body = {"model": chosen_model, "messages": messages,
+            "max_tokens": settings.nova_max_output_tokens, "temperature": 0.4}
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(45.0, connect=10.0)) as client:
             response = await client.post(url, headers=headers, json=body)
@@ -116,13 +128,11 @@ async def chat(payload: ChatRequest, request: Request):
         reply = data["choices"][0]["message"]["content"]
         if not isinstance(reply, str) or not reply.strip():
             raise ValueError("Empty model response")
-        return ChatResponse(reply=reply.strip(), model=settings.nova_ai_model)
+        return ChatResponse(reply=reply.strip(), model=chosen_model)
     except httpx.TimeoutException:
         raise HTTPException(status_code=504, detail="The AI provider took too long to respond. Please try again.")
     except httpx.HTTPStatusError as exc:
-        # Do not expose provider response bodies, credentials, or internal details to clients.
-        status = exc.response.status_code
-        if status == 429:
+        if exc.response.status_code == 429:
             raise HTTPException(status_code=503, detail="The AI service is busy. Please try again shortly.")
         raise HTTPException(status_code=502, detail="NOVA could not get a response from its AI provider.")
     except (KeyError, IndexError, TypeError, ValueError):
