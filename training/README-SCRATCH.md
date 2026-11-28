@@ -16,68 +16,81 @@ track and must never be described as NOVA-owned base weights.
 
 ## Current scratch trainer
 
-The scratch runner now:
+The scratch runner:
 - starts neural model weights randomly;
-- assigns complete documents to train or validation, rather than splitting one
-  concatenated token stream;
+- assigns complete documents to train or validation;
 - fits NOVA's own lightweight word-level tokenizer on training documents only;
 - records source, licence, consent assertion, file hash, and split membership;
 - writes separate train and validation token files;
 - saves best/last checkpoints with optimizer, scaler, and RNG state;
-- binds resume checkpoints to the same corpus fingerprint and model config.
+- binds resume checkpoints to the same corpus fingerprint and model config;
+- supports CPU, CUDA, and Apple MPS when available.
 
-This reduces one source of validation leakage and supports interrupted runs.
-It does not detect paraphrases, source-family overlap, or every form of
-contamination. Human review and a final held-out test set remain necessary.
+This reduces one source of validation leakage. It does not detect paraphrases,
+source-family overlap, or every form of contamination. Human review and a
+final held-out test set remain necessary.
 
-## Corpus preparation
+## Current original corpus
 
-Read [the corpus preparation guide](corpus/README.md). Copy
-`corpus_manifest.example.json` to `corpus_manifest.json`, then include only
-documents with verified rights and explicit consent. No real approved corpus
-is currently supplied in this repository. Do not use private chats, personal
-records, credentials, copyrighted books, or scraped websites without a valid
-rights basis and appropriate consent.
+The repository now includes a six-document, project-authored starter corpus
+under `training/corpus/texts/` and its `corpus_manifest.json`. The manifest
+records project authorship, the project's use/consent basis, and file paths.
+This is a small engineering seed corpus, not a broad knowledge base and not a
+sufficient dataset for a capable general assistant. Expand it with original,
+reviewed material and retain provenance for every document.
 
-## Run a first research experiment
+Do not use private chats, personal records, credentials, copyrighted books,
+or scraped websites without a valid rights basis and appropriate consent.
 
-On a compatible environment, the trainer automatically selects CUDA, Apple MPS,
-or CPU. For the first local CPU smoke run, use small settings such as
-`--device cpu --context 64 --width 32 --layers 1 --heads 2 --batch-size 2`.
-For larger runs, use a compatible GPU and increase the model dimensions gradually.
+## Run a first CPU research experiment
+
+The defaults are intentionally small so that a first run is realistic on a
+modest CPU. They are smoke-test settings, not production model settings.
 
 ```bash
 pip install -r training/requirements-scratch.txt
 python training/pretrain_from_scratch.py \
   --corpus training/corpus \
   --manifest training/corpus/corpus_manifest.json \
-  --output training/runs/nova-scratch-v0.0.2 \
-  --steps 2000
+  --output training/runs/nova-scratch-v0.0.3
+```
+
+For a larger supported GPU, explicitly increase dimensions and steps after
+checking available memory. Do not assume a phone can train a useful
+multi-billion-parameter model.
+
+To inspect available hardware:
+
+```bash
+python training/compute_engine.py --device auto
 ```
 
 To resume an interrupted run, preserve the run directory and use a larger total
-target step count with `--resume training/runs/nova-scratch-v0.0.2/last.pt`.
-The script rejects a resume if the corpus fingerprint or architecture differs.
-
-The defaults (6 layers, width 384, context 512) are a small research starting
-point, not production scale. The minimum token check is only a technical
-precondition; it is not a sufficient training corpus for a useful assistant.
+target step count with `--resume training/runs/<run>/last.pt`. The script
+rejects a resume if the corpus fingerprint or architecture differs.
 
 ## NOVA Portable Compute
 
 `training/compute_engine.py` detects CPU, CUDA, and Apple MPS devices and
 selects an available device. It is NOVA-owned compute orchestration software,
-not a physical GPU. It cannot create GPU silicon or add compute capacity beyond
-the host hardware.
+not a physical GPU. Software cannot manufacture GPU silicon or add compute
+capacity beyond the host hardware.
+
+## Research-run status
+
+A separate small CPU research experiment was executed using the same original
+six-document corpus and the NOVA tokenizer/model design. Its checkpoint bundle
+is an experiment artifact, not a production release and not automatically
+installed in the hosted API. Re-run the repository trainer on the target
+environment to create a reproducible in-repository run directory.
 
 ## Compute reality
 
-No AI PC or cloud GPU is required for a small CPU research experiment. A compatible GPU is strongly recommended for larger runs.
-GPU time, storage, and data transfer may cost money and may require an adult-
-owned account. The repository does not provision GPU compute. A phone or free
-CPU web service cannot train a useful multi-billion-parameter model. Do not
-start paid compute without an approved budget and shutdown plan. See the
-[cloud GPU runbook](CLOUD-GPU-RUNBOOK.md).
+No AI PC or cloud GPU is required for a small CPU research experiment. A
+compatible GPU is strongly recommended for larger runs. GPU time, storage,
+and data transfer may cost money and may require an adult-owned account. The
+repository does not provision paid compute. Do not start paid compute without
+an approved budget and shutdown plan. See the cloud GPU runbook.
 
 ## Adaptation, evaluation, and release
 
@@ -85,8 +98,8 @@ The current scratch trainer is next-token pretraining only. It does not
 instruction-tune NOVA, align it for safe assistant behaviour, or establish
 factuality. A separate supervised fine-tuning stage, held-out evaluations,
 privacy/memorisation checks, human review, model card, and rollback plan are
-required. Track each gate in [the release checklist](RELEASE-CHECKLIST.md).
+required. Track each gate in the release checklist.
 
-A training script in GitHub is not a trained model. No NOVA-Scratch checkpoint,
-completed training run, or production activation is claimed until those events
-have actually occurred and their outputs have been verified.
+A training script in GitHub is not a trained model. A saved checkpoint is not
+a production assistant. Keep training, evaluation, deployment, and activation
+as separate verified stages.
