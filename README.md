@@ -223,3 +223,25 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - AI chat cannot be activated until the service owner supplies a valid provider key and exact model ID, or a separately hosted authenticated inference endpoint. Do not put keys in GitHub or the browser.
 - The Render free web service is suitable for the app/API layer, not for hosting Qwen3.8-27B GPU inference. A separate GPU host requires an approved budget and adult account-owner oversight.
 - No model weights are downloaded or trained by deployment. Training requires an appropriate dataset, consent/licensing checks and suitable GPU hardware.
+
+
+## NOVA claim-level verification engine
+- `backend/claim_verification.py` splits answer text into sentence-level claim candidates, maps cited [E#] IDs to the retrieved source passages, checks lexical overlap and literal numeric values, and reports supported, partially supported, insufficient, uncited, invalid-citation and possible-numeric-conflict states.
+- `frontend/app.js` displays per-claim outcomes, matched evidence and limitations inside the response-insights panel.
+- This is a deterministic first-pass evidence audit, not semantic entailment or proof of truth. It does not normalise units, establish source independence, or replace human review. Possible numeric conflicts are review flags, not automatic contradiction verdicts.
+- `GET /api/readiness` reports the deployed application's components, integration status, training readiness and model endpoint diagnostics without exposing secrets.
+
+## NOVA independent from-scratch model programme
+- `training/nova_transformer.py` defines NOVA's own small decoder-only Transformer architecture.
+- `training/pretrain_from_scratch.py` trains a BPE tokenizer and initialises/trains neural weights from random initialisation using an explicitly consented/licensed corpus manifest. It requires CUDA and rejects CPU-only runs and undersized corpora.
+- `training/README-SCRATCH.md` documents the independent training plan, data governance and release gates. `training/corpus/corpus_manifest.example.json` is a template, not a ready-to-train dataset.
+- `inference/nova_scratch_server.py` and `inference/Dockerfile.nova-scratch` provide an authenticated OpenAI-compatible server for a future NOVA-Scratch checkpoint. `inference/NOVA-SCRATCH-ACTIVATION.md` documents endpoint activation.
+- NOVA-Scratch is registered as a research track in `backend/model_registry.py`. **No NOVA-Scratch checkpoint has been trained, evaluated, deployed or activated yet.**
+- The scratch trainer creates a small base language model, not an instruction-aligned assistant. It still needs conversational training data, supervised instruction tuning, preference/safety alignment, independent evaluation and human approval before general assistant release.
+- No AI PC is required: a compatible cloud GPU can run the training job. GPU rental, storage and network transfer can incur costs; an account owner/parent or guardian must approve any paid compute. The free Render API service is not the GPU training or inference host.
+
+## Integration truthfulness
+- Web research is available for public search and bounded safe page reading; it is not authenticated browsing.
+- The Knowledge Library supports private user documents when the NOVA database is connected. Supported uploads are not a general-purpose file-management integration.
+- File tools are partial through Knowledge Library uploads. Code workspace, calendar, voice/vision and background automation are not yet connected as NOVA runtime integrations.
+- `GET /api/tools` returns current capability notes and `GET /api/readiness` reports setup blockers. A catalogue entry is not evidence that an integration is active.
