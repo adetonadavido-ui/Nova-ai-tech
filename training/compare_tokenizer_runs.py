@@ -74,7 +74,7 @@ def load_run(run_dir: Path) -> dict:
 def compatibility_signature(record: dict) -> dict:
     settings = {
         key: value for key, value in record["training_settings"].items()
-        if key not in {"tokenizer_type", "vocab_size"}
+        if key != "tokenizer_type"
     }
     config = {key: value for key, value in record["config"].items() if key != "vocab_size"}
     return {
