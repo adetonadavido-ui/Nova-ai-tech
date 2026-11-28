@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from audit_corpus import (load_documents, split_records, coverage,\n                          near_duplicate_documents, review_status_summary,\n                          document_quality_profile)
+from audit_corpus import (load_documents, split_records, coverage,
+                          near_duplicate_documents, review_status_summary,\n                          document_quality_profile)
 from nova_tokenizer import NOVATokenizer
 
 
@@ -77,7 +78,7 @@ class CorpusAuditTests(unittest.TestCase):
     def test_document_quality_profile_reports_structural_signals(self):
         rows = [
             {"path": "short.md", "text": "Only one short sentence."},
-            {"path": "structured.md", "text": "# Topic\\n\\nA useful sentence. Another sentence?\\n\\n- First item\\n- Second item"},
+            {"path": "structured.md", "text": "# Topic\n\nA useful sentence. Another sentence?\n\n- First item\n- Second item"},
         ]
         result = document_quality_profile(rows)
         self.assertEqual(len(result["documents"]), 2)
