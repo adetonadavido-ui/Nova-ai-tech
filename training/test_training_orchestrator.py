@@ -45,6 +45,33 @@ class OrchestratorPlanTests(unittest.TestCase):
         preflight = dict(plan)["environment_preflight"]
         self.assertIn("--needs-torch", preflight)
 
+    def test_pretraining_registers_checkpoint_before_registry_verification(self):
+        plan = build_plan(self.args(pretrain=True))
+        names = [name for name, _ in plan]
+        self.assertIn("scratch_checkpoint_register", names)
+        self.assertLess(names.index("scratch_checkpoint_register"),
+                        names.index("checkpoint_registry_verify"))
+        register = dict(plan)["scratch_checkpoint_register"]
+        self.assertIn("register", register)
+        self.assertIn("best.pt", register)
+
+    def test_sft_pipeline_registers_both_base_and_final_checkpoints(self):
+        plan = build_plan(self.args(
+            pretrain=True, train=Path("train.jsonl"),
+            validation=Path("validation.jsonl"), test=Path("test.jsonl")))
+        names = [name for name, _ in plan]
+        self.assertIn("scratch_checkpoint_register", names)
+        self.assertIn("final_checkpoint_register", names)
+        self.assertLess(names.index("final_checkpoint_register"),
+                        names.index("checkpoint_registry_verify"))
+
+    def test_external_base_checkpoint_is_registered_when_used_directly(self):
+        plan = build_plan(self.args(base_checkpoint=Path("existing/best.pt")))
+        names = [name for name, _ in plan]
+        self.assertIn("base_checkpoint_register", names)
+        self.assertLess(names.index("base_checkpoint_register"),
+                        names.index("checkpoint_registry_verify"))
+
     def test_partial_sft_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
             build_plan(self.args(train=Path("train.jsonl")))
