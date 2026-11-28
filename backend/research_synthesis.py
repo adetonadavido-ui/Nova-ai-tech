@@ -281,7 +281,7 @@ def attach_multi_stage_research(analysis: dict, multi_stage: dict) -> dict:
     source_sets = {}
     for batch in batches:
         ids = [str(item) for item in batch.get("evidence_source_ids", [])]
-        source_sets[str(batch.get("question_id") or "")] = set(ids)
+        source_sets.setdefault(str(batch.get("question_id") or ""), set()).update(ids)
         batch_domains = sorted({
             str(source_by_id.get(source_id, {}).get("domain") or "")
             for source_id in ids if source_by_id.get(source_id, {}).get("domain")
