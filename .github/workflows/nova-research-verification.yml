@@ -55,6 +55,9 @@ jobs:
       - name: Audit 100-document corpus and 375 dialogue pairs
         run: python training/audit_dialogue_corpus.py --output artifacts/corpus-100-audit.json
 
+      - name: Generate hash-locked human review packet for 75 synthetic documents
+        run: python training/review_corpus_documents.py --template artifacts/corpus-review-packet.json
+
       - name: Audit expanded 100-document corpus
         run: |
           python training/audit_corpus.py \
