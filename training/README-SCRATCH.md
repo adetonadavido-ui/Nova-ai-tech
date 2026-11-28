@@ -414,3 +414,12 @@ or a model-quality certification.
 
 See [MILESTONE-INDEPENDENT-EVALUATION.md](MILESTONE-INDEPENDENT-EVALUATION.md)
 for the delivered evaluation tooling and the remaining verification steps.
+
+
+### Pipeline safety order
+
+The central controller now validates a supplied base checkpoint before
+instruction tuning, validates a freshly pretrained scratch checkpoint before
+using it as an SFT base, and validates the final tuned checkpoint before
+held-out evaluation. Checkpoint registration follows successful compatibility
+validation. A stage failure stops the controller before later stages run.
