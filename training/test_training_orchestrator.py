@@ -29,7 +29,7 @@ class OrchestratorPlanTests(unittest.TestCase):
             "environment_preflight", "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
             "scratch_checkpoint_compatibility", "training_regression_monitor", "sft_dataset_validation", "instruction_finetuning",
             "final_checkpoint_compatibility", "independent_heldout_evaluation",
-            "evaluation_category_scorecard", "evaluation_error_analysis", "learning_intelligence_plan", "scratch_checkpoint_register",
+            "evaluation_category_scorecard", "evaluation_error_analysis", "learning_intelligence_plan", "research_cycle_proposal", "scratch_checkpoint_register",
             "final_checkpoint_register", "checkpoint_registry_verify",
             "model_lineage_index", "model_version_comparison", "run_dashboard"])
 
@@ -40,8 +40,9 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertEqual(plan[5][0], "evaluation_category_scorecard")
         self.assertEqual(plan[6][0], "evaluation_error_analysis")
         self.assertEqual(plan[7][0], "learning_intelligence_plan")
-        self.assertEqual(plan[8][0], "base_checkpoint_register")
-        self.assertEqual(plan[9][0], "checkpoint_registry_verify")
+        self.assertEqual(plan[8][0], "research_cycle_proposal")
+        self.assertEqual(plan[9][0], "base_checkpoint_register")
+        self.assertEqual(plan[10][0], "checkpoint_registry_verify")
         self.assertEqual(plan[-3][0], "model_lineage_index")
         self.assertEqual(plan[-2][0], "model_version_comparison")
         self.assertEqual(plan[-1][0], "run_dashboard")
@@ -59,6 +60,8 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertLess(names.index("evaluation_error_analysis"),
                         names.index("learning_intelligence_plan"))
         self.assertLess(names.index("learning_intelligence_plan"),
+                        names.index("research_cycle_proposal"))
+        self.assertLess(names.index("research_cycle_proposal"),
                         names.index("base_checkpoint_register"))
         scorecard = dict(plan)["evaluation_category_scorecard"]
         self.assertTrue(any(part.endswith("evaluation_suite.py") for part in scorecard))
@@ -66,6 +69,9 @@ class OrchestratorPlanTests(unittest.TestCase):
         learning = dict(plan)["learning_intelligence_plan"]
         self.assertTrue(any(part.endswith("learning_intelligence.py") for part in learning))
         self.assertTrue(any(part.endswith("skill_taxonomy.json") for part in learning))
+        proposal = dict(plan)["research_cycle_proposal"]
+        self.assertTrue(any(part.endswith("research_cycle_planner.py") for part in proposal))
+        self.assertTrue(any(part.endswith("research-cycle-proposal.json") for part in proposal))
 
     def test_existing_checkpoint_evaluation_requires_torch_preflight(self):
         plan = build_plan(self.args(
