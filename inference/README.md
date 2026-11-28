@@ -68,3 +68,77 @@ For the current QLoRA runner, the base model is `Qwen/Qwen3-4B-Instruct-2507`. T
 - Exporting a manifest does not copy weights, provision a GPU, start the server, or switch the live Render API.
 - To roll back, promote the previous reviewed adapter in the registry, export a fresh manifest, and restart the inference service. Keep the untouched base model available as a fallback.
 - Adapter serving support depends on the pinned vLLM version and model architecture. Pin and validate the production image version before deploying.
+
+
+---
+
+# NOVA-Scratch inference service
+
+This is NOVA's own small decoder-only Transformer serving path. It is separate
+from the vLLM/open-weight deployment template. It loads only a trusted NOVA
+checkpoint plus its matching tokenizer from a mounted local directory.
+
+## Build a CPU-only container
+
+Run from the repository root:
+
+\`\`\`bash
+docker build -f inference/Dockerfile.scratch -t nova-scratch-inference .
+\`\`\`
+
+Prepare a trusted model directory containing exactly the paired artifacts
+\`best.pt\` and \`tokenizer.json\`, then run:
+
+\`\`\`bash
+docker run --rm -p 8000:8000 \\
+  -v /absolute/path/to/nova-run:/models/nova-scratch:ro \\
+  -e NOVA_INFERENCE_API_KEY='use-a-long-random-secret-from-your-secret-manager' \\
+  -e NOVA_MODEL_ID='nova-scratch' \\
+  nova-scratch-inference
+\`\`\`
+
+The API key must be at least 24 characters. For an additional supply-chain
+check, set \`NOVA_CHECKPOINT_SHA256\` to the expected SHA-256 of \`best.pt\`.
+Never upload model checkpoints through the inference API. Checkpoints are
+loaded with PyTorch's trusted-artifact deserialization path; only load files
+created by this project or otherwise verified from a trusted source.
+
+## Endpoints
+
+- \`GET /health\`: non-secret liveness and device/checkpoint fingerprint.
+- \`GET /ready\`: readiness plus checkpoint and tokenizer fingerprints.
+- \`GET /v1/models\`: authenticated OpenAI-compatible model list.
+- \`POST /v1/chat/completions\`: authenticated chat completion.
+
+Example request:
+
+\`\`\`bash
+curl http://localhost:8000/v1/chat/completions \\
+  -H 'Authorization: Bearer YOUR_SECRET' \\
+  -H 'Content-Type: application/json' \\
+  -d '{"model":"nova-scratch","messages":[{"role":"user","content":"Explain photosynthesis."}],"max_tokens":64,"temperature":0}'
+\`\`\`
+
+## NOVA-Core connection
+
+NOVA-Core already supports an OpenAI-compatible local backend. Configure its
+server-side settings only after this service is actually running and reachable:
+
+- \`NOVA_MODEL_BACKEND=local\`
+- \`NOVA_LOCAL_MODEL_BASE_URL=https://YOUR-PRIVATE-HOST/v1\`
+- \`NOVA_LOCAL_MODEL_NAME=nova-scratch\`
+- \`NOVA_LOCAL_MODEL_API_KEY\` equal to this service's private key
+
+Keep the current backend selection unchanged until the scratch checkpoint is
+trained, copied with its matching tokenizer, verified, and the endpoint passes
+authenticated model-list and chat checks. Use HTTPS and network restrictions
+for remote hosts. Do not expose this development server publicly without TLS
+and access controls.
+
+## Limits
+
+This image uses CPU PyTorch and is intended for small research checkpoints.
+It does not create GPU hardware, train model weights, download third-party
+models, or make a small randomly initialized model a capable general assistant.
+CPU generation may be slow. This service is not a production deployment
+approval.
