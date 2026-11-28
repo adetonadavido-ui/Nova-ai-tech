@@ -19,7 +19,7 @@ class OrchestratorPlanTests(unittest.TestCase):
     def test_audit_and_comparison_are_always_first(self):
         plan = build_plan(self.args())
         self.assertEqual([x[0] for x in plan],
-                         ["environment_preflight", "corpus_audit", "tokenizer_comparison", "checkpoint_registry_verify", "run_dashboard"])
+                         ["environment_preflight", "corpus_audit", "tokenizer_comparison", "checkpoint_registry_verify", "model_lineage_index", "model_version_comparison", "run_dashboard"])
 
     def test_full_pipeline_order(self):
         plan = build_plan(self.args(
@@ -28,12 +28,14 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertEqual([x[0] for x in plan], [
             "environment_preflight", "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
             "sft_dataset_validation", "instruction_finetuning",
-            "independent_heldout_evaluation", "checkpoint_registry_verify", "run_dashboard"])
+            "independent_heldout_evaluation", "checkpoint_registry_verify", "model_lineage_index", "model_version_comparison", "run_dashboard"])
 
     def test_standalone_test_evaluation_is_included(self):
         plan = build_plan(self.args(base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
-        self.assertEqual(plan[-3][0], "independent_heldout_evaluation")
-        self.assertEqual(plan[-2][0], "checkpoint_registry_verify")
+        self.assertEqual(plan[-5][0], "independent_heldout_evaluation")
+        self.assertEqual(plan[-4][0], "checkpoint_registry_verify")
+        self.assertEqual(plan[-3][0], "model_lineage_index")
+        self.assertEqual(plan[-2][0], "model_version_comparison")
         self.assertEqual(plan[-1][0], "run_dashboard")
 
     def test_partial_sft_inputs_are_rejected(self):
