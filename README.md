@@ -134,3 +134,10 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - The local model and NOVA backend must run on the same suitable computer. The Android app can be used as a client, but a typical phone is not a suitable host for this 4B model.
 - This path needs no external chat-provider API key and can work offline after the model is downloaded. It still requires suitable computer hardware and local disk space.
 - Keep the hosted Render service in hosted mode until a separate, secure, reachable inference server has actually been deployed. Never expose Ollama's unauthenticated local port to the public internet.
+
+
+## NOVA Training Lab
+- Dataset preparation and provenance checks: `backend/training_lab.py`.
+- Training data governance, sample format, and the future LoRA/QLoRA roadmap: `training/README.md`.
+- Sample data is original demonstration content only; it is not a meaningful training corpus.
+- The pipeline prepares train/validation files and an audit manifest. It does not fine-tune or modify model weights yet.
