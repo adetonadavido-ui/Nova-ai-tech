@@ -13,13 +13,14 @@ class CorpusAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "one.md").write_text("Original corpus document alpha.", encoding="utf-8")
+            (root / "two.md").write_text("A second independent corpus document.", encoding="utf-8")
             manifest = root / "manifest.json"
             manifest.write_text(json.dumps({
-                "document_count": 1,
-                "documents": [{
-                    "path": "one.md", "source": "Original",
-                    "license": "Project-created", "consent": True
-                }]
+                "document_count": 2,
+                "documents": [
+                    {"path": "one.md", "source": "Original", "license": "Project-created", "consent": True},
+                    {"path": "two.md", "source": "Original", "license": "Project-created", "consent": True}
+                ]
             }), encoding="utf-8")
             records, _ = load_documents(manifest, root)
             self.assertEqual(len(records), 1)
