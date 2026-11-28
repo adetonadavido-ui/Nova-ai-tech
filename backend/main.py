@@ -221,6 +221,7 @@ async def readiness():
         },
         "model_runtime": {"configured": runtime.configured, "validation": diagnostics},
         "knowledge_base": {"configured": knowledge_configured(), "semantic_search": knowledge_configured() and embeddings_configured()},
+        "shared_core_retrieval": {"status": "ready" if core_passages else "empty", "passage_count": len(core_passages), "scratch_corpus_documents": scratch_documents, "private_library_configured": knowledge_configured()},
         "integrations": await tools_catalogue(),
         "blockers": blockers,
     }
