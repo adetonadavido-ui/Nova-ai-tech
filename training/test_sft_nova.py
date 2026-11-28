@@ -49,6 +49,15 @@ Answer two.
         self.assertTrue(any(path.name.startswith("dialogue-") for path in train_files))
         self.assertEqual(len(validation_files), 2)
 
+    def test_single_dialogue_document_stays_in_training(self):
+        files = [Path("dialogue-only.md")] + [Path(f"reference-{i}.md") for i in range(19)]
+        metadata = [{"path": str(path)} for path in files]
+        train_files, validation_files, _, _ = split_documents(
+            files, metadata, validation_fraction=0.10, seed=42
+        )
+        self.assertIn(Path("dialogue-only.md"), train_files)
+        self.assertNotIn(Path("dialogue-only.md"), validation_files)
+
     def test_large_corpus_holds_out_three_dialogue_documents(self):
         files = [Path(f"doc-{i}.md") for i in range(100)]
         for i in range(83):

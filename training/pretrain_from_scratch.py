@@ -74,7 +74,7 @@ def split_documents(files, provenance, validation_fraction, seed):
         index for index, file_path in enumerate(files)
         if file_path.name.startswith("dialogue-")
     ]
-    target_dialogue_validation = min(3, len(dialogue_indices), validation_count)
+    target_dialogue_validation = min(3, max(0, len(dialogue_indices) - 1), validation_count)
     dialogue_validation = validation_set & set(dialogue_indices)
     while len(dialogue_validation) < target_dialogue_validation:
         replacement = next(index for index in dialogue_indices if index not in validation_set)
