@@ -10,7 +10,7 @@
 ## Reproducibility rules
 
 - Keep immutable, versioned corpus and dataset files.
-- Preserve the exact base checkpoint, tokenizer, command-line arguments, seed, software versions and dataset SHA-256 hashes.
+- Preserve the exact base checkpoint, tokenizer, command-line arguments, seed, software versions and dataset SHA-256 hashes. Pretraining records the run settings and requests deterministic PyTorch algorithms; resuming checks the original architecture, batch size, learning rate, split fraction and device.
 - Use the same PyTorch version and device type when reproducing a run. Some GPU kernels can still differ across hardware/software.
 - Keep train, validation and test records in separate files. Never pass the test file to the SFT trainer.
 - The trainer rejects unapproved records and overlapping record IDs.
