@@ -4,6 +4,10 @@
 
 The manifest currently registers 17 original project-authored research documents. NOVA-Core's built-in retrieval index loads this same `training/corpus/texts/` collection alongside its separate shared knowledge seed. Retrieval can use these documents without updating model weights. The private user library remains opt-in.
 
+## Corpus quality gate
+
+Run `python training/audit_corpus.py --output training/corpus/audit-report.json` before training. The audit verifies manifest provenance and paths, unique document hashes, deterministic document-level splitting, and tokenizer vocabulary coverage on train and validation documents. The pretraining runner records the same coverage data in its training manifest. Optionally set `--max-validation-unknown-rate 0.10` on the audit or `--max-unknown-rate 0.10` on pretraining to enforce a project-selected threshold. No threshold is imposed by default.
+
 ## Pipeline stages
 
 1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on the approved corpus.
