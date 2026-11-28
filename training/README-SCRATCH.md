@@ -410,3 +410,7 @@ python training/compare_evaluations.py \
 
 This reports descriptive per-category changes, not statistical significance
 or a model-quality certification.
+
+
+See [MILESTONE-INDEPENDENT-EVALUATION.md](MILESTONE-INDEPENDENT-EVALUATION.md)
+for the delivered evaluation tooling and the remaining verification steps.
