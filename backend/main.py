@@ -30,6 +30,7 @@ from reasoning_planner import build_reasoning_plan, audit_visible_result
 from advanced_intelligence import build_advanced_intelligence_report, build_advanced_capability_status
 from graph_api import router as graph_router
 from specialist_review import run_specialist_review
+from multi_agent_research import run_multi_agent_research
 from memory_items_api import router as memory_items_router
 from memory_learning import select_relevant_memory_items, build_feedback_learning_insights
 from scientific_verification import build_scientific_verification
@@ -61,6 +62,7 @@ class Settings(BaseSettings):
     nova_max_output_tokens: int = 1200
     nova_build_commit: str = ""
     nova_model_fallback_enabled: bool = False
+    nova_multi_agent_research_enabled: bool = False
 
 
 settings = Settings()
@@ -230,7 +232,13 @@ async def open_models_catalogue():
 @app.get("/api/advanced/status")
 async def advanced_capability_status():
     """Expose implemented, limited and not-yet-implemented NOVA capabilities."""
-    return build_advanced_capability_status()
+    report = build_advanced_capability_status()
+    report["runtime_configuration"] = {
+        "multi_agent_research_enabled": settings.nova_multi_agent_research_enabled,
+        "additional_calls_per_chat": 3 if settings.nova_multi_agent_research_enabled else 0,
+        "note": "Opt-in only; three additional requests use the same configured model and may incur provider usage charges."
+    }
+    return report
 
 
 @app.get("/api/health")
@@ -239,7 +247,7 @@ async def health():
         "status": "ok",
         "service": "nova-ai-api",
         "version": app.version,
-        "nova_platform_version": "3.3",
+        "nova_platform_version": "3.4",
         "build_commit": settings.nova_build_commit or None,
         "research_engine": {"enabled": True, "page_reader": "bounded_safe_html_text", "max_pages": 6},
         "provider_configured": bool(resolve_runtime(settings).configured and configured_models()),
@@ -628,6 +636,14 @@ async def chat(payload: ChatRequest, request: Request):
             evidence=advanced_evidence,
             claim_verification=research["claim_verification"],
             visible_result_audit=reasoning_plan["visible_result_audit"],
+        )
+        research["multi_agent_research"] = await run_multi_agent_research(
+            enabled=settings.nova_multi_agent_research_enabled,
+            runtime=runtime,
+            model=chosen_model,
+            question=latest_question,
+            answer=final_reply,
+            evidence=advanced_evidence,
         )
         evaluation = evaluation_record(plan, evidence, final_reply, chosen_model)
         evaluation_id = await persist_evaluation(request, evaluation)
