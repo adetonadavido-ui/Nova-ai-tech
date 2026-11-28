@@ -1,6 +1,6 @@
 import unittest
 
-from pretrain_from_scratch import validate_corpus_review, REQUIRED_CORPUS_REVIEW_CHECKS
+from corpus_review_gate import validate_corpus_review, REQUIRED_CORPUS_REVIEW_CHECKS
 
 
 class CorpusReviewGateTests(unittest.TestCase):
