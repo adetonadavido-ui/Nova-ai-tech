@@ -24,6 +24,36 @@ def fingerprint(value: str) -> str:
     return hashlib.sha256(canonical_text(value).encode("utf-8")).hexdigest()
 
 
+def prompt_shingles(value: str, size: int = 3) -> set[str]:
+    tokens = canonical_text(value).split()
+    if len(tokens) < size:
+        return {" ".join(tokens)} if tokens else set()
+    return {" ".join(tokens[index:index + size]) for index in range(len(tokens) - size + 1)}
+
+
+def near_duplicate_prompt_candidates(rows: list[dict], threshold: float = 0.80) -> list[dict]:
+    """Find lexical near-duplicate prompt candidates; human review decides."""
+    if not 0.5 <= threshold <= 1.0:
+        raise ValueError("near-duplicate threshold must be between 0.5 and 1.0")
+    signatures = [(row["split"], row["id"], prompt_shingles(row["prompt"]))
+                  for row in rows]
+    candidates = []
+    for index, (left_split, left_id, left) in enumerate(signatures):
+        for right_split, right_id, right in signatures[index + 1:]:
+            if not left or not right:
+                continue
+            union = len(left | right)
+            similarity = len(left & right) / union if union else 0.0
+            if similarity >= threshold:
+                candidates.append({
+                    "id_a": left_id, "split_a": left_split,
+                    "id_b": right_id, "split_b": right_split,
+                    "jaccard_similarity": round(similarity, 6),
+                    "review_status": "pending_human_review",
+                })
+    return sorted(candidates, key=lambda row: (-row["jaccard_similarity"], row["id_a"], row["id_b"]))
+
+
 def validate_record(record: dict, split: str, line_no: int) -> tuple[str, list[str], list[str]]:
     where = f"{split}:{line_no}"
     if not isinstance(record, dict):
@@ -92,6 +122,7 @@ def validate_splits(paths: dict[str, str | Path]) -> dict:
     ids: dict[str, set[str]] = {}
     fingerprints: dict[str, dict[str, set[str]]] = {}
     split_results = {}
+    prompt_records = []
     skill_counts, difficulty_counts = Counter(), Counter()
     for split in ("train", "validation", "test"):
         path = Path(paths[split])
@@ -109,6 +140,7 @@ def validate_splits(paths: dict[str, str | Path]) -> dict:
                 raise ValueError(f"{split}:{line_no}: duplicate id {eid}")
             seen_ids.add(eid)
             for prompt in user_text:
+                prompt_records.append({"split": split, "id": eid, "prompt": prompt})
                 key = fingerprint(prompt)
                 if key in prompt_hashes:
                     raise ValueError(f"{split}:{line_no}: duplicate normalized user prompt")
@@ -137,7 +169,7 @@ def validate_splits(paths: dict[str, str | Path]) -> dict:
     for left, right in (("train", "validation"), ("train", "test"), ("validation", "test")):
         prompt_overlap = fingerprints[left]["prompts"] & fingerprints[right]["prompts"]
         if prompt_overlap:
-            raise ValueError(f"Normalized user-prompt leakage between {left} and {right}")
+            raise ValueError(f"prompt leakage between {left} and {right}")
         answer_overlap = fingerprints[left]["answers"] & fingerprints[right]["answers"]
         if answer_overlap:
             leakage_warnings.append({
@@ -145,14 +177,16 @@ def validate_splits(paths: dict[str, str | Path]) -> dict:
                 "identical_normalized_assistant_answers": len(answer_overlap),
                 "note": "Candidate leakage only; generic short answers may naturally repeat and require human inspection.",
             })
+    near_duplicates = near_duplicate_prompt_candidates(prompt_records)
     return {
-        "schema_version": "2.0",
+        "schema_version": "2.1",
         "dataset_status": "validated_structure_provenance_labels_and_exact_prompt_split_isolation",
         "human_review_still_required": True,
         "splits": split_results,
         "training_skill_coverage": dict(sorted(skill_counts.items())),
         "training_difficulty_coverage": {key: difficulty_counts[key] for key in sorted(DIFFICULTIES)},
         "identical_answer_overlap_warnings": leakage_warnings,
+        "near_duplicate_prompt_candidates": near_duplicates,
         "limitations": [
             "This structural validator cannot establish factual accuracy, copyright ownership, consent quality, safety, or semantic deduplication.",
             "Normalized exact prompt matching catches only identical prompts after basic normalization, not paraphrases.",
