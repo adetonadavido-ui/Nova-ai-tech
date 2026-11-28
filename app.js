@@ -61,12 +61,12 @@ function enterWorkspace(name = "Nova Guest", email = "Demo workspace") {
 $("#demoEnter").addEventListener("click", () => enterWorkspace());
 
 function navigate(view) {
-  const valid = ["home", "chat", "projects", "library", "settings"];
+  const valid = ["home", "chat", "projects", "library", "control", "settings"];
   if (!valid.includes(view)) view = "home";
   currentView = view;
   $$(".view").forEach(section => section.classList.toggle("active", section.id === "view-" + view));
   $$(".nav-item[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
-  const titles = {home:"Overview",chat:"AI Assistant",projects:"Projects",library:"Knowledge library",settings:"Settings"};
+  const titles = {home:"Overview",chat:"AI Assistant",projects:"Projects",library:"Knowledge library",control:"Control centre",settings:"Settings"};
   $("#pageTitle").textContent = titles[view];
   sidebar.classList.remove("open");
   if (view === "chat") setTimeout(() => input.focus(), 80);
@@ -205,3 +205,31 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") sidebar.classList.remove("open");
 });
 setAuthMode("signin");
+
+
+// NOVA Control Centre — local preview preferences only; backend enforcement is not wired yet.
+const modelSelect = $("#modelSelect");
+if (modelSelect) {
+  modelSelect.addEventListener("change", () => {
+    $("#customModelField").hidden = modelSelect.value !== "custom";
+  });
+}
+$("#saveIntelligence")?.addEventListener("click", () => {
+  const selectedModel = modelSelect?.value || "provider-default";
+  const customModel = $("#customModel")?.value.trim() || "";
+  const enabled = $$("[data-capability]").filter(item => item.checked).map(item => item.dataset.capability);
+  const status = $("#intelligenceStatus");
+  if (selectedModel === "custom" && !customModel) {
+    toast("Enter a model ID first.");
+    $("#customModel")?.focus();
+    return;
+  }
+  // Intentionally no browser persistence: this preview does not claim to configure the server.
+  status.textContent = "Preferences selected for this session. Backend model routing and tools still need secure integration.";
+  toast("Control preferences updated for this preview.");
+});
+$("#scheduleInfo")?.addEventListener("click", () => toast("Scheduling will require a connected automation service and your explicit permission."));
+$("#openKnowledge")?.addEventListener("click", () => navigate("library"));
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}

@@ -46,3 +46,9 @@ The repository contains a responsive NOVA workspace with:
 6. Add voice and carefully permissioned tools.
 
 NOVA initially uses existing AI models behind a modular adapter. Training a competitive foundation model from scratch requires substantial data, compute, research and funding; it is a later-stage research goal.
+
+
+## Android-ready workspace update
+The frontend now includes a single Control Centre grouping model selection, intelligence capability switches, tool/plugin roadmap, scheduling preview and the knowledge-engine workflow. It also includes a web-app manifest and a small offline app-shell service worker so the interface can be installed from a supported Android browser.
+
+**Current limitations:** model selection and capability switches are presentation-level preferences only; the server still uses its private environment-configured model. Plugin cards and schedules are roadmap previews, not live integrations. The knowledge engine does not yet upload, index, embed or retrieve documents. The service worker caches the app shell only; live AI still requires an internet connection and a configured backend.
