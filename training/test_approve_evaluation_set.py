@@ -66,7 +66,11 @@ class EvaluationApprovalTests(unittest.TestCase):
     def test_exports_only_after_all_review_checks_pass(self):
         result = validate_and_export(self.draft, self.review, self.output)
         self.assertEqual(result["examples"], 10)
+        self.assertEqual(result["reviewer_count"], 1)
+        self.assertEqual(result["source_draft_sha256"], __import__("hashlib").sha256(self.draft.read_bytes()).hexdigest())
         exported = [json.loads(line) for line in self.output.read_text().splitlines()]
+        self.assertEqual([row["id"] for row in exported], [f"item-{i}" for i in range(10)])
+        self.assertEqual(len(exported), 10)
         self.assertTrue(all(row["review_status"] == "approved" for row in exported))
         self.assertTrue(all("human_review" in row for row in exported))
         self.assertTrue(self.output.with_suffix(".jsonl.manifest.json").is_file())
