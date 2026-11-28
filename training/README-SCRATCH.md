@@ -353,3 +353,23 @@ The verifier checks the exact three-file layout, rejects symlinks, and verifies
 checkpoint/tokenizer hashes, sizes, and tokenizer-format agreement. It never
 deserializes model weights and cannot establish model quality or safety. Its
 unit tests are included in the full training test suite.
+
+
+## Checkpoint compatibility gate
+
+Before the central controller registers a checkpoint, it now runs
+`training/validate_checkpoint.py` against the matching `tokenizer.json`.
+The validator checks checkpoint structure, model configuration, strict model
+weight shapes/keys, tokenizer format/type, vocabulary size, required special
+tokens, and SHA-256 fingerprints. A mismatch stops the pipeline before
+registration.
+
+Run it manually only on a checkpoint whose origin you trust:
+
+```bash
+python training/validate_checkpoint.py --checkpoint training/runs/<run>/best.pt
+```
+
+PyTorch checkpoint loading uses Python serialization and is not safe for
+untrusted files. Do not validate arbitrary downloads. Compatibility does not
+establish model quality, safety, or production readiness.
