@@ -3,6 +3,8 @@ from main import app, settings, configured_models
 from knowledge import chunk_text, extract_document_text, UnsupportedDocument
 from builtin_knowledge import search_builtin, load_passages
 from research_orchestrator import build_plan
+from tool_executor import execute_selected_tools
+import asyncio
 
 client = TestClient(app)
 
@@ -90,3 +92,18 @@ def test_core_retrieval_returns_original_scratch_corpus():
     assert rows
     assert any("algorithms-and-data-structures.md" in row["filename"] for row in rows)
     assert all(row["permission_scope"] == "shared_core" for row in rows)
+
+
+
+def test_shared_core_runs_without_private_library_access_by_default(monkeypatch):
+    class FakeRequest:
+        headers = {"authorization": "Bearer test-session"}
+
+    query = "Explain algorithms and data structures."
+    plan = build_plan(query, use_knowledge=False)
+    sources, audit = asyncio.run(execute_selected_tools(FakeRequest(), plan, query, False))
+    knowledge_audit = next(item for item in audit if item["tool_id"] == "knowledge_base")
+    assert sources
+    assert knowledge_audit["scope"] == "shared_core_only"
+    assert knowledge_audit["private_library_accessed"] is False
+    assert knowledge_audit["user_opt_in"] is False
