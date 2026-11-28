@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 
 from sft_nova import encode_pair, read_pairs, load_split, validate_reviewed_dialogue_record
-from pretrain_from_scratch import split_documents
+from pretrain_from_scratch import split_documents, load_manifest
 
 
 class FakeTokenizer:
@@ -71,6 +71,37 @@ Answer two.
         ]
         self.assertGreaterEqual(len(validation_dialogues), 3)
         self.assertTrue(any(path.name.startswith("dialogue-") for path in train_files))
+
+    def test_pretraining_provenance_preserves_human_review_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "dialogue.md").write_text("dialogue material", encoding="utf-8")
+            (root / "reference.md").write_text("reference material", encoding="utf-8")
+            metadata = {
+                "source": "Original project content",
+                "license": "Project-created",
+                "consent": True,
+                "data_type": "synthetic_instruction_dialogue",
+                "review_status": "independently_human_reviewed",
+                "human_reviewed": True,
+                "reviewer": "Independent reviewer",
+                "reviewed_at": "2026-11-28T20:00:00+00:00",
+                "review_notes": "Reviewed fully.",
+                "review_checks": {key: True for key in (
+                    "factual_accuracy", "clarity", "nonduplication",
+                    "safety", "rights_and_provenance", "training_quality"
+                )},
+            }
+            manifest = root / "manifest.json"
+            import json
+            manifest.write_text(json.dumps({"documents": [
+                {"path": "dialogue.md", **metadata},
+                {"path": "reference.md", "source": "Reference", "license": "Project", "consent": True},
+            ]}), encoding="utf-8")
+            _, provenance = load_manifest(manifest, root)
+            self.assertEqual(provenance[0]["review_status"], "independently_human_reviewed")
+            self.assertTrue(provenance[0]["human_reviewed"])
+            self.assertEqual(provenance[0]["review_checks"], metadata["review_checks"])
 
     def test_sft_rejects_unreviewed_synthetic_dialogue(self):
         with tempfile.TemporaryDirectory() as directory:
