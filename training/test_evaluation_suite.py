@@ -73,5 +73,22 @@ class EvaluationSuiteTests(unittest.TestCase):
             build_scorecard(report)
 
 
+    def test_response_shape_flags_empty_and_repeated_outputs_without_claiming_quality(self):
+        report = self.report()
+        report["predictions"].extend([
+            {"id": "r2", "category": "reasoning", "prediction": "because",
+             "exact_match": False, "expected_contains": [], "expected_contains_found": []},
+            {"id": "empty", "category": "computing", "prediction": "   ",
+             "exact_match": False, "expected_contains": [], "expected_contains_found": []},
+        ])
+        result = build_scorecard(report, required_categories=[])
+        shape = result["response_shape"]
+        self.assertEqual(shape["empty_responses"], 1)
+        self.assertEqual(shape["repeated_response_groups"], 1)
+        self.assertEqual(shape["repeated_response_instances"], 2)
+        self.assertEqual(len(shape["repeated_response_hashes"][0]["response_sha256"]), 64)
+        self.assertIn("do not measure semantic correctness", " ".join(shape["limitations"]))
+
+
 if __name__ == "__main__":
     unittest.main()
