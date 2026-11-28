@@ -32,17 +32,5 @@ jobs:
         run: python -m pip install -r backend/requirements.txt
       - name: Compile Python modules
         run: python -m compileall -q backend training inference
-      - name: Run focused reliability tests
-        working-directory: backend
-        run: |
-          python -m unittest \
-            test_api_contracts \
-            test_request_telemetry \
-            test_monitoring_dashboard \
-            test_model_fallback \
-            test_system_reliability \
-            test_reasoning_planner \
-            test_scientific_verification \
-            test_memory_intelligence \
-            test_answer_quality \
-            test_evidence_verification
+      - name: Run complete backend test suite
+        run: python -m pytest -q backend
