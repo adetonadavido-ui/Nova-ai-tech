@@ -100,6 +100,30 @@ def write_tokens(files, tokenizer, path):
     return count
 
 
+def tokenizer_coverage(files, tokenizer):
+    total = unknown = 0
+    per_document = []
+    for file_path in files:
+        text = file_path.read_text(encoding="utf-8")
+        ids = tokenizer.encode(text)
+        unknown_count = sum(token_id == tokenizer.unk_id for token_id in ids)
+        total += len(ids)
+        unknown += unknown_count
+        per_document.append({
+            "path": file_path.name,
+            "token_count": len(ids),
+            "unknown_tokens": unknown_count,
+            "unknown_rate": round(unknown_count / len(ids), 6) if ids else 0.0,
+        })
+    return {
+        "token_count": total,
+        "unknown_tokens": unknown,
+        "unknown_rate": round(unknown / total, 6) if total else 0.0,
+        "known_token_rate": round(1 - unknown / total, 6) if total else 0.0,
+        "documents": per_document,
+    }
+
+
 def batch(data, size, context, device):
     high = len(data) - context - 1
     if high <= 0:
@@ -163,6 +187,7 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--deterministic", action=argparse.BooleanOptionalAction, default=True, help="Request deterministic PyTorch algorithms where supported.")
     parser.add_argument("--resume", type=Path, default=None, help="Resume from this run's last.pt checkpoint.")
+    parser.add_argument("--max-unknown-rate", type=float, default=None, help="Optional maximum unknown-token rate across validation documents; abort above this threshold.")
     args = parser.parse_args()
 
     if min(args.vocab_size, args.context, args.width, args.layers, args.heads,
@@ -213,6 +238,23 @@ def main():
         tokenizer = NOVATokenizer.from_file(tokenizer_path)
         train_count = train_tokens_path.stat().st_size // 4
         validation_count = validation_tokens_path.stat().st_size // 4
+
+    train_coverage = tokenizer_coverage(train_files, tokenizer)
+    validation_coverage = tokenizer_coverage(validation_files, tokenizer)
+    if args.max_unknown_rate is not None:
+        if not 0 <= args.max_unknown_rate <= 1:
+            raise SystemExit("--max-unknown-rate must be between 0 and 1.")
+        if validation_coverage["unknown_rate"] > args.max_unknown_rate:
+            raise SystemExit(
+                f"Tokenizer coverage gate failed: validation unknown rate "
+                f"{validation_coverage['unknown_rate']:.2%} exceeds "
+                f"{args.max_unknown_rate:.2%}. Expand or improve the tokenizer vocabulary."
+            )
+    print(json.dumps({
+        "tokenizer_vocab_size": tokenizer.get_vocab_size(),
+        "train_unknown_rate": train_coverage["unknown_rate"],
+        "validation_unknown_rate": validation_coverage["unknown_rate"],
+    }), flush=True)
 
     minimum_tokens = args.context + 2
     if train_count < minimum_tokens or validation_count < minimum_tokens:
@@ -309,6 +351,11 @@ def main():
         "token_count": train_count + validation_count,
         "train_token_count": train_count,
         "validation_token_count": validation_count,
+        "tokenizer_coverage": {
+            "train": train_coverage,
+            "validation": validation_coverage,
+            "max_unknown_rate_gate": args.max_unknown_rate,
+        },
         "train_documents": train_meta,
         "validation_documents": validation_meta,
         "total_target_steps": args.steps,
