@@ -17,6 +17,7 @@ from knowledge_api import router as knowledge_router, configured as knowledge_co
 
 from tool_registry import list_tools
 from nova_core import resolve_runtime, build_system_prompt, runtime_public_status
+from model_registry import list_open_models, default_open_model, get_open_model
 
 
 class Settings(BaseSettings):
@@ -29,6 +30,7 @@ class Settings(BaseSettings):
     nova_local_model_base_url: str = ""
     nova_local_model_name: str = ""
     nova_local_model_api_key: str = ""
+    nova_open_model_id: str = "Qwen/Qwen3.8-27B"
     nova_allowed_origins: str = "http://localhost:5500,http://127.0.0.1:5500"
     nova_rate_limit: int = 20
     nova_rate_window_seconds: int = 60
@@ -105,6 +107,12 @@ async def list_models():
         "configured": bool(resolve_runtime(settings).configured and models),
         "runtime": runtime_public_status(settings),
     }
+
+
+@app.get("/api/open-models")
+async def open_models_catalogue():
+    selected = (settings.nova_open_model_id or default_open_model()).strip()
+    return {"models": list_open_models(), "selected_default": selected}
 
 
 @app.get("/api/health")
@@ -288,8 +296,16 @@ async def chat(payload: ChatRequest, request: Request):
         "messages": messages,
         "max_completion_tokens": settings.nova_max_output_tokens,
     }
-    # GPT-6 reasoning models have model-specific parameter rules.
-    if chosen_model in {"gpt-6.2-sol"}:
+    # Keep model-specific sampling settings explicit and avoid applying hosted-provider
+    # reasoning parameters to unrelated model families.
+    if chosen_model == "Qwen/Qwen3.8-27B":
+        body["reasoning_effort"] = "medium"
+        body["temperature"] = 1.0
+        body["top_p"] = 0.95
+    elif chosen_model == "Qwen/Qwen3-4B-Instruct-2507":
+        body["temperature"] = 0.7
+        body["top_p"] = 0.8
+    elif chosen_model in {"gpt-6.2-sol"}:
         body["reasoning_effort"] = "low"
     elif chosen_model in {"gpt-6-luna"}:
         body["reasoning_effort"] = "none"
