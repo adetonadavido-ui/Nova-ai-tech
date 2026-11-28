@@ -17,7 +17,7 @@ CHECKPOINT_DIR = Path(os.getenv("NOVA_CHECKPOINT_DIR", "/models/nova-scratch"))
 API_KEY = os.getenv("NOVA_INFERENCE_API_KEY", "")
 MODEL_ID = os.getenv("NOVA_MODEL_ID", "nova-scratch")
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-app = FastAPI(title="NOVA Scratch Inference", version="0.1.0")
+app = FastAPI(title="NOVA Scratch Inference", version="0.1.1")
 model = None
 tokenizer = None
 config = None
@@ -38,6 +38,8 @@ def load_checkpoint():
     model.load_state_dict(state["model_state_dict"])
     model.to(DEVICE).eval()
     tokenizer = NOVATokenizer.from_file(tokenizer_path)
+    if tokenizer.get_vocab_size() != config.vocab_size:
+        raise RuntimeError("Checkpoint vocabulary size does not match tokenizer.")
     eos_id = tokenizer.token_to_id("<|eos|>")
 
 def require_auth(authorization: str | None):
@@ -86,8 +88,9 @@ def generate(prompt: str, max_tokens: int, temperature: float, top_p: float) -> 
         else:
             logits = logits / max(temperature, 1e-5)
             sorted_logits, sorted_indices = torch.sort(logits, descending=True)
-            cumulative = torch.softmax(sorted_logits, dim=-1).cumsum(dim=-1)
-            remove = cumulative - torch.softmax(sorted_logits, dim=-1) >= top_p
+            sorted_probs = torch.softmax(sorted_logits, dim=-1)
+            cumulative = sorted_probs.cumsum(dim=-1)
+            remove = cumulative - sorted_probs >= top_p
             sorted_logits[remove] = float("-inf")
             filtered = torch.full_like(logits, float("-inf"))
             filtered.scatter_(1, sorted_indices, sorted_logits)
@@ -110,6 +113,8 @@ def chat(payload: ChatRequest, authorization: str | None = Header(default=None))
     prompt = make_prompt(payload.messages)
     started = time.time()
     answer = generate(prompt, payload.max_tokens, payload.temperature, payload.top_p)
+    prompt_tokens = len(tokenizer.encode(prompt))
+    completion_tokens = len(tokenizer.encode(answer))
     return {
         "id": "chatcmpl-" + uuid.uuid4().hex,
         "object": "chat.completion",
@@ -117,8 +122,8 @@ def chat(payload: ChatRequest, authorization: str | None = Header(default=None))
         "model": MODEL_ID,
         "choices": [{"index": 0, "message": {"role": "assistant", "content": answer},
                      "finish_reason": "stop"}],
-        "usage": {"prompt_tokens": len(tokenizer.encode(prompt).ids),
-                  "completion_tokens": len(tokenizer.encode(answer)),
-                  "total_tokens": len(tokenizer.encode(prompt).ids) + len(tokenizer.encode(answer).ids)},
+        "usage": {"prompt_tokens": prompt_tokens,
+                  "completion_tokens": completion_tokens,
+                  "total_tokens": prompt_tokens + completion_tokens},
         "x_nova_elapsed_seconds": round(time.time() - started, 3),
     }
