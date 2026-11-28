@@ -22,7 +22,7 @@ from context_manager import select_recent_messages
 from research_orchestrator import build_plan, make_evidence_ledger, build_assumption_ledger, build_synthesis_instructions, evaluation_record
 from evaluation_store import persist_evaluation, list_evaluations, save_evaluation_feedback
 from tool_executor import execute_selected_tools
-from research_synthesis import build_research_analysis, build_research_prompt
+from research_synthesis import build_research_analysis, build_research_prompt, audit_answer_citations
 from model_registry import list_open_models, default_open_model, get_open_model
 
 
@@ -383,6 +383,7 @@ async def chat(payload: ChatRequest, request: Request):
         if not isinstance(reply, str) or not reply.strip():
             raise ValueError("Empty model response")
         final_reply = reply.strip()
+        research["citation_audit"] = audit_answer_citations(final_reply, research)
         evaluation = evaluation_record(plan, evidence, final_reply, chosen_model)
         evaluation_id = await persist_evaluation(request, evaluation)
         return ChatResponse(
