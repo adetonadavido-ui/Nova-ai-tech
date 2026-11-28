@@ -47,6 +47,14 @@ class OrchestratorPlanTests(unittest.TestCase):
             build_plan(self.args(train=Path("train.jsonl"),
                 validation=Path("validation.jsonl"), test=Path("test.jsonl")))
 
+    def test_human_review_adds_release_gate_and_serving_package(self):
+        plan = build_plan(self.args(pretrain=True, test=Path("test.jsonl"), review=Path("review.json")))
+        names = [name for name, _ in plan]
+        self.assertLess(names.index("research_demo_release_gate"), names.index("serving_package_prepare"))
+        package_cmd = dict(plan)["serving_package_prepare"]
+        self.assertIn("--release-gate", package_cmd)
+        self.assertIn("serving-package", package_cmd[-1])
+
     def test_review_requires_evaluation(self):
         with self.assertRaises(ValueError):
             build_plan(self.args(review=Path("review.json")))
