@@ -26,6 +26,44 @@ from runtime_telemetry import emit_event, verify_artifacts
 from checkpoint_artifact_registry import register_checkpoint
 
 
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def canonical_sha256(value) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def build_run_fingerprints(manifest_path, tokenizer_path, train_tokens_path,
+                           validation_tokens_path, corpus_fingerprint, args, device):
+    """Bind a run to its exact source manifest, split, tokenizer, token streams and settings."""
+    stable_settings = {
+        "tokenizer_type": args.tokenizer, "vocab_size": args.vocab_size,
+        "context": args.context, "width": args.width, "layers": args.layers,
+        "heads": args.heads, "batch_size": args.batch_size,
+        "eval_interval": args.eval_interval, "learning_rate": args.learning_rate,
+        "validation_fraction": args.validation_fraction, "seed": args.seed,
+        "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate,
+        "device": str(device),
+    }
+    return {
+        "schema": "nova-run-fingerprints-v1",
+        "source_manifest_sha256": sha256_file(manifest_path),
+        "corpus_split_sha256": corpus_fingerprint,
+        "tokenizer_sha256": sha256_file(tokenizer_path),
+        "train_tokens_sha256": sha256_file(train_tokens_path),
+        "validation_tokens_sha256": sha256_file(validation_tokens_path),
+        "training_settings_sha256": canonical_sha256(stable_settings),
+        "training_settings": stable_settings,
+    }
+
+
 def load_manifest(path: Path, root: Path):
     obj = json.loads(path.read_text(encoding="utf-8"))
     docs = obj.get("documents") if isinstance(obj, dict) else None
@@ -184,7 +222,7 @@ def evaluate(model, data, batch_size, context, device, rounds=20):
     return sum(values) / len(values)
 
 
-def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step, best, args, corpus_fingerprint):
+def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step, best, args, corpus_fingerprint, run_fingerprints):
     state = {
         "model_state_dict": model.state_dict(),
         "optimizer_state_dict": optimizer.state_dict(),
@@ -196,6 +234,7 @@ def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step
         "seed": args.seed,
         "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer, "device": str(next(model.parameters()).device)},
         "corpus_fingerprint": corpus_fingerprint,
+        "run_fingerprints": run_fingerprints,
         "python_rng_state": random.getstate(),
         "numpy_rng_state": np.random.get_state(),
         "torch_rng_state": torch.get_rng_state(),
@@ -313,6 +352,10 @@ def main():
     config = NOVATransformerConfig(
         tokenizer.get_vocab_size(), args.context, args.width, args.layers, args.heads
     )
+    run_fingerprints = build_run_fingerprints(
+        args.manifest, tokenizer_path, train_tokens_path, validation_tokens_path,
+        corpus_fingerprint, args, device,
+    )
     model = NOVATransformer(config).to(device)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=args.learning_rate, betas=(0.9, 0.95), weight_decay=0.1
@@ -327,6 +370,12 @@ def main():
         checkpoint = torch.load(args.resume, map_location=device, weights_only=False)
         if checkpoint.get("corpus_fingerprint") != corpus_fingerprint:
             raise SystemExit("Resume corpus or document split differs from the original run; start a new versioned run.")
+        if checkpoint.get("run_fingerprints") != run_fingerprints:
+            raise SystemExit(
+                "Resume fingerprint mismatch: source manifest, tokenizer, token streams, "
+                "training settings or device differ from the original run. Restore exact "
+                "original artifacts/settings or start a new versioned run."
+            )
         if checkpoint.get("config") != config.to_dict():
             raise SystemExit("Resume config differs from checkpoint config; use the original architecture arguments.")
         saved_args = checkpoint.get("training_args", {})
@@ -379,7 +428,7 @@ def main():
                 best = val
             save_checkpoint(
                 args.output / "last.pt", model, optimizer, scaler, config,
-                "tokenizer.json", step, best, args, corpus_fingerprint,
+                "tokenizer.json", step, best, args, corpus_fingerprint, run_fingerprints,
             )
             if improved:
                 save_checkpoint(
@@ -404,6 +453,7 @@ def main():
         "parameters": model.parameter_count(),
         "config": config.to_dict(),
         "token_count": train_count + validation_count,
+        "run_fingerprints": run_fingerprints,
         "train_token_count": train_count,
         "validation_token_count": validation_count,
         "tokenizer_coverage": {
