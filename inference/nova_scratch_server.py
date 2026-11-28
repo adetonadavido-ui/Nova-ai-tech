@@ -133,7 +133,7 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     model: str = Field(min_length=1, max_length=120)
     messages: list[Message] = Field(min_length=1, max_length=64)
-    max_tokens: int = Field(default=128, ge=1, le=512)
+    max_tokens: int = Field(default=128, ge=1, le=1200)
     temperature: float = Field(default=0.7, ge=0.0, le=2.0)
     top_p: float = Field(default=0.9, gt=0.0, le=1.0)
 
