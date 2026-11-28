@@ -1,0 +1,47 @@
+import argparse
+import unittest
+from pathlib import Path
+from training_orchestrator import build_plan
+
+class OrchestratorPlanTests(unittest.TestCase):
+    def args(self, **overrides):
+        values = dict(
+            output_dir=Path("tmp-run"), corpus=Path("training/corpus"),
+            manifest=Path("training/corpus/corpus_manifest.json"),
+            vocab_size=12000, bpe_vocab_size=2000, tokenizer="bpe",
+            seed=42, validation_fraction=0.1, pretrain=False,
+            pretrain_steps=40, base_checkpoint=None, train=None,
+            validation=None, test=None, review=None, sft_steps=100,
+            device="cpu", eval_device="cpu")
+        values.update(overrides)
+        return argparse.Namespace(**values)
+
+    def test_audit_and_comparison_are_always_first(self):
+        plan = build_plan(self.args())
+        self.assertEqual([x[0] for x in plan],
+                         ["corpus_audit", "tokenizer_comparison"])
+
+    def test_full_pipeline_order(self):
+        plan = build_plan(self.args(
+            pretrain=True, train=Path("train.jsonl"),
+            validation=Path("validation.jsonl"), test=Path("test.jsonl")))
+        self.assertEqual([x[0] for x in plan], [
+            "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
+            "sft_dataset_validation", "instruction_finetuning",
+            "independent_heldout_evaluation"])
+
+    def test_partial_sft_inputs_are_rejected(self):
+        with self.assertRaises(ValueError):
+            build_plan(self.args(train=Path("train.jsonl")))
+
+    def test_sft_requires_a_checkpoint(self):
+        with self.assertRaises(ValueError):
+            build_plan(self.args(train=Path("train.jsonl"),
+                validation=Path("validation.jsonl"), test=Path("test.jsonl")))
+
+    def test_review_requires_evaluation(self):
+        with self.assertRaises(ValueError):
+            build_plan(self.args(review=Path("review.json")))
+
+if __name__ == "__main__":
+    unittest.main()
