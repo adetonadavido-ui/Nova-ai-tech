@@ -185,6 +185,13 @@ async def execute_multi_stage_web_research(query: str) -> tuple[list[dict], dict
                 "status": "follow_up_found_evidence",
                 "note": "A follow-up search found additional material; this does not guarantee independent corroboration.",
             })
+        elif not follow_rows:
+            unresolved.append({
+                "question_id": gap["question_id"],
+                "question": gap["question"],
+                "status": "not_retried_search_budget",
+                "note": "This question remained outside the two-search follow-up budget.",
+            })
         else:
             unresolved.append({
                 "question_id": gap["question_id"],
