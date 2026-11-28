@@ -28,7 +28,9 @@ def main():
     validation_indices = set(indices[:validation_count])
     train_files = [path for i, path in enumerate(files) if i not in validation_indices]
     validation_files = [path for i, path in enumerate(files) if i in validation_indices]
-    word = NOVATokenizer.train(train_files)
+    # Keep both tokenizers at the same requested vocabulary ceiling so their
+    # sequence-length and unknown-token measurements are meaningfully comparable.
+    word = NOVATokenizer.train(train_files, max_vocab_size=args.vocab_size)
     bpe = NOVABPETokenizer.train(train_files, vocab_size=args.vocab_size)
 
     def measure(paths, tokenizer, word_level):
@@ -47,6 +49,7 @@ def main():
     report = {
         "split": {"seed": args.seed, "validation_fraction": args.validation_fraction,
                   "train_documents": len(train_files), "validation_documents": len(validation_files)},
+        "vocabulary_budget": {"requested_max_size_for_each_tokenizer": args.vocab_size},
         "word_tokenizer": {
             "format": "nova-word-v1", "vocab_size": word.get_vocab_size(),
             "train": measure(train_files, word, True),
