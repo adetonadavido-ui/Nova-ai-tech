@@ -28,8 +28,11 @@ def resolve_runtime(settings) -> ModelRuntime:
         base_url = (getattr(settings, "nova_local_model_base_url", "") or "").strip().rstrip("/")
         model = (getattr(settings, "nova_local_model_name", "") or "").strip() or (getattr(settings, "nova_open_model_id", "") or "").strip()
         key = (getattr(settings, "nova_local_model_api_key", "") or "").strip()
-        parsed = urlparse(base_url)
-        hostname = (parsed.hostname or "").lower().rstrip(".")
+        try:
+            parsed = urlparse(base_url)
+            hostname = (parsed.hostname or "").lower().rstrip(".")
+        except ValueError:
+            return ModelRuntime("local", base_url, key, model, False)
         loopback = hostname in {"localhost", "127.0.0.1", "::1"}
         private_ip = False
         try:
