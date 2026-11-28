@@ -31,6 +31,7 @@ def resolve_runtime(settings) -> ModelRuntime:
         try:
             parsed = urlparse(base_url)
             hostname = (parsed.hostname or "").lower().rstrip(".")
+            _ = parsed.port  # Force validation of malformed/out-of-range ports.
         except ValueError:
             return ModelRuntime("local", base_url, key, model, False)
         loopback = hostname in {"localhost", "127.0.0.1", "::1"}
