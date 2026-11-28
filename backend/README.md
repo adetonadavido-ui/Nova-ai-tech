@@ -1,25 +1,28 @@
 # NOVA AI backend
 
-FastAPI service with a provider-agnostic, OpenAI-compatible chat adapter.
+FastAPI service with a server-controlled model allowlist and a foundation for retrieval-augmented knowledge.
 
 ## Local setup
 1. Install Python 3.11 or newer.
-2. From this directory, create a virtual environment and install dependencies:
-   `python -m venv .venv`, then activate it and run `pip install -r requirements.txt`.
-3. Copy `.env.example` to `.env`.
-4. Configure `NOVA_AI_API_KEY`, `NOVA_AI_BASE_URL`, and `NOVA_AI_MODEL` using credentials from a provider account that you are authorized to use. Never put secrets in frontend files or GitHub.
-5. Start the API: `uvicorn main:app --reload --port 8000`.
-6. Check `http://localhost:8000/api/health`.
+2. Create a virtual environment and install `pip install -r requirements.txt`.
+3. Copy `.env.example` to `.env` and configure provider credentials privately.
+4. Set `NOVA_AI_MODEL` to the default provider model ID. Optionally set `NOVA_AI_MODELS` to a comma-separated list of model IDs approved for this server.
+5. Run `uvicorn main:app --reload --port 8000`.
 
 ## API
-- `GET /api/health`: service health.
-- `POST /api/chat`: accepts `{"messages":[{"role":"user","content":"Hello"}]}` and returns `{"reply":"...","model":"..."}`.
+- `GET /api/health`: service status and safe configuration summary.
+- `GET /api/models`: server-approved model IDs.
+- `POST /api/chat`: chat with optional `model` and `mode` (`general`, `study`, `coding`, `creative`).
+- `GET /api/knowledge/status`: knowledge-store readiness.
 
-The API accepts the OpenAI-compatible `/chat/completions` request format. For another provider, add a dedicated adapter rather than leaking provider-specific logic into routes.
+The browser can request only models listed by the server. Unapproved model IDs are rejected. Provider keys remain server-side.
+
+## Knowledge base foundation
+- `knowledge.py` extracts TXT, Markdown, PDF and DOCX text and creates overlapping chunks.
+- `sql/001_knowledge_base.sql` defines owner-scoped document/chunk tables, pgvector similarity search and row-level security.
+- This SQL is a template for a **dedicated NOVA Supabase project**. It has not been applied.
+- Uploads, embeddings, retrieval and source-cited answers are not enabled until NOVA has its own authenticated database and private storage bucket.
+- Do not apply the migration to the separate APEX-FOOTBALL project.
 
 ## Production checklist
-- Configure secrets in the hosting provider's secret/environment settings.
-- Set `NOVA_ALLOWED_ORIGINS` to the exact frontend origin(s).
-- Replace the in-memory rate limiter with shared Redis/Valkey limiting.
-- Add authentication, per-user quotas, billing controls, request IDs, structured monitoring, and abuse detection before public launch.
-- Review the provider's data handling terms and configure appropriate privacy disclosures.
+Set exact CORS origins, shared rate limiting, user authentication and authorization, private storage, quotas, monitoring, and provider privacy controls before public launch. Keep all provider and database service keys in hosting secrets only.
