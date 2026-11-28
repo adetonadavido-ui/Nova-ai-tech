@@ -533,3 +533,20 @@ optimizer and random-number-generator state when resuming. A
 process killed between evaluation boundaries can lose progress since the
 previous checkpoint; choose a smaller `--eval-interval` when more frequent
 recovery points are important.
+
+## NOVA corpus and evaluation quality triage v0.4
+
+The corpus audit now reports:
+- candidate near-duplicate document pairs using five-token shingle Jaccard similarity (default threshold 0.80);
+- document-level structural signals such as word/sentence/paragraph counts, headings, lists, code lines and lexical diversity;
+- review-status counts and the number of documents marked human-reviewed in the manifest.
+
+Run the audit with a stricter near-duplicate threshold when desired:
+
+```bash
+python training/audit_corpus.py --near-duplicate-threshold 0.75 --output training/corpus/audit-report.json
+```
+
+Near-duplicate matches are candidates for human inspection, not proof of copying. Structural profiles are triage signals, not a numeric quality score. Manifest review flags are declarations, not independent proof of review. The current 100-document corpus remains pending independent human review; do not describe it as fully reviewed.
+
+The evaluation scorecard now also reports empty responses, repeated normalized responses, response-length distribution and hashes of repeated outputs. These diagnostics help reveal collapse or generic-output patterns but cannot establish semantic quality. Review predictions individually before any release decision.
