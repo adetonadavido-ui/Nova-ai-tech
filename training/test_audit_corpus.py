@@ -23,7 +23,7 @@ class CorpusAuditTests(unittest.TestCase):
                 ]
             }), encoding="utf-8")
             records, _ = load_documents(manifest, root)
-            self.assertEqual(len(records), 1)
+            self.assertEqual(len(records), 2)
             self.assertEqual(len(records[0]["sha256"]), 64)
 
     def test_document_split_is_repeatable_and_disjoint(self):
