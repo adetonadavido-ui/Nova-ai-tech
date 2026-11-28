@@ -1,5 +1,9 @@
 # NOVA-Scratch reproducible training and assistant adaptation
 
+## Current corpus and NOVA-Core connection
+
+The manifest currently registers 17 original project-authored research documents. NOVA-Core's built-in retrieval index loads this same `training/corpus/texts/` collection alongside its separate shared knowledge seed. Retrieval can use these documents without updating model weights. The private user library remains opt-in.
+
 ## Pipeline stages
 
 1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on the approved corpus.
