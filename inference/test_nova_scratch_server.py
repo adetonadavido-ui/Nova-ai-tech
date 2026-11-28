@@ -1,6 +1,6 @@
 import unittest
 from pydantic import ValidationError
-import nova_scratch_server as server
+from inference import nova_scratch_server as server
 
 class ScratchServingContractTests(unittest.TestCase):
     def test_chat_request_requires_user_message(self):
