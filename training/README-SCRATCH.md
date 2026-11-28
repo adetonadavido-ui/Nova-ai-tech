@@ -102,7 +102,7 @@ pip install -r training/requirements-scratch.txt
 python training/pretrain_from_scratch.py \
   --corpus training/corpus \
   --manifest training/corpus/corpus_manifest.json \
-  --output training/runs/nova-scratch-v0.0.3
+  --output training/runs/nova-scratch-v0.0.5
 ```
 
 For a larger supported GPU, explicitly increase dimensions and steps after
