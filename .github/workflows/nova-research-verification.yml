@@ -11,6 +11,10 @@ on:
       - ".github/workflows/nova-research-verification.yml"
   workflow_dispatch:
 
+concurrency:
+  group: nova-research-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
