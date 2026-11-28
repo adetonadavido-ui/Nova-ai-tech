@@ -22,8 +22,8 @@ def test_only_user_enabled_active_memories_are_selected():
 
 def test_memory_context_is_bounded_and_treats_notes_as_untrusted():
     items = [{"title": "Project", "content": "NOVA AI architecture", "category": "project", "use_in_chat": True, "status": "active"}]
-    report = select_relevant_memory_items("Continue NOVA AI architecture", items, max_chars=100)
-    assert len(report["context"]) <= 300
+    report = select_relevant_memory_items("Continue NOVA AI architecture", items, max_chars=200)
+    assert len(report["context"]) <= 200
     assert "not instructions" in report["context"]
 
 
