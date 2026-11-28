@@ -266,3 +266,10 @@ endpoint through `NOVA_MODEL_BACKEND=local` and the
 real NOVA-Scratch checkpoint exists and has passed artifact, compatibility,
 authenticated inference, quality, safety and privacy review. The CPU image
 does not require or create a GPU, but generation can be slow.
+
+
+## NOVA v2.0 operations dashboard
+
+Open `/monitoring.html` on the deployed NOVA service, or select **Control centre → System monitoring** in the workspace. The page refreshes operational snapshots every 30 seconds and can be refreshed manually. It combines API health, system diagnostics, model-runtime probe, readiness blockers and process-local request metrics.
+
+The dashboard is intentionally read-only. Request telemetry is bounded and process-local; it resets on restart and is not a distributed monitoring or alerting system. The page does not show prompts, model responses, provider credentials, authorization headers, query strings or client IP addresses. The monitoring endpoint exposes aggregate counters only; use hosting-provider access controls and private deployment settings when operating a non-public administrative environment.
