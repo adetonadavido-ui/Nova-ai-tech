@@ -28,9 +28,11 @@ def _owner_authorized_corpus_paths() -> set[str]:
         return set()
     allowed = set()
     for item in manifest.get("documents", []):
-        if item.get("review_status") != "project_owner_authorized_research_use":
+        if item.get("review_status") not in {"project_owner_authorized_research_use", "independently_human_reviewed"}:
             continue
-        if item.get("human_reviewed") is not False:
+        if item.get("review_status") == "project_owner_authorized_research_use" and item.get("human_reviewed") is not False:
+            continue
+        if item.get("review_status") == "independently_human_reviewed" and item.get("human_reviewed") is not True:
             continue
         relative = Path(str(item.get("path") or ""))
         if relative.parts and relative.parts[0] == "texts":
