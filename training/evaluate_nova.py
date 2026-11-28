@@ -1,0 +1,80 @@
+"""Held-out evaluation for NOVA-Scratch/SFT checkpoints.
+
+Reads only the supplied evaluation JSONL and writes predictions plus transparent
+simple metrics. Keyword hits/exact match are diagnostics, not a complete quality score.
+"""
+from __future__ import annotations
+import argparse,json,time
+from pathlib import Path
+import torch
+from nova_transformer import NOVATransformer,NOVATransformerConfig
+from nova_tokenizer import NOVATokenizer
+
+def generate(model,tokenizer,config,messages,max_new_tokens,device):
+    prompt="".join(f"<|{m['role']}|>\n{m['content'].strip()}\n" for m in messages)+"<|assistant|>\n"
+    ids=tokenizer.encode(prompt)[-config.context_length:]
+    x=torch.tensor([ids],dtype=torch.long,device=device)
+    out=[]
+    for _ in range(max_new_tokens):
+        logits=model(x[:,-config.context_length:])[:,-1,:]
+        nxt=int(torch.argmax(logits,dim=-1).item())
+        if nxt==tokenizer.token_to_id("<|eos|>"): break
+        out.append(nxt); x=torch.cat([x,torch.tensor([[nxt]],device=device)],dim=1)
+    return tokenizer.decode(out).strip()
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--checkpoint",type=Path,required=True)
+    p.add_argument("--tokenizer",type=Path,default=None)
+    p.add_argument("--test",type=Path,required=True)
+    p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--max-new-tokens",type=int,default=48)
+    p.add_argument("--device",choices=["cpu","cuda","mps"],default="cpu")
+    a=p.parse_args()
+    if a.max_new_tokens<1: raise SystemExit("max-new-tokens must be positive")
+    device=torch.device(a.device)
+    if device.type=="cuda" and not torch.cuda.is_available(): raise SystemExit("CUDA unavailable")
+    if device.type=="mps" and not (hasattr(torch.backends,"mps") and torch.backends.mps.is_available()): raise SystemExit("MPS unavailable")
+    state=torch.load(a.checkpoint,map_location="cpu",weights_only=False)
+    config=NOVATransformerConfig(**state["config"])
+    tok_path=a.tokenizer or (a.checkpoint.parent/state.get("tokenizer","tokenizer.json"))
+    tokenizer=NOVATokenizer.from_file(tok_path)
+    if tokenizer.get_vocab_size()!=config.vocab_size: raise SystemExit("Tokenizer vocabulary mismatch")
+    model=NOVATransformer(config); model.load_state_dict(state["model_state_dict"]); model.to(device).eval()
+    rows=[]; ids=set(); exact=0; keyword_total=0; keyword_hit=0; nonempty=0
+    for line_no,line in enumerate(a.test.read_text(encoding="utf-8").splitlines(),1):
+        if not line.strip(): continue
+        item=json.loads(line); eid=item.get("id")
+        if not eid or eid in ids: raise SystemExit(f"Invalid/duplicate test id on line {line_no}")
+        ids.add(eid)
+        if item.get("consent") is not True or item.get("review_status")!="approved":
+            raise SystemExit(f"Test item {eid} must have consent=true and review_status=approved")
+        messages=item.get("messages")
+        if not isinstance(messages,list) or not messages or any(m.get("role")=="assistant" for m in messages):
+            raise SystemExit(f"Test item {eid}: messages must contain prompt only, no assistant answer")
+        answer=generate(model,tokenizer,config,messages,a.max_new_tokens,device)
+        reference=str(item.get("reference_answer","")).strip()
+        is_exact=bool(reference) and answer.casefold()==reference.casefold()
+        exact+=int(is_exact)
+        expected=item.get("expected_contains",[])
+        if not isinstance(expected,list): raise SystemExit(f"expected_contains must be a list for {eid}")
+        for term in expected:
+            keyword_total+=1
+            if str(term).casefold() in answer.casefold(): keyword_hit+=1
+        nonempty+=int(bool(answer))
+        rows.append({"id":eid,"category":item.get("category","unspecified"),"prediction":answer,
+                     "reference_answer":reference,"exact_match":is_exact,
+                     "expected_contains":expected,
+                     "expected_contains_found":[t for t in expected if str(t).casefold() in answer.casefold()]})
+    if not rows: raise SystemExit("Test file is empty")
+    a.output.parent.mkdir(parents=True,exist_ok=True)
+    report={"checkpoint":str(a.checkpoint),"test_file":str(a.test),"examples":len(rows),
+      "nonempty_responses":nonempty,"exact_match_count":exact,"exact_match_rate":exact/len(rows),
+      "keyword_checks":keyword_total,"keyword_hits":keyword_hit,
+      "keyword_hit_rate":keyword_hit/keyword_total if keyword_total else None,
+      "warning":"Diagnostic metrics only; manually review every prediction. These scores do not certify safety or factuality.",
+      "predictions":rows}
+    a.output.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    print(json.dumps({k:v for k,v in report.items() if k!="predictions"},indent=2))
+
+if __name__=="__main__": main()
