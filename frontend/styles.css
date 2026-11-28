@@ -167,3 +167,5 @@ body.light .nova-insight-section summary,body.light .nova-task-item,body.light .
 body.light .nova-tool-item,body.light .nova-evidence-item,body.light .nova-assumption-item,body.light .nova-history-card{background:#f7f8fc;border-color:#e0e5ef}
 body.light .nova-feedback-rating,body.light .nova-feedback-note{background:#fff;color:#1c2740;border-color:#cbd3e3}
 @media(max-width:760px){.nova-response-insights{margin-left:0;padding:12px}.nova-dashboard-heading{align-items:flex-start;flex-direction:column}.nova-history-top{align-items:flex-start;flex-direction:column;gap:3px}}
+
+.nova-source-link{font-size:10px;color:#a99bff;text-decoration:none;font-weight:700;width:max-content}.nova-source-link:hover{text-decoration:underline}body.light .nova-source-link{color:#5948bd}
