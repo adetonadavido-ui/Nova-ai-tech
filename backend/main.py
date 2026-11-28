@@ -18,6 +18,7 @@ from knowledge_api import router as knowledge_router, configured as knowledge_co
 from tool_registry import list_tools
 from nova_core import resolve_runtime, build_system_prompt, runtime_public_status
 from runtime_diagnostics import inspect_runtime
+from context_manager import select_recent_messages
 from model_registry import list_open_models, default_open_model, get_open_model
 
 
@@ -37,6 +38,7 @@ class Settings(BaseSettings):
     nova_rate_window_seconds: int = 60
     nova_max_history_messages: int = 20
     nova_max_message_chars: int = 8000
+    nova_max_context_chars: int = 24000
     nova_max_output_tokens: int = 1200
 
 
@@ -292,13 +294,18 @@ async def chat(payload: ChatRequest, request: Request):
             + source_context
         )
     messages = [{"role": "system", "content": system_prompt}]
-    for message in payload.messages[-settings.nova_max_history_messages:]:
-        content = message.content.strip()
-        if not content:
-            continue
-        if len(content) > settings.nova_max_message_chars:
+    for message in payload.messages:
+        if len(message.content.strip()) > settings.nova_max_message_chars:
             raise HTTPException(status_code=413, detail="A message is too long.")
-        messages.append({"role": message.role, "content": content})
+    try:
+        selected_history = select_recent_messages(
+            payload.messages,
+            max_messages=settings.nova_max_history_messages,
+            max_chars=settings.nova_max_context_chars,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    messages.extend(selected_history)
     if not any(item["role"] == "user" for item in messages):
         raise HTTPException(status_code=400, detail="At least one user message is required.")
 
