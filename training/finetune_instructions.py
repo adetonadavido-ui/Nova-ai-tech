@@ -146,7 +146,7 @@ def main():
                         "train_sha256":sha256(a.train),"validation_sha256":sha256(a.validation)}
             torch.save(checkpoint,a.output/"last.pt")
             if improved: torch.save(checkpoint,a.output/"best.pt")
-            registry_path = a.output.parent / "checkpoint-registry.jsonl"
+            registry_path = a.output.parent / "checkpoint-artifact-registry.jsonl"
             for checkpoint_path in (a.output / "last.pt", a.output / "best.pt"):
                 if checkpoint_path.is_file():
                     registered = register_checkpoint(checkpoint_path, registry_path, a.output)
