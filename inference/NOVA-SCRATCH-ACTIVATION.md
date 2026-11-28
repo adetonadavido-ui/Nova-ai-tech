@@ -43,6 +43,17 @@ Run `python inference/verify_endpoint.py`. It checks the model list and makes
 one short chat-completion request. A successful result confirms basic protocol
 compatibility, not model quality.
 
+## NOVA-Core connection contract
+
+NOVA-Core already routes chat through an OpenAI-compatible local endpoint when `NOVA_MODEL_BACKEND=local`. The NOVA-Scratch server exposes the required authenticated routes:
+
+- `GET /v1/models`
+- `POST /v1/chat/completions`
+
+After a reviewed NOVA-Scratch checkpoint is available and the endpoint passes `inference/verify_endpoint.py`, set the local runtime variables below on the NOVA API service. NOVA-Core will then use that scratch model for generation while retaining its own shared knowledge retrieval, private-library permissions, orchestration and claim-verification layers.
+
+The expanded training corpus is already connected to NOVA-Core retrieval independently of model activation. This means the Core can retrieve the new reference documents today when a model runtime is configured, but the current scratch weights are not yet trained or connected as the live generation model.
+
 ## 4. Connect the NOVA application
 
 Only after endpoint verification and adult/account-owner approval, configure
