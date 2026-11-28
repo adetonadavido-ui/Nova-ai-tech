@@ -20,6 +20,7 @@ import torch
 
 from nova_transformer import NOVATransformer, NOVATransformerConfig
 from nova_tokenizer import NOVATokenizer
+from nova_bpe_tokenizer import NOVABPETokenizer
 from compute_engine import select_device
 
 
@@ -76,10 +77,22 @@ def split_documents(files, provenance, validation_fraction, seed):
     return train_files, validation_files, train_meta, validation_meta
 
 
-def train_tokenizer(files, path, vocab_size):
-    tokenizer = NOVATokenizer.train(files, max_vocab_size=vocab_size)
+def train_tokenizer(files, path, vocab_size, tokenizer_type):
+    if tokenizer_type == "bpe":
+        tokenizer = NOVABPETokenizer.train(files, vocab_size=vocab_size)
+    else:
+        tokenizer = NOVATokenizer.train(files, max_vocab_size=vocab_size)
     tokenizer.save(path)
     return tokenizer
+
+
+def load_tokenizer(path):
+    metadata = json.loads(path.read_text(encoding="utf-8"))
+    if metadata.get("format") == "nova-byte-bpe-v1":
+        return NOVABPETokenizer.from_file(path)
+    if metadata.get("format") == "nova-word-v1":
+        return NOVATokenizer.from_file(path)
+    raise ValueError("Unsupported tokenizer format in run directory.")
 
 
 def write_tokens(files, tokenizer, path):
@@ -158,7 +171,7 @@ def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step
         "step": step,
         "best_validation_loss": best,
         "seed": args.seed,
-        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "device": str(next(model.parameters()).device)},
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer, "device": str(next(model.parameters()).device)},
         "corpus_fingerprint": corpus_fingerprint,
         "python_rng_state": random.getstate(),
         "numpy_rng_state": np.random.get_state(),
@@ -172,8 +185,9 @@ def main():
     parser = argparse.ArgumentParser(description="Train NOVA-Scratch from random weights.")
     parser.add_argument("--corpus", type=Path, default=Path("training/corpus"))
     parser.add_argument("--manifest", type=Path, default=Path("training/corpus/corpus_manifest.json"))
-    parser.add_argument("--output", type=Path, default=Path("training/runs/nova-scratch-v0.0.4"))
+    parser.add_argument("--output", type=Path, default=Path("training/runs/nova-scratch-v0.0.5"))
     parser.add_argument("--vocab-size", type=int, default=12000)
+    parser.add_argument("--tokenizer", choices=["word", "bpe"], default="word", help="Tokenizer architecture; changing it requires a fresh run.")
     parser.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto")
     parser.add_argument("--context", type=int, default=64)
     parser.add_argument("--width", type=int, default=32)
@@ -228,14 +242,14 @@ def main():
     validation_tokens_path = args.output / "validation_tokens.bin"
 
     if args.resume is None:
-        tokenizer = train_tokenizer(train_files, tokenizer_path, args.vocab_size)
+        tokenizer = train_tokenizer(train_files, tokenizer_path, args.vocab_size, args.tokenizer)
         train_count = write_tokens(train_files, tokenizer, train_tokens_path)
         validation_count = write_tokens(validation_files, tokenizer, validation_tokens_path)
     else:
         required = [tokenizer_path, train_tokens_path, validation_tokens_path]
         if not all(path.is_file() for path in required):
             raise SystemExit("Resume requires tokenizer.json and both token binary files from the original run.")
-        tokenizer = NOVATokenizer.from_file(tokenizer_path)
+        tokenizer = load_tokenizer(tokenizer_path)
         train_count = train_tokens_path.stat().st_size // 4
         validation_count = validation_tokens_path.stat().st_size // 4
 
@@ -286,7 +300,7 @@ def main():
             raise SystemExit("Resume config differs from checkpoint config; use the original architecture arguments.")
         saved_args = checkpoint.get("training_args", {})
         for key in ("vocab_size", "context", "width", "layers", "heads", "batch_size",
-                    "eval_interval", "learning_rate", "validation_fraction", "seed", "deterministic", "max_unknown_rate"):
+                    "eval_interval", "learning_rate", "validation_fraction", "seed", "deterministic", "max_unknown_rate", "tokenizer_type"):
             if key in saved_args and saved_args[key] != getattr(args, key):
                 raise SystemExit(f"Resume setting {key} differs from the original run.")
         if "device" in saved_args and saved_args["device"] != str(device):
@@ -343,8 +357,9 @@ def main():
 
     manifest = {
         "model_name": "NOVA-Scratch",
-        "version": "0.0.4-research",
+        "version": "0.0.5-research",
         "initialisation": "random",
+        "tokenizer": {"type": args.tokenizer, "format": "nova-byte-bpe-v1" if args.tokenizer == "bpe" else "nova-word-v1"},
         "architecture": "decoder-only Transformer",
         "parameters": model.parameter_count(),
         "config": config.to_dict(),
@@ -359,7 +374,7 @@ def main():
         "train_documents": train_meta,
         "validation_documents": validation_meta,
         "total_target_steps": args.steps,
-        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate},
+        "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer},
         "best_validation_loss": best,
         "history_this_session": history,
         "elapsed_seconds_this_session": round(time.time() - started, 2),
