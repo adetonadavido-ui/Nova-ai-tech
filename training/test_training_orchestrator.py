@@ -19,14 +19,14 @@ class OrchestratorPlanTests(unittest.TestCase):
     def test_audit_and_comparison_are_always_first(self):
         plan = build_plan(self.args())
         self.assertEqual([x[0] for x in plan],
-                         ["corpus_audit", "tokenizer_comparison"])
+                         ["environment_preflight", "corpus_audit", "tokenizer_comparison"])
 
     def test_full_pipeline_order(self):
         plan = build_plan(self.args(
             pretrain=True, train=Path("train.jsonl"),
             validation=Path("validation.jsonl"), test=Path("test.jsonl")))
         self.assertEqual([x[0] for x in plan], [
-            "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
+            "environment_preflight", "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
             "sft_dataset_validation", "instruction_finetuning",
             "independent_heldout_evaluation"])
 
