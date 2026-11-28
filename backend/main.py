@@ -181,6 +181,7 @@ async def system_diagnostics():
         shared_passage_count=len(passages),
         scratch_checkpoint_available=False,
         build_commit=settings.nova_build_commit or None,
+        fallback_enabled=settings.nova_model_fallback_enabled,
     )
 
 
