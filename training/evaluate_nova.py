@@ -12,7 +12,7 @@ from nova_tokenizer import NOVATokenizer
 
 def generate(model,tokenizer,config,messages,max_new_tokens,device):
     prompt="".join(f"<|{m['role']}|>\n{m['content'].strip()}\n" for m in messages)+"<|assistant|>\n"
-    ids=tokenizer.encode(prompt)[-config.context_length:]
+    ids=([tokenizer.token_to_id("<|bos|>")] + tokenizer.encode(prompt))[-config.context_length:]
     x=torch.tensor([ids],dtype=torch.long,device=device)
     out=[]
     for _ in range(max_new_tokens):
