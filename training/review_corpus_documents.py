@@ -1,4 +1,4 @@
-"""Create/apply explicit human-review decisions for NOVA's 75 synthetic corpus documents.
+"""Create/apply explicit human-review decisions for all registered NOVA corpus documents.
 
 No document is approved by this script automatically. A reviewer must inspect each
 document and submit a decision packet containing evidence and completed checks.
@@ -19,8 +19,6 @@ def digest(path: Path) -> str:
 def build_template(manifest: dict) -> dict:
     reviews = []
     for item in manifest.get("documents", []):
-        if item.get("data_type") != "synthetic_instruction_dialogue":
-            continue
         path = (ROOT / item["path"]).resolve()
         if ROOT.resolve() not in path.parents or not path.is_file():
             raise ValueError(f"Missing or unsafe corpus path: {item['path']}")
@@ -48,8 +46,8 @@ def apply_reviews(manifest: dict, packet: dict) -> dict:
             raise ValueError(f"Duplicate review entry: {rel}")
         seen.add(rel)
         item = entries.get(rel)
-        if item is None or item.get("data_type") != "synthetic_instruction_dialogue":
-            raise ValueError(f"Not a registered synthetic dialogue document: {rel}")
+        if item is None:
+            raise ValueError(f"Not a registered corpus document: {rel}")
         path = (ROOT / rel).resolve()
         if ROOT.resolve() not in path.parents or not path.is_file():
             raise ValueError(f"Missing or unsafe corpus path: {rel}")
