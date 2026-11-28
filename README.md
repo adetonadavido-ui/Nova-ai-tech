@@ -81,3 +81,12 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Only notes explicitly written and saved by the user are supplied as context to signed-in chats; NOVA does not silently extract or auto-save memories.
 - Memory is treated as untrusted context, not as system instructions. Avoid passwords and highly sensitive information.
 - Memory rows are isolated by Supabase row-level security.
+
+
+## AI provider configuration
+- The backend reads the provider credential from the Render secret environment variable `NOVA_AI_API_KEY`; never put the real key in GitHub or the browser.
+- `NOVA_AI_BASE_URL` defaults to `https://api.openai.com/v1`.
+- `NOVA_AI_MODEL` is the default model; `NOVA_AI_MODELS` is the comma-separated server-side allowlist.
+- The initial allowlist is `gpt-6-luna,gpt-6.2-sol`, with `gpt-6-luna` as the lower-cost default. Availability and usage costs depend on the provider account.
+- `NOVA_EMBEDDING_MODEL=text-embedding-3-small` powers semantic search with the same provider key.
+- NOVA does not train a new foundation model from ordinary chat messages. The Knowledge Library supplies private uploaded reference material at answer time, and Saved Memory supplies notes the user explicitly chooses to save. Actual model fine-tuning is a separate, optional process.
