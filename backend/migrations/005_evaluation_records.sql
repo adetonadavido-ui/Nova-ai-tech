@@ -7,6 +7,7 @@ create table if not exists public.nova_evaluation_records (
     complexity text not null check (complexity in ('direct', 'multi_step')),
     planned_task_count integer not null default 0 check (planned_task_count >= 0),
     planned_tool_count integer not null default 0 check (planned_tool_count >= 0),
+    workstream_count integer not null default 0 check (workstream_count >= 0),
     connected_tool_count integer not null default 0 check (connected_tool_count >= 0),
     evidence_count integer not null default 0 check (evidence_count >= 0),
     retrieved_evidence_count integer not null default 0 check (retrieved_evidence_count >= 0),
