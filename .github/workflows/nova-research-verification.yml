@@ -52,7 +52,10 @@ jobs:
       - name: Validate corpus import registry (no unreviewed files admitted)
         run: PYTHONPATH=training python training/register_corpus_documents.py --output artifacts/corpus-manifest-candidate.json
 
-      - name: Audit expanded 25-document corpus
+      - name: Audit 100-document corpus and 375 dialogue pairs
+        run: python training/audit_dialogue_corpus.py --output artifacts/corpus-100-audit.json
+
+      - name: Audit expanded 100-document corpus
         run: |
           python training/audit_corpus.py \
             --output artifacts/corpus-audit.json \

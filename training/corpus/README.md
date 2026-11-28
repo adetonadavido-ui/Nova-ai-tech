@@ -1,6 +1,6 @@
 # NOVA training corpus workspace
 
-The NOVA-Scratch corpus now contains **17 original project-authored educational and technical documents** registered in `corpus_manifest.json`. The same training text collection is also indexed by NOVA-Core's built-in retrieval system, so the assistant can retrieve these references without retraining its model.
+The NOVA-Scratch corpus now contains **100 original project-authored educational and technical documents** registered in `corpus_manifest.json`. The same training text collection is also indexed by NOVA-Core's built-in retrieval system, so the assistant can retrieve these references without retraining its model.
 
 ## Corpus organisation
 
@@ -9,7 +9,7 @@ The NOVA-Scratch corpus now contains **17 original project-authored educational 
 - `../README-SCRATCH.md`: model track and training overview.
 - `../REPRODUCIBLE-PIPELINE.md`: repeatable pretraining, SFT and held-out evaluation workflow.
 
-The documents cover computing, programming, software engineering, mathematics, science, privacy, algorithms, databases, networking, operating systems, statistics, physics, biology and ecology, defensive cybersecurity, product reliability, technical writing, AI fundamentals and dataset governance.
+The registered corpus includes foundational educational material and 75 new synthetic instructional dialogue files across mathematics, physics, chemistry, biology, computing, AI, engineering, Earth science, agriculture, environment, economics, business, finance, history and geography. All 100 documents remain pending independent human review; automated checks do not count as human review.
 
 ## Rights and review
 

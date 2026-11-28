@@ -1,158 +1,1039 @@
 {
   "schema_version": "1.0",
   "project": "NOVA-Scratch",
-  "corpus_status": "expanded_original_research_corpus_v3_multidomain_dialogue",
+  "corpus_status": "100_document_research_corpus_pending_independent_human_review",
   "documents": [
     {
       "path": "texts/computing-foundations.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/data-and-privacy.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/mathematical-reasoning.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/scientific-method.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/software-engineering.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/ai-model-basics.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/algorithms-and-data-structures.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/databases-and-data-modeling.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/networks-and-internet.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/operating-systems-and-computing-resources.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/statistics-and-probability.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/physics-measurement-and-mechanics.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/biology-ecology-and-field-methods.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/cybersecurity-defensive-engineering.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/product-reliability-and-observability.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/technical-writing-and-communication.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/ai-evaluation-and-dataset-governance.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/dialogue-computing-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/dialogue-mathematics-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/dialogue-science-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/dialogue-reasoning-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/dialogue-physics-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/dialogue-chemistry-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/dialogue-biology-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
     },
     {
       "path": "texts/dialogue-programming-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
-      "consent": true
+      "consent": true,
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false
+    },
+    {
+      "path": "texts/dialogue-math-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Mathematics"
+    },
+    {
+      "path": "texts/dialogue-math-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Mathematics"
+    },
+    {
+      "path": "texts/dialogue-math-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Mathematics"
+    },
+    {
+      "path": "texts/dialogue-math-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Mathematics"
+    },
+    {
+      "path": "texts/dialogue-math-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Mathematics"
+    },
+    {
+      "path": "texts/dialogue-physics-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Physics"
+    },
+    {
+      "path": "texts/dialogue-physics-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Physics"
+    },
+    {
+      "path": "texts/dialogue-physics-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Physics"
+    },
+    {
+      "path": "texts/dialogue-physics-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Physics"
+    },
+    {
+      "path": "texts/dialogue-physics-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Physics"
+    },
+    {
+      "path": "texts/dialogue-chemistry-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Chemistry"
+    },
+    {
+      "path": "texts/dialogue-chemistry-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Chemistry"
+    },
+    {
+      "path": "texts/dialogue-chemistry-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Chemistry"
+    },
+    {
+      "path": "texts/dialogue-chemistry-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Chemistry"
+    },
+    {
+      "path": "texts/dialogue-chemistry-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Chemistry"
+    },
+    {
+      "path": "texts/dialogue-biology-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Biology"
+    },
+    {
+      "path": "texts/dialogue-biology-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Biology"
+    },
+    {
+      "path": "texts/dialogue-biology-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Biology"
+    },
+    {
+      "path": "texts/dialogue-biology-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Biology"
+    },
+    {
+      "path": "texts/dialogue-biology-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Biology"
+    },
+    {
+      "path": "texts/dialogue-computing-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Computer science"
+    },
+    {
+      "path": "texts/dialogue-computing-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Computer science"
+    },
+    {
+      "path": "texts/dialogue-computing-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Computer science"
+    },
+    {
+      "path": "texts/dialogue-computing-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Computer science"
+    },
+    {
+      "path": "texts/dialogue-computing-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Computer science"
+    },
+    {
+      "path": "texts/dialogue-ai-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Artificial intelligence"
+    },
+    {
+      "path": "texts/dialogue-ai-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Artificial intelligence"
+    },
+    {
+      "path": "texts/dialogue-ai-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Artificial intelligence"
+    },
+    {
+      "path": "texts/dialogue-ai-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Artificial intelligence"
+    },
+    {
+      "path": "texts/dialogue-ai-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Artificial intelligence"
+    },
+    {
+      "path": "texts/dialogue-engineering-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Engineering"
+    },
+    {
+      "path": "texts/dialogue-engineering-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Engineering"
+    },
+    {
+      "path": "texts/dialogue-engineering-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Engineering"
+    },
+    {
+      "path": "texts/dialogue-engineering-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Engineering"
+    },
+    {
+      "path": "texts/dialogue-engineering-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Engineering"
+    },
+    {
+      "path": "texts/dialogue-earth-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Earth and space science"
+    },
+    {
+      "path": "texts/dialogue-earth-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Earth and space science"
+    },
+    {
+      "path": "texts/dialogue-earth-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Earth and space science"
+    },
+    {
+      "path": "texts/dialogue-earth-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Earth and space science"
+    },
+    {
+      "path": "texts/dialogue-earth-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Earth and space science"
+    },
+    {
+      "path": "texts/dialogue-agriculture-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Agriculture"
+    },
+    {
+      "path": "texts/dialogue-agriculture-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Agriculture"
+    },
+    {
+      "path": "texts/dialogue-agriculture-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Agriculture"
+    },
+    {
+      "path": "texts/dialogue-agriculture-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Agriculture"
+    },
+    {
+      "path": "texts/dialogue-agriculture-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Agriculture"
+    },
+    {
+      "path": "texts/dialogue-environment-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Environment and conservation"
+    },
+    {
+      "path": "texts/dialogue-environment-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Environment and conservation"
+    },
+    {
+      "path": "texts/dialogue-environment-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Environment and conservation"
+    },
+    {
+      "path": "texts/dialogue-environment-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Environment and conservation"
+    },
+    {
+      "path": "texts/dialogue-environment-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Environment and conservation"
+    },
+    {
+      "path": "texts/dialogue-economics-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Economics"
+    },
+    {
+      "path": "texts/dialogue-economics-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Economics"
+    },
+    {
+      "path": "texts/dialogue-economics-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Economics"
+    },
+    {
+      "path": "texts/dialogue-economics-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Economics"
+    },
+    {
+      "path": "texts/dialogue-economics-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Economics"
+    },
+    {
+      "path": "texts/dialogue-business-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Business"
+    },
+    {
+      "path": "texts/dialogue-business-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Business"
+    },
+    {
+      "path": "texts/dialogue-business-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Business"
+    },
+    {
+      "path": "texts/dialogue-business-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Business"
+    },
+    {
+      "path": "texts/dialogue-business-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Business"
+    },
+    {
+      "path": "texts/dialogue-finance-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Finance"
+    },
+    {
+      "path": "texts/dialogue-finance-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Finance"
+    },
+    {
+      "path": "texts/dialogue-finance-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Finance"
+    },
+    {
+      "path": "texts/dialogue-finance-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Finance"
+    },
+    {
+      "path": "texts/dialogue-finance-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Finance"
+    },
+    {
+      "path": "texts/dialogue-history-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "History and civics"
+    },
+    {
+      "path": "texts/dialogue-history-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "History and civics"
+    },
+    {
+      "path": "texts/dialogue-history-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "History and civics"
+    },
+    {
+      "path": "texts/dialogue-history-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "History and civics"
+    },
+    {
+      "path": "texts/dialogue-history-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "History and civics"
+    },
+    {
+      "path": "texts/dialogue-geography-01-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Geography"
+    },
+    {
+      "path": "texts/dialogue-geography-02-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Geography"
+    },
+    {
+      "path": "texts/dialogue-geography-03-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Geography"
+    },
+    {
+      "path": "texts/dialogue-geography-04-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Geography"
+    },
+    {
+      "path": "texts/dialogue-geography-05-v1.md",
+      "source": "Original synthetic educational dialogue authored specifically for NOVA project",
+      "license": "Original project-created material; authorised for controlled NOVA research use by the project owner's instruction",
+      "rights_basis": "Original material drafted for this project; no third-party source copied",
+      "consent": true,
+      "data_type": "synthetic_instruction_dialogue",
+      "review_status": "pending_independent_human_review",
+      "human_reviewed": false,
+      "domain": "Geography"
     }
   ],
-  "document_count": 25
+  "document_count": 100,
+  "review_policy": {
+    "human_review_completed": false,
+    "automated_checks_are_not_human_review": true,
+    "release_blocked_until_review": true,
+    "note": "All 100 documents remain pending independent human review. The 75 new original dialogue files are included only in controlled research training; no checkpoint trained on them is approved for release until independent human review."
+  }
 }
