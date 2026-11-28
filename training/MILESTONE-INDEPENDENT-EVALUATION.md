@@ -11,6 +11,9 @@
 - The central `training/training_orchestrator.py` now runs the scorecard after held-out inference.
 - Pipeline ordering was hardened: base/scratch checkpoints pass tokenizer/architecture compatibility checks before instruction tuning; final checkpoints pass the same gate before evaluation; registration happens only after compatibility checks.
 - Unit-test source files cover category scoring, duplicate IDs, malformed IDs, missing coverage, test-set mismatch, category mismatch, and orchestrator ordering.
+- The central controller distinguishes standalone held-out evaluation (`--base-checkpoint --test`) from SFT: a test-only file no longer triggers the incomplete-SFT error, while supplying train or validation still requires all three splits.
+- The controller regression tests now cover test-only evaluation and partial-SFT rejection. Path assertions were corrected to compare full command arguments by suffix.
+- The checkpoint compatibility validator now checks all required word-tokenizer special tokens and enforces unique, contiguous vocabulary IDs before model loading.
 - `training/evaluation/README.md` documents human review, test isolation, execution, and interpretation.
 
 ## Safety and interpretation
