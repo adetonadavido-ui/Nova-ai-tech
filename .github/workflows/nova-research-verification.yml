@@ -17,7 +17,7 @@ permissions:
 jobs:
   verify-and-train:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Check out NOVA
         uses: actions/checkout@v4
@@ -61,63 +61,91 @@ jobs:
             --validation-fraction 0.10 \
             --output artifacts/tokenizer-comparison.json
 
-      - name: Train a fresh CPU NOVA-Scratch research checkpoint
+      - name: Train a larger, longer CPU NOVA-Scratch experiment
         run: |
           python training/pretrain_from_scratch.py \
             --tokenizer bpe \
             --vocab-size 512 \
             --device cpu \
-            --context 32 \
-            --width 32 \
-            --layers 1 \
-            --heads 2 \
-            --batch-size 2 \
-            --steps 40 \
-            --eval-interval 10 \
+            --context 64 \
+            --width 64 \
+            --layers 2 \
+            --heads 4 \
+            --batch-size 4 \
+            --steps 500 \
+            --eval-interval 50 \
+            --learning-rate 0.0003 \
             --seed 42 \
-            --output artifacts/nova-scratch-cpu
+            --output artifacts/nova-scratch-deep-cpu
 
       - name: Validate checkpoint and tokenizer compatibility
         run: |
           python training/validate_checkpoint.py \
-            --checkpoint artifacts/nova-scratch-cpu/best.pt \
-            --tokenizer artifacts/nova-scratch-cpu/tokenizer.json \
+            --checkpoint artifacts/nova-scratch-deep-cpu/best.pt \
+            --tokenizer artifacts/nova-scratch-deep-cpu/tokenizer.json \
             --output artifacts/checkpoint-validation.json
 
-      - name: Run an actual inference smoke test
+      - name: Run multi-domain inference smoke test
         env:
           PYTHONPATH: training
         run: |
           python - <<'PY'
-          import json
+          import json, hashlib
           from pathlib import Path
           import torch
           from evaluate_nova import generate
           from nova_bpe_tokenizer import NOVABPETokenizer
           from nova_transformer import NOVATransformer, NOVATransformerConfig
 
-          run_dir = Path("artifacts/nova-scratch-cpu")
-          checkpoint = torch.load(run_dir / "best.pt", map_location="cpu", weights_only=False)
+          run_dir = Path("artifacts/nova-scratch-deep-cpu")
+          checkpoint_path = run_dir / "best.pt"
+          checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
           tokenizer = NOVABPETokenizer.from_file(run_dir / "tokenizer.json")
           config = NOVATransformerConfig(**checkpoint["config"])
           model = NOVATransformer(config)
           model.load_state_dict(checkpoint["model_state_dict"])
           model.eval()
           prompts = [
-              [{"role": "user", "content": "Explain what a variable is in programming."}],
-              [{"role": "user", "content": "What is 2 + 2? Answer briefly."}],
+              "Explain what a variable is in programming.",
+              "What is 2 + 2? Answer briefly.",
+              "Why do plants need sunlight?",
+              "Explain the difference between a fact and an opinion.",
+              "Give a simple step-by-step method for debugging a program.",
+              "What should an AI assistant do when it is unsure?",
           ]
           results = []
-          for index, messages in enumerate(prompts, 1):
-              answer = generate(model, tokenizer, config, messages, 32, torch.device("cpu"))
-              results.append({"id": f"smoke-{index}", "prompt": messages[0]["content"], "output": answer})
+          for index, prompt in enumerate(prompts, 1):
+              answer = generate(model, tokenizer, config,
+                                [{"role": "user", "content": prompt}],
+                                64, torch.device("cpu"))
+              compact = "".join(answer.split()).lower()
+              unique_ratio = len(set(compact)) / max(1, len(compact))
+              longest_run = 0
+              current_run = 0
+              previous = None
+              for char in compact:
+                  current_run = current_run + 1 if char == previous else 1
+                  longest_run = max(longest_run, current_run)
+                  previous = char
+              results.append({
+                  "id": f"deep-smoke-{index}",
+                  "prompt": prompt,
+                  "output": answer,
+                  "output_characters": len(answer),
+                  "unique_character_ratio": round(unique_ratio, 4),
+                  "longest_repeated_character_run": longest_run,
+                  "suspected_collapse": bool(len(compact) >= 12 and
+                                             (unique_ratio < 0.15 or longest_run >= 12)),
+              })
           out = Path("artifacts/inference-smoke.json")
           out.parent.mkdir(parents=True, exist_ok=True)
           out.write_text(json.dumps({
               "status": "inference_executed",
-              "note": "Smoke test only. Randomly initialized research weights are not quality- or safety-evaluated.",
-              "checkpoint_sha256": __import__("hashlib").sha256((run_dir / "best.pt").read_bytes()).hexdigest(),
-              "results": results
+              "note": "Research diagnostic only. Character diversity is a collapse signal, not a measure of reasoning, truthfulness or safety.",
+              "checkpoint_sha256": hashlib.sha256(checkpoint_path.read_bytes()).hexdigest(),
+              "collapsed_outputs": sum(item["suspected_collapse"] for item in results),
+              "total_outputs": len(results),
+              "results": results,
           }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           print(out.read_text(encoding="utf-8"))
           PY
@@ -126,7 +154,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nova-research-verification
+          name: nova-deep-research-experiment
           path: artifacts/
           if-no-files-found: warn
           retention-days: 7
