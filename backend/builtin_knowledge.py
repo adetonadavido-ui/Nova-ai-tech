@@ -4,6 +4,7 @@ The shared index combines NOVA's Core knowledge seeds and the NOVA-Scratch train
 corpus. It is a curated reference collection, not an encyclopaedia or a substitute
 for current source verification. User documents remain separately authenticated.
 """
+import json
 import math
 import re
 from pathlib import Path
@@ -15,6 +16,22 @@ ROOTS = (
     BACKEND_ROOT / "knowledge_seed",
     BACKEND_ROOT.parent / "training" / "corpus" / "texts",
 )
+CORPUS_ROOT = BACKEND_ROOT.parent / "training" / "corpus"
+CORPUS_MANIFEST = CORPUS_ROOT / "corpus_manifest.json"
+
+
+def _owner_authorized_corpus_paths() -> set[str]:
+    """Only index original owner-authorized references; pending review data stays private to research."""
+    try:
+        manifest = json.loads(CORPUS_MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    return {
+        str(item.get("path"))
+        for item in manifest.get("documents", [])
+        if item.get("review_status") == "project_owner_authorized_research_use"
+        and item.get("human_reviewed") is False
+    }
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_+-]{1,}", re.I)
 STOP_WORDS = {
     "about", "after", "again", "also", "and", "are", "because", "been", "before",
@@ -32,6 +49,7 @@ def tokens(text: str) -> list[str]:
 
 def load_passages() -> list[dict]:
     passages = []
+    allowed_corpus = _owner_authorized_corpus_paths()
     for root in ROOTS:
         if not root.exists():
             continue
@@ -39,6 +57,8 @@ def load_passages() -> list[dict]:
             text = path.read_text(encoding="utf-8")
             relative_name = path.relative_to(root).as_posix()
             collection = "core" if root.name == "knowledge_seed" else "scratch-corpus"
+            if collection == "scratch-corpus" and relative_name not in allowed_corpus:
+                continue
             for index, chunk in enumerate(chunk_text(text, chunk_size=1050, overlap=140)):
                 passages.append({
                     "chunk_id": f"builtin:{collection}:{path.stem}:{index}",

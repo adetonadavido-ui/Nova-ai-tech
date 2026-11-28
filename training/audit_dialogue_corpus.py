@@ -32,10 +32,11 @@ def main():
         words=re.findall(r"\b[\w'-]+\b",text)
         word_count+=len(words)
         if len(words)<100: raise SystemExit(f"Document too short (<100 words): {rel}")
-        if item.get("review_status")!="pending_independent_human_review" or item.get("human_reviewed") is not False:
-            raise SystemExit(f"Review status must remain explicitly pending: {rel}")
         pairs=PAIR.findall(text)
         is_new=item.get("data_type")=="synthetic_instruction_dialogue"
+        expected_status = "pending_independent_human_review" if is_new else "project_owner_authorized_research_use"
+        if item.get("review_status") != expected_status or item.get("human_reviewed") is not False:
+            raise SystemExit(f"Unexpected review status for {rel}; human review must not be fabricated.")
         if is_new:
             dialogue_count+=1
             if len(pairs)!=5: raise SystemExit(f"Expected 5 dialogue pairs in {rel}, found {len(pairs)}")

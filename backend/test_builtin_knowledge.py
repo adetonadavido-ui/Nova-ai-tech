@@ -30,3 +30,10 @@ def test_atlas_does_not_claim_to_be_a_complete_encyclopaedia():
     results = search_builtin("all human knowledge complete encyclopaedia limitations", limit=10)
     combined = " ".join(item["chunk_content"].casefold() for item in results)
     assert "not a complete encyclopaedia" in combined
+
+
+def test_pending_synthetic_dialogues_are_not_exposed_in_shared_core():
+    passages = load_passages()
+    filenames = {item["filename"] for item in passages}
+    assert any("computing-foundations.md" in name for name in filenames)
+    assert not any("dialogue-math-01-v1.md" in name for name in filenames)
