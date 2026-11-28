@@ -88,6 +88,15 @@ class RuntimeResolutionTests(unittest.TestCase):
         ))
         self.assertFalse(runtime.configured)
 
+    def test_out_of_range_endpoint_port_fails_closed(self):
+        runtime = resolve_runtime(settings(
+            nova_model_backend="local",
+            nova_local_model_base_url="https://inference.example:99999/v1",
+            nova_local_model_name="nova-scratch",
+            nova_local_model_api_key="a" * 32,
+        ))
+        self.assertFalse(runtime.configured)
+
     def test_missing_local_model_name_is_rejected(self):
         runtime = resolve_runtime(settings(
             nova_model_backend="local",
