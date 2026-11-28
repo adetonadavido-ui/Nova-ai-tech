@@ -8,16 +8,16 @@ This repository contains the first responsive chat-interface prototype:
 - Prompt suggestion cards
 - Responsive sidebar and message composer
 
-**Important:** This is a frontend prototype. It does not yet connect to an AI model, save conversations, or provide real model-generated answers.
+**Important:** This is currently a frontend prototype. It does not yet connect to an AI model, save conversations, or provide real model-generated answers.
 
 ## Run
-Open `index.html` in a browser.
+Open `index.html` in a browser, or serve this folder with any static web server.
 
 ## Planned architecture
-- Frontend: HTML, CSS and JavaScript for the first prototype
+- Frontend: HTML, CSS and JavaScript
 - Backend: Python API server
 - AI: connect a suitable hosted model through the backend
-- Data: add authentication and conversation storage in a later phase
+- Data: add authentication and conversation storage later
 
 ## Security
 Never put API keys, passwords, or service-role secrets in browser JavaScript or commit them to Git. Keep secrets in backend environment variables. Add rate limits and usage controls before opening AI access to users.
