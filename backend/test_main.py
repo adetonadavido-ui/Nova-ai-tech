@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 from main import app, settings, configured_models
 from knowledge import chunk_text, extract_document_text, UnsupportedDocument
+from builtin_knowledge import search_builtin, load_passages
+from research_orchestrator import build_plan
 
 client = TestClient(app)
 
@@ -60,3 +62,31 @@ def test_plain_text_extraction_and_unsupported_format():
         pass
     else:
         raise AssertionError("Unsupported file type was accepted")
+
+
+
+def test_shared_core_knowledge_is_planned_for_every_chat():
+    plan = build_plan("Explain how an algorithm works.", use_knowledge=False)
+    knowledge_tools = [item for item in plan["tool_plan"] if item["id"] == "knowledge_base"]
+    assert len(knowledge_tools) == 1
+    assert "read_shared_core_knowledge" in knowledge_tools[0]["permissions"]
+
+
+def test_private_library_requires_explicit_opt_in():
+    plan = build_plan("Explain how an algorithm works.", use_knowledge=False)
+    tool = next(item for item in plan["tool_plan"] if item["id"] == "knowledge_base")
+    assert "read_own_knowledge" in tool["permissions"]
+    assert "private user documents are accessed only when Use my library is enabled" in tool["reason"]
+
+
+def test_scratch_training_corpus_is_loaded_into_nova_core():
+    passages = load_passages()
+    assert any("algorithms-and-data-structures.md" in row["filename"] for row in passages)
+    assert any("ai-evaluation-and-dataset-governance.md" in row["filename"] for row in passages)
+
+
+def test_core_retrieval_returns_original_scratch_corpus():
+    rows = search_builtin("Big O complexity algorithms hash table data structures", limit=10)
+    assert rows
+    assert any("algorithms-and-data-structures.md" in row["filename"] for row in rows)
+    assert all(row["permission_scope"] == "shared_core" for row in rows)
