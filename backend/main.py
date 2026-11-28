@@ -27,7 +27,7 @@ from claim_verification import verify_claims
 from evidence_verification import build_evidence_verification
 from answer_quality import analyze_answer_quality
 from reasoning_planner import build_reasoning_plan, audit_visible_result
-from advanced_intelligence import build_advanced_intelligence_report
+from advanced_intelligence import build_advanced_intelligence_report, build_advanced_capability_status
 from graph_api import router as graph_router
 from specialist_review import run_specialist_review
 from scientific_verification import build_scientific_verification
@@ -218,13 +218,19 @@ async def open_models_catalogue():
     return {"models": list_open_models(), "selected_default": selected}
 
 
+@app.get("/api/advanced/status")
+async def advanced_capability_status():
+    """Expose implemented, limited and not-yet-implemented NOVA capabilities."""
+    return build_advanced_capability_status()
+
+
 @app.get("/api/health")
 async def health():
     return {
         "status": "ok",
         "service": "nova-ai-api",
         "version": app.version,
-        "nova_platform_version": "2.0",
+        "nova_platform_version": "3.2",
         "build_commit": settings.nova_build_commit or None,
         "research_engine": {"enabled": True, "page_reader": "bounded_safe_html_text", "max_pages": 6},
         "provider_configured": bool(resolve_runtime(settings).configured and configured_models()),
