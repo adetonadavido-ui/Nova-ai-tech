@@ -280,3 +280,33 @@ Tests:
 ```bash
 python -m unittest discover -s training -p "test_checkpoint_registry.py"
 ```
+
+
+## NOVA model lineage and version comparison
+
+Index every scratch-pretraining and SFT manifest below a run directory:
+
+```bash
+python training/model_lineage.py --root training/runs \
+  --index training/runs/model-lineage.jsonl index
+```
+
+Compare runs only when stage, architecture, tokenizer format, model
+configuration, and (for SFT) parent checkpoint identity match:
+
+```bash
+python training/model_lineage.py --root training/runs \
+  --index training/runs/model-lineage.jsonl compare \
+  --output training/runs/model-comparison.json
+```
+
+The index stores manifest, checkpoint, and tokenizer SHA-256 fingerprints,
+model/configuration details, training status, and validation loss. Re-indexing
+the same unchanged manifest is idempotent; a changed manifest creates a new
+lineage record. The orchestrator indexes and compares after checkpoint
+verification and before generating the dashboard.
+
+Validation loss can rank comparable experiments, not factuality, safety,
+helpfulness, or general capability. The tool never automatically selects or
+activates a production model. A lineage record also does not independently
+validate dataset rights or human review.
