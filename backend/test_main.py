@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from main import app, settings
+from main import app, settings, configured_models
 from knowledge import chunk_text, extract_document_text, UnsupportedDocument
 
 client = TestClient(app)
