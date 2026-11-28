@@ -38,6 +38,13 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertEqual(plan[-2][0], "model_version_comparison")
         self.assertEqual(plan[-1][0], "run_dashboard")
 
+
+    def test_existing_checkpoint_evaluation_requires_torch_preflight(self):
+        plan = build_plan(self.args(
+            base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
+        preflight = dict(plan)["environment_preflight"]
+        self.assertIn("--needs-torch", preflight)
+
     def test_partial_sft_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
             build_plan(self.args(train=Path("train.jsonl")))
