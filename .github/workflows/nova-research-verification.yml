@@ -91,7 +91,7 @@ jobs:
               "unapproved_examples": unapproved[:10],
           }, indent=2))
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"approved={str(approved).lower()}\\n")
+              output.write(f"approved={str(approved).lower()}\n")
           if not approved:
               print("Training will be skipped. Complete and apply the human review packet for all 100 documents first.")
           PY
