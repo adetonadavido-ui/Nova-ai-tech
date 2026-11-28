@@ -35,7 +35,8 @@ class ApiRouteContractTests(unittest.TestCase):
             ("GET", "/api/learning/insights"),
             ("GET", "/api/advanced/status"),
         }
-        self.assertTrue(expected.issubset(routes))
+        missing = expected - routes
+        self.assertFalse(missing, f\"Missing routes: {sorted(missing)}\")
 
     def test_monitoring_summary_returns_privacy_safe_aggregate(self):
         report = asyncio.run(monitoring_summary())
