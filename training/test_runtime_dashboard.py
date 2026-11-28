@@ -38,6 +38,11 @@ class RuntimeDashboardTests(unittest.TestCase):
                     "peak_cuda_memory_allocated_bytes": None, "checkpoint_sha256": "abc123"
                 }]
             }))
+            (root / "training-regression-report.json").write_text(json.dumps({
+                "status": "warning", "evaluation_count": 6,
+                "warnings": [{"code": "latest_validation_regression",
+                    "message": "Latest validation loss rose beyond the configured threshold."}]
+            }))
             report = build(root)
             self.assertEqual(len(report["evaluation_history"]), 1)
             self.assertEqual(len(report["lineage_records"]), 1)
@@ -49,6 +54,9 @@ class RuntimeDashboardTests(unittest.TestCase):
             self.assertIsNotNone(report["cross_tokenizer_comparison"])
             self.assertIn("Matched cross-tokenizer training runs", render(report))
             self.assertIn("1.8", render(report))
+            self.assertEqual(report["training_regression"]["status"], "warning")
+            self.assertIn("Training regression monitor", render(report))
+            self.assertIn("latest_validation_regression", render(report))
 
 if __name__ == "__main__":
     unittest.main()
