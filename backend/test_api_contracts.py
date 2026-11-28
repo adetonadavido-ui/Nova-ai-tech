@@ -21,6 +21,7 @@ class ApiRouteContractTests(unittest.TestCase):
             ("GET", "/api/models"),
             ("GET", "/api/runtime/status"),
             ("GET", "/api/system/diagnostics"),
+            ("GET", "/api/monitoring/summary"),
             ("GET", "/api/readiness"),
             ("POST", "/api/chat"),
             ("GET", "/api/memory"),
