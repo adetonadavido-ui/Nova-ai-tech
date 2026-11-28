@@ -80,6 +80,14 @@ class RuntimeResolutionTests(unittest.TestCase):
                 ))
                 self.assertFalse(runtime.configured)
 
+    def test_malformed_ipv6_endpoint_fails_closed(self):
+        runtime = resolve_runtime(settings(
+            nova_model_backend="local",
+            nova_local_model_base_url="http://[invalid/v1",
+            nova_local_model_name="nova-scratch",
+        ))
+        self.assertFalse(runtime.configured)
+
     def test_missing_local_model_name_is_rejected(self):
         runtime = resolve_runtime(settings(
             nova_model_backend="local",
