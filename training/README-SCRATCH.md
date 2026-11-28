@@ -526,8 +526,10 @@ noisy signals.
 
 Checkpoint recovery remains integrity-first: the artifact registry verifies
 SHA-256 before copying a recovery candidate and never overwrites an existing
-destination. The scratch trainer saves `last.pt` at each evaluation boundary
-and restores optimizer and random-number-generator state when resuming. A
+destination. The scratch trainer writes checkpoints to a temporary file in
+the same directory and atomically replaces the destination only after the
+write completes. It saves `last.pt` at each evaluation boundary and restores
+optimizer and random-number-generator state when resuming. A
 process killed between evaluation boundaries can lose progress since the
 previous checkpoint; choose a smaller `--eval-interval` when more frequent
 recovery points are important.
