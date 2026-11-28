@@ -138,6 +138,53 @@ def near_duplicate_documents(records, threshold: float = 0.80, shingle_size: int
     return candidates
 
 
+def document_quality_profile(records):
+    """Collect transparent structural signals; never infer factual correctness."""
+    profiles = []
+    for row in records:
+        text = row["text"]
+        words = re.findall(r"\\b[\\w'-]+\\b", text.lower())
+        paragraphs = [part.strip() for part in re.split(r"\\n\\s*\\n", text) if part.strip()]
+        sentences = [part for part in re.split(r"(?<=[.!?])\\s+", text.strip()) if part.strip()]
+        headings = sum(bool(re.match(r"^#{1,6}\\s+", line)) for line in text.splitlines())
+        list_lines = sum(bool(re.match(r"^\\s*(?:[-*+] |\\d+[.)] )", line)) for line in text.splitlines())
+        code_lines = sum(line.lstrip().startswith(("    ", "\\t", "```")) for line in text.splitlines())
+        unique_ratio = len(set(words)) / len(words) if words else 0.0
+        flags = []
+        if len(words) < 120:
+            flags.append("short_document")
+        if len(paragraphs) < 2:
+            flags.append("single_or_no_paragraph_break")
+        if unique_ratio < 0.25 and len(words) >= 100:
+            flags.append("low_lexical_variety")
+        if any(len(part.split()) > 350 for part in paragraphs):
+            flags.append("very_long_paragraph")
+        if not headings:
+            flags.append("no_markdown_headings")
+        profiles.append({
+            "path": row["path"],
+            "characters": len(text),
+            "words": len(words),
+            "paragraphs": len(paragraphs),
+            "sentences": len(sentences),
+            "markdown_headings": headings,
+            "list_lines": list_lines,
+            "code_lines": code_lines,
+            "lexical_diversity_ratio": round(unique_ratio, 4),
+            "question_marks": text.count("?"),
+            "triage_flags": flags,
+        })
+    return {
+        "documents": profiles,
+        "documents_with_triage_flags": sum(bool(row["triage_flags"]) for row in profiles),
+        "limitations": [
+            "These are structural signals for human triage, not a quality score.",
+            "They cannot establish factual accuracy, originality, completeness, bias, safety or pedagogical value.",
+            "A short document or low lexical-diversity ratio is not automatically poor.",
+        ],
+    }
+
+
 def review_status_summary(records, manifest):
     entries = manifest.get("documents", [])
     reviewed = sum(item.get("human_reviewed") is True for item in entries if isinstance(item, dict))
@@ -191,6 +238,7 @@ def run(manifest_path: Path, corpus_root: Path, vocab_size: int, validation_frac
         "near_duplicate_document_pairs": near_duplicate_documents(records, near_duplicate_threshold),
         "near_duplicate_threshold": near_duplicate_threshold,
         "review_status": review_status_summary(records, source_manifest),
+        "document_quality_profile": document_quality_profile(records),
         "document_hashes": [{"path": row["path"], "sha256": row["sha256"]} for row in records],
         "split_seed": seed,
         "validation_fraction": validation_fraction,
@@ -228,6 +276,7 @@ if __name__ == "__main__":
     summary["validation_unknown_rate"] = result["tokenizer"]["validation"]["unknown_rate"]
     summary["near_duplicate_candidate_count"] = len(result["near_duplicate_document_pairs"])
     summary["review_status"] = result["review_status"]
+    summary["documents_with_quality_triage_flags"] = result["document_quality_profile"]["documents_with_triage_flags"]
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     threshold = args.max_validation_unknown_rate
     if threshold is not None:
