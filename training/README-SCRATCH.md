@@ -588,3 +588,16 @@ python training/analyze_errors.py --evaluation-report training/runs/current/eval
 ```
 
 The report flags empty answers, exact-reference mismatches, missing expected phrases, missing reasoning checklist phrases, and groups them by category and optional `skill_tags`. These are candidate failures: phrase and exact-match checks can produce false positives, so verify the prompt, reference, and response manually. Use the resulting priorities to author separate original examples in a reviewed training split. Never move held-out test prompts or answers into training. The tool does not generate training data or change any checkpoint. Tests: `python -m unittest discover -s training -p "test_analyze_errors.py"`.
+
+
+## Difficulty-aware curriculum planning
+
+The error-analysis review queue preserves optional difficulty labels: `introductory`, `intermediate`, or `advanced`. The reasoning draft pack now includes difficulty and skill tags while every item remains pending human review.
+
+Generate a curriculum plan after error analysis:
+
+```bash
+python training/curriculum_manager.py --error-analysis training/runs/current/error-analysis.json --output training/runs/current/curriculum-plan.json --min-skill-examples 2
+```
+
+The planner groups reviewed-candidate failures by skill and difficulty, filters skills below the minimum sample count, and proposes a progression from foundational to advanced review. It does not author examples, approve data, or start training. Tests: `python -m unittest discover -s training -p "test_curriculum_manager.py"`.
