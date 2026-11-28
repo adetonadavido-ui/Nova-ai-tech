@@ -55,6 +55,8 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         plan.append(("scratch_checkpoint_compatibility", command("validate_checkpoint.py",
             "--checkpoint", checkpoint, "--tokenizer", pretrain_dir / "tokenizer.json",
             "--output", out / "scratch_checkpoint_compatibility.json")))
+        plan.append(("training_regression_monitor", command("regression_monitor.py",
+            "--run-dir", pretrain_dir, "--output", out / "training-regression-report.json")))
     elif args.base_checkpoint:
         plan.append(("base_checkpoint_compatibility", command("validate_checkpoint.py",
             "--checkpoint", checkpoint, "--tokenizer", checkpoint.parent / "tokenizer.json",
