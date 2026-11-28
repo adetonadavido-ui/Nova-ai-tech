@@ -36,5 +36,23 @@ class NOVABPETokenizerTests(unittest.TestCase):
             self.assertTrue(all(0 <= item < tokenizer.get_vocab_size() for item in ids))
             self.assertNotIn(tokenizer.unk_id, ids)
 
+
+    def test_training_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "corpus.txt"
+            source.write_text(("alpha beta gamma " * 30) + ("gamma delta " * 20), encoding="utf-8")
+            first = NOVABPETokenizer.train([source], vocab_size=360)
+            second = NOVABPETokenizer.train([source], vocab_size=360)
+            self.assertEqual(first.merges, second.merges)
+            sample = "alpha delta unseen 🚀"
+            self.assertEqual(first.encode(sample), second.encode(sample))
+
+    def test_invalid_vocabulary_size_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "corpus.txt"
+            source.write_text("simple text", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                NOVABPETokenizer.train([source], vocab_size=100)
+
 if __name__ == "__main__":
     unittest.main()
