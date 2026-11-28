@@ -16,6 +16,7 @@ let currentView = "home";
 let toastTimer;
 const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");
 let selectedModel = "";
+let selectedMode = "general";
 
 function toast(message) {
   const el = $("#toast");
@@ -112,7 +113,7 @@ async function sendMessage(raw) {
     const response = await fetch(API_BASE_URL + "/api/chat", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({messages:conversation.slice(-20), ...(selectedModel ? {model:selectedModel} : {})})
+      body:JSON.stringify({messages:conversation.slice(-20), ...(selectedModel ? {model:selectedModel} : {}), mode:selectedMode})
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "NOVA could not answer. Please try again.");
@@ -208,26 +209,20 @@ document.addEventListener("keydown", event => {
 setAuthMode("signin");
 
 
-// NOVA Control Centre — local preview preferences only; backend enforcement is not wired yet.
 const modelSelect = $("#modelSelect");
-if (modelSelect) {
-  modelSelect.addEventListener("change", () => {
-    $("#customModelField").hidden = modelSelect.value !== "custom";
-  });
-}
+const modeSelect = $("#modeSelect");
+modeSelect?.addEventListener("change", event => {
+  selectedMode = event.target.value;
+  toast("Response mode changed for the next message.");
+});
 $("#saveIntelligence")?.addEventListener("click", () => {
-  const selectedModel = modelSelect?.value || "provider-default";
-  const customModel = $("#customModel")?.value.trim() || "";
-  const enabled = $$("[data-capability]").filter(item => item.checked).map(item => item.dataset.capability);
-  const status = $("#intelligenceStatus");
-  if (selectedModel === "custom" && !customModel) {
-    toast("Enter a model ID first.");
-    $("#customModel")?.focus();
+  if (!selectedModel) {
+    toast("No approved model is available. Connect the backend first.");
     return;
   }
-  // Intentionally no browser persistence: this preview does not claim to configure the server.
-  status.textContent = "Preferences selected for this session. Backend model routing and tools still need secure integration.";
-  toast("Control preferences updated for this preview.");
+  selectedMode = modeSelect?.value || "general";
+  $("#intelligenceStatus").textContent = "Approved model and response mode are ready for your next chat. Tool switches remain previews until integrations are connected.";
+  toast("Intelligence settings applied to this session.");
 });
 $("#scheduleInfo")?.addEventListener("click", () => toast("Scheduling will require a connected automation service and your explicit permission."));
 $("#openKnowledge")?.addEventListener("click", () => navigate("library"));
@@ -261,6 +256,7 @@ async function loadAvailableModels() {
     }
     select.value = data.default || data.models[0].id;
     selectedModel = select.value;
+    $("#intelligenceStatus").textContent = data.configured ? "Approved models loaded from the server." : "Model IDs loaded. Provider credentials still need server setup.";
   } catch {
     const option = document.createElement("option");
     option.value = "";
@@ -271,5 +267,19 @@ async function loadAvailableModels() {
 }
 $("#modelSelect")?.addEventListener("change", event => {
   selectedModel = event.target.value;
-  toast(selectedModel ? "Model selected for this session." : "No server model selected.");
+  toast(selectedModel ? "Approved model selected for this session." : "No server model selected.");
 });
+loadAvailableModels();
+
+async function refreshKnowledgeStatus() {
+  const target = $("#knowledgeStatus");
+  if (!target) return;
+  try {
+    const response = await fetch(API_BASE_URL + "/api/knowledge/status");
+    const data = await response.json();
+    target.textContent = data.upload_enabled ? "Connected" : "Database setup required";
+  } catch {
+    target.textContent = "Backend not connected";
+  }
+}
+refreshKnowledgeStatus();
