@@ -4,6 +4,7 @@ FROM vllm/vllm-openai:latest
 
 WORKDIR /opt/nova
 COPY entrypoint.sh /opt/nova/entrypoint.sh
+COPY validate_adapter_release.py /opt/nova/validate_adapter_release.py
 RUN chmod 0755 /opt/nova/entrypoint.sh
 
 ENV NOVA_OPEN_MODEL_ID=Qwen/Qwen3.8-27B
