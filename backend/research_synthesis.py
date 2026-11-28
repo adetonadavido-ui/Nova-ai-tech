@@ -187,6 +187,13 @@ def build_research_analysis(sources: list[dict], ledger: list[dict]) -> dict:
 
 def build_research_prompt(analysis: dict) -> str:
     import json
+    # Full passages are already supplied once in the main evidence context. Keep
+    # metadata here without duplicating page text in the model prompt.
+    prompt_analysis = dict(analysis)
+    prompt_sources = [dict(item) for item in analysis.get("source_assessments", [])]
+    for item in prompt_sources:
+        item.pop("page_passages", None)
+    prompt_analysis["source_assessments"] = prompt_sources
     return (
         "\n\nNOVA RESEARCH SYNTHESIS POLICY:\n"
         "Use only evidence IDs supplied in the research analysis. Cite every externally sourced factual claim inline using [E1], [E2] and so on. "
@@ -201,7 +208,7 @@ def build_research_prompt(analysis: dict) -> str:
         "Prefer full-page passages over search snippets when a page was successfully read. Compare primary-source domain signals and original records with secondary reporting; domain signals are clues, not proof. Distinguish a publication date from the date of an event or dataset. If no publication date was extracted, say it was not found; never infer one.\n"
         "For every source, use its page_reading status. A snippet_fallback is not a full-page read. Quote or paraphrase only the supplied relevant passages, preserve exact citation IDs, and explain when passages do not support a claim. Never fabricate publication dates, authors, facts or source contents.\n"
         "Research analysis for this response:\n"
-        + json.dumps(analysis, ensure_ascii=False)
+        + json.dumps(prompt_analysis, ensure_ascii=False)
     )
 
 
