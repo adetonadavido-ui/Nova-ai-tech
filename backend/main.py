@@ -21,6 +21,7 @@ from runtime_diagnostics import inspect_runtime
 from context_manager import select_recent_messages
 from research_orchestrator import build_plan, make_evidence_ledger, build_assumption_ledger, build_synthesis_instructions, evaluation_record
 from evaluation_store import persist_evaluation, list_evaluations, save_evaluation_feedback
+from tool_executor import execute_selected_tools
 from model_registry import list_open_models, default_open_model, get_open_model
 
 
@@ -282,12 +283,8 @@ async def chat(payload: ChatRequest, request: Request):
     if not latest_question:
         raise HTTPException(status_code=400, detail="At least one user message is required.")
     plan = build_plan(latest_question, use_knowledge=payload.use_knowledge)
-    sources = []
-    if payload.use_knowledge:
-        from knowledge_api import retrieve_knowledge_for_chat
-        last_question = next((item.content for item in reversed(payload.messages) if item.role == "user"), "")
-        if last_question:
-            sources = await retrieve_knowledge_for_chat(request, last_question)
+    sources, tool_audit = await execute_selected_tools(request, plan, latest_question, payload.use_knowledge)
+    plan["tool_execution"] = tool_audit
     memory_context = ""
     authorization = request.headers.get("authorization", "")
     if authorization.lower().startswith("bearer "):
@@ -312,7 +309,10 @@ async def chat(payload: ChatRequest, request: Request):
         )
     if sources:
         source_context = "\n\n".join(
-            f"[Source {index + 1}: {row.get('filename', 'Document')}]\n{row.get('chunk_content', '')}"
+            f"[Source {index + 1}: {row.get('filename', 'Document')} | "
+            f"Type: {row.get('match_type', 'reference')} | "
+            f"URL: {row.get('source_url', 'private/shared knowledge')}]\n"
+            f"{row.get('chunk_content', '')}"
             for index, row in enumerate(sources)
         )
         system_prompt += (
@@ -382,7 +382,7 @@ async def chat(payload: ChatRequest, request: Request):
         return ChatResponse(
             reply=final_reply,
             model=chosen_model,
-            sources=[{"filename": row.get("filename"), "chunk_id": row.get("chunk_id"), "match_type": row.get("match_type", "reference")} for row in sources],
+            sources=[{"filename": row.get("filename"), "chunk_id": row.get("chunk_id"), "match_type": row.get("match_type", "reference"), "url": row.get("source_url")} for row in sources],
             plan=plan,
             evidence=evidence,
             evaluation=evaluation,
