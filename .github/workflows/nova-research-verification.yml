@@ -127,15 +127,24 @@ jobs:
                   current_run = current_run + 1 if char == previous else 1
                   longest_run = max(longest_run, current_run)
                   previous = char
+              # The arithmetic probe may be one character; all other prompts
+              # require a minimally substantive response.
+              minimum_chars = 1 if index == 2 else 12
+              too_short = len(answer.strip()) < minimum_chars
+              suspected_collapse = bool(
+                  len(compact) >= 12 and
+                  (unique_ratio < 0.15 or longest_run >= 12)
+              )
               results.append({
                   "id": f"deep-smoke-{index}",
                   "prompt": prompt,
                   "output": answer,
                   "output_characters": len(answer),
+                  "minimum_expected_characters": minimum_chars,
+                  "too_short": too_short,
                   "unique_character_ratio": round(unique_ratio, 4),
                   "longest_repeated_character_run": longest_run,
-                  "suspected_collapse": bool(len(compact) >= 12 and
-                                             (unique_ratio < 0.15 or longest_run >= 12)),
+                  "suspected_collapse": suspected_collapse,
               })
           out = Path("artifacts/inference-smoke.json")
           out.parent.mkdir(parents=True, exist_ok=True)
@@ -148,8 +157,15 @@ jobs:
               "results": results,
           }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           print(out.read_text(encoding="utf-8"))
-          if sum(item["suspected_collapse"] for item in results):
-              raise SystemExit("Inference collapse gate failed: one or more outputs are highly repetitive or degenerate.")
+          failures = [
+              item["id"] for item in results
+              if item["suspected_collapse"] or item["too_short"]
+          ]
+          if failures:
+              raise SystemExit(
+                  "Inference quality gate failed for: " + ", ".join(failures) +
+                  ". A completed training run is not accepted as a usable model."
+              )
           PY
 
       - name: Upload audit, training, checkpoint and inference artifacts
