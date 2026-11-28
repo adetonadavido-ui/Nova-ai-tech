@@ -19,7 +19,7 @@ def sha256(path):
     return digest.hexdigest()
 
 @torch.inference_mode()
-def generate(model,tokenizer,config,messages,max_new_tokens,device):
+def generate(model,tokenizer,config,messages,max_new_tokens,device,min_new_tokens=4):
     prompt="".join(f"<|{m['role']}|>\n{m['content'].strip()}\n" for m in messages)+"<|assistant|>\n"
     ids=([tokenizer.token_to_id("<|bos|>")] + tokenizer.encode(prompt))[-config.context_length:]
     x=torch.tensor([ids],dtype=torch.long,device=device)
@@ -32,6 +32,11 @@ def generate(model,tokenizer,config,messages,max_new_tokens,device):
         logits=model(x[:,-config.context_length:])[:,-1,:].float()
         if blocked_ids:
             logits[:,blocked_ids]=float("-inf")
+        # A randomly initialized research model often assigns EOS the highest
+        # first-token score. Delay EOS briefly to expose its learned response
+        # distribution; this is a decoding guard, not a quality fix.
+        if len(out) < min_new_tokens and eos_id is not None:
+            logits[:,eos_id]=float("-inf")
         nxt=int(torch.argmax(logits,dim=-1).item())
         if nxt==eos_id: break
         out.append(nxt); x=torch.cat([x,torch.tensor([[nxt]],device=device)],dim=1)
@@ -46,7 +51,9 @@ def main():
     p.add_argument("--max-new-tokens",type=int,default=48)
     p.add_argument("--device",choices=["cpu","cuda","mps"],default="cpu")
     a=p.parse_args()
-    if a.max_new_tokens<1: raise SystemExit("max-new-tokens must be positive")
+    p.add_argument("--min-new-tokens",type=int,default=4)
+    if a.max_new_tokens<1 or a.min_new_tokens<0 or a.min_new_tokens>a.max_new_tokens:
+        raise SystemExit("Require 0 <= min-new-tokens <= max-new-tokens and max-new-tokens positive.")
     device=torch.device(a.device)
     if device.type=="cuda" and not torch.cuda.is_available(): raise SystemExit("CUDA unavailable")
     if device.type=="mps" and not (hasattr(torch.backends,"mps") and torch.backends.mps.is_available()): raise SystemExit("MPS unavailable")
@@ -77,7 +84,7 @@ def main():
         messages=item.get("messages")
         if not isinstance(messages,list) or not messages or any(m.get("role")=="assistant" for m in messages):
             raise SystemExit(f"Test item {eid}: messages must contain prompt only, no assistant answer")
-        answer=generate(model,tokenizer,config,messages,a.max_new_tokens,device)
+        answer=generate(model,tokenizer,config,messages,a.max_new_tokens,device,a.min_new_tokens)
         reference=str(item.get("reference_answer","")).strip()
         is_exact=bool(reference) and answer.casefold()==reference.casefold()
         exact+=int(is_exact)
