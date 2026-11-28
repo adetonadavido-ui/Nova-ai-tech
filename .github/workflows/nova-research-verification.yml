@@ -1,0 +1,132 @@
+name: NOVA research verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "inference/**"
+      - "training/**"
+      - "requirements.txt"
+      - ".github/workflows/nova-research-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out NOVA
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            training/requirements-scratch.txt
+
+      - name: Install backend and scratch-training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r training/requirements-scratch.txt
+
+      - name: Run backend tests
+        run: python -m unittest discover -s backend -p "test_*.py"
+
+      - name: Run training tests
+        run: python -m unittest discover -s training -p "test_*.py"
+
+      - name: Run inference tests
+        run: python -m unittest discover -s inference -p "test_*.py"
+
+      - name: Audit expanded 17-document corpus
+        run: |
+          python training/audit_corpus.py \
+            --output artifacts/corpus-audit.json \
+            --vocab-size 512 \
+            --seed 42 \
+            --validation-fraction 0.10
+
+      - name: Compare word and byte-BPE tokenizers
+        run: |
+          python training/compare_tokenizers.py \
+            --vocab-size 512 \
+            --seed 42 \
+            --validation-fraction 0.10 \
+            --output artifacts/tokenizer-comparison.json
+
+      - name: Train a fresh CPU NOVA-Scratch research checkpoint
+        run: |
+          python training/pretrain_from_scratch.py \
+            --tokenizer bpe \
+            --vocab-size 512 \
+            --device cpu \
+            --context 32 \
+            --width 32 \
+            --layers 1 \
+            --heads 2 \
+            --batch-size 2 \
+            --steps 40 \
+            --eval-interval 10 \
+            --seed 42 \
+            --output artifacts/nova-scratch-cpu
+
+      - name: Validate checkpoint and tokenizer compatibility
+        run: |
+          python training/validate_checkpoint.py \
+            --checkpoint artifacts/nova-scratch-cpu/best.pt \
+            --tokenizer artifacts/nova-scratch-cpu/tokenizer.json \
+            --output artifacts/checkpoint-validation.json
+
+      - name: Run an actual inference smoke test
+        env:
+          PYTHONPATH: training
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import torch
+          from evaluate_nova import generate
+          from nova_bpe_tokenizer import NOVABPETokenizer
+          from nova_transformer import NOVATransformer, NOVATransformerConfig
+
+          run_dir = Path("artifacts/nova-scratch-cpu")
+          checkpoint = torch.load(run_dir / "best.pt", map_location="cpu", weights_only=False)
+          tokenizer = NOVABPETokenizer.from_file(run_dir / "tokenizer.json")
+          config = NOVATransformerConfig(**checkpoint["config"])
+          model = NOVATransformer(config)
+          model.load_state_dict(checkpoint["model_state_dict"])
+          model.eval()
+          prompts = [
+              [{"role": "user", "content": "Explain what a variable is in programming."}],
+              [{"role": "user", "content": "What is 2 + 2? Answer briefly."}],
+          ]
+          results = []
+          for index, messages in enumerate(prompts, 1):
+              answer = generate(model, tokenizer, config, messages, 32, torch.device("cpu"))
+              results.append({"id": f"smoke-{index}", "prompt": messages[0]["content"], "output": answer})
+          out = Path("artifacts/inference-smoke.json")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps({
+              "status": "inference_executed",
+              "note": "Smoke test only. Randomly initialized research weights are not quality- or safety-evaluated.",
+              "checkpoint_sha256": __import__("hashlib").sha256((run_dir / "best.pt").read_bytes()).hexdigest(),
+              "results": results
+          }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(out.read_text(encoding="utf-8"))
+          PY
+
+      - name: Upload audit, training, checkpoint and inference artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-research-verification
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 7
