@@ -30,6 +30,10 @@ class OrchestratorPlanTests(unittest.TestCase):
             "sft_dataset_validation", "instruction_finetuning",
             "independent_heldout_evaluation"])
 
+    def test_standalone_test_evaluation_is_included(self):
+        plan = build_plan(self.args(base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
+        self.assertEqual(plan[-1][0], "independent_heldout_evaluation")
+
     def test_partial_sft_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
             build_plan(self.args(train=Path("train.jsonl")))
