@@ -105,6 +105,8 @@ authForm.addEventListener("submit", async event => {
     await refreshKnowledgeStatus();
     await loadConversationHistory();
     await loadMemory();
+    await loadMemoryItems();
+    await loadLearningInsights();
   } catch (error) {
     authNotice.textContent = error.message;
   } finally {
@@ -139,6 +141,7 @@ function navigate(view) {
   sidebar.classList.remove("open");
   if (view === "chat") setTimeout(() => input.focus(), 80);
   if (view === "control") loadEvaluationHistory();
+  if (view === "settings") { loadMemory(); loadMemoryItems(); loadLearningInsights(); }
 }
 $$("[data-view]").forEach(button => button.addEventListener("click", event => {
   event.preventDefault();
@@ -292,6 +295,8 @@ $("#signOut").addEventListener("click", async () => {
   activeConversationId = null; conversationTitle = ""; conversation.length = 0;
   $("#historyList").replaceChildren();
   if ($("#memoryEditor")) $("#memoryEditor").value = "";
+  if ($("#memoryItemsList")) $("#memoryItemsList").replaceChildren();
+  if ($("#learningInsights")) $("#learningInsights").replaceChildren();
   workspace.hidden = true;
   authScreen.hidden = false;
   authForm.reset();
@@ -752,6 +757,107 @@ async function refreshIntegrationStatuses() {
 }
 refreshIntegrationStatuses();
 
+
+/* User-controlled multi-item memory and aggregate learning insights. */
+async function memoryItemsRequest(path, method = "GET", body = undefined) {
+  const token = getAccessToken();
+  if (!token) throw new Error("Sign in to manage private memory items.");
+  const response = await fetch(API_BASE_URL + path, {
+    method,
+    headers:{"Content-Type":"application/json",Authorization:"Bearer " + token},
+    ...(body === undefined ? {} : {body:JSON.stringify(body)})
+  });
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.detail || "Memory item request failed.");
+  return data;
+}
+async function loadMemoryItems() {
+  const list = $("#memoryItemsList");
+  if (!list) return;
+  if (!getAccessToken()) { list.textContent = "Sign in to manage private memory items."; return; }
+  try {
+    const data = await memoryItemsRequest("/api/memory/items?status=all&limit=50");
+    list.replaceChildren();
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (!items.length) { list.append(makeElement("p","muted-note","No memory items saved yet.")); return; }
+    items.forEach(item => {
+      const card = makeElement("article","memory-item-entry");
+      const heading = makeElement("div","memory-item-top");
+      heading.append(makeElement("strong","",item.title),makeElement("small","",item.category + " · " + item.status));
+      card.append(heading,makeElement("p","memory-item-copy",item.content));
+      const actions = makeElement("div","memory-item-controls");
+      const toggleLabel = makeElement("label","memory-item-consent");
+      const toggle = document.createElement("input");
+      toggle.type = "checkbox"; toggle.checked = Boolean(item.use_in_chat); toggle.disabled = item.status !== "active";
+      toggle.addEventListener("change", async () => {
+        toggle.disabled = true;
+        try { await memoryItemsRequest("/api/memory/items/" + encodeURIComponent(item.id),"PATCH",{use_in_chat:toggle.checked}); toast("Memory preference updated."); }
+        catch(error) { toggle.checked = !toggle.checked; toast(error.message); }
+        finally { toggle.disabled = item.status !== "active"; }
+      });
+      toggleLabel.append(toggle,document.createTextNode("Use in relevant chats"));
+      actions.append(toggleLabel);
+      const statusButton = makeElement("button","secondary-button",item.status === "active" ? "Archive" : "Restore");
+      statusButton.type = "button";
+      statusButton.addEventListener("click", async () => {
+        statusButton.disabled = true;
+        try { await memoryItemsRequest("/api/memory/items/" + encodeURIComponent(item.id),"PATCH",{status:item.status === "active" ? "archived" : "active"}); await loadMemoryItems(); toast("Memory item updated."); }
+        catch(error) { toast(error.message); statusButton.disabled = false; }
+      });
+      const deleteButton = makeElement("button","secondary-button","Delete");
+      deleteButton.type = "button";
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm("Delete this saved memory item?")) return;
+        deleteButton.disabled = true;
+        try { await memoryItemsRequest("/api/memory/items/" + encodeURIComponent(item.id),"DELETE"); await loadMemoryItems(); toast("Memory item deleted."); }
+        catch(error) { toast(error.message); deleteButton.disabled = false; }
+      });
+      actions.append(statusButton,deleteButton);
+      card.append(actions);
+      list.append(card);
+    });
+  } catch(error) { list.textContent = error.message; }
+}
+async function loadLearningInsights() {
+  const panel = $("#learningInsights");
+  if (!panel) return;
+  if (!getAccessToken()) { panel.textContent = "Sign in to view your private learning insights."; return; }
+  try {
+    const response = await fetch(API_BASE_URL + "/api/learning/insights",{headers:{Authorization:"Bearer " + getAccessToken()}});
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.detail || "Learning insights unavailable.");
+    panel.replaceChildren();
+    const average = data.average_user_rating === null ? "No ratings yet" : data.average_user_rating + " / 5";
+    panel.append(makeElement("div","learning-insight-stat","Average rating: " + average));
+    panel.append(makeElement("div","learning-insight-stat","Rated responses: " + (data.rated_records || 0)));
+    panel.append(makeElement("div","learning-insight-stat","Low ratings to review: " + (data.low_rating_count || 0)));
+    const distribution = makeElement("p","muted-note","Ratings 1–5: " + Object.entries(data.rating_distribution || {}).map(([key,value])=>key+": "+value).join(" · "));
+    panel.append(distribution);
+    panel.append(makeElement("p","muted-note",data.model_weights_changed ? "Model weights changed." : "Analysis only — model weights were not changed."));
+  } catch(error) { panel.textContent = error.message; }
+}
+$("#memoryItemForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("#saveMemoryItem");
+  if (!getAccessToken()) { toast("Sign in to save private memory."); return; }
+  button.disabled = true;
+  try {
+    await memoryItemsRequest("/api/memory/items","POST",{
+      category:$("#memoryItemCategory").value,
+      title:$("#memoryItemTitle").value.trim(),
+      content:$("#memoryItemContent").value.trim(),
+      use_in_chat:$("#memoryItemUseInChat").checked
+    });
+    $("#memoryItemTitle").value = "";
+    $("#memoryItemContent").value = "";
+    $("#memoryItemUseInChat").checked = false;
+    await loadMemoryItems();
+    toast("Memory item saved.");
+  } catch(error) { toast(error.message); }
+  finally { button.disabled = false; }
+});
+$("#refreshMemoryItems")?.addEventListener("click",loadMemoryItems);
+$("#refreshLearningInsights")?.addEventListener("click",loadLearningInsights);
 
 /* User-controlled memory: only notes explicitly saved by the account owner are used. */
 async function memoryRequest(method = "GET", body = undefined) {
