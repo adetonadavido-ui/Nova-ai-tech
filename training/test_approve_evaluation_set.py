@@ -93,6 +93,13 @@ class EvaluationApprovalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate review row"):
             validate_and_export(self.draft, self.review, self.output)
 
+    def test_invalid_date_format_blocks_export(self):
+        self.write_reviews()
+        text = self.review.read_text(encoding="utf-8").replace("2026-11-28", "20261128")
+        self.review.write_text(text, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "YYYY-MM-DD"):
+            validate_and_export(self.draft, self.review, self.output)
+
     def test_existing_output_is_never_overwritten(self):
         self.output.write_text("keep this", encoding="utf-8")
         with self.assertRaises(FileExistsError):
