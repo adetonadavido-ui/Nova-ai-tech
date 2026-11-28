@@ -4,9 +4,7 @@ This is NOVA's dataset preparation foundation. It is intentionally separate from
 
 ## Current capability
 
-`backend/training_lab.py` validates JSONL instruction examples, requires source/license/consent metadata, performs basic accidental-secret screening, removes exact duplicate pairs, creates deterministic train/validation splits, and writes a provenance audit file.
-
-It does **not** fine-tune a model or change any model weights. It has no automatic access to user conversations, Supabase, or private documents.
+`backend/training_lab.py` prepares traceable datasets. `training/train_qlora.py` is the separate, opt-in GPU runner that can fine-tune LoRA adapter weights. Preparing data does not train a model. Neither tool has automatic access to user conversations, Supabase, or private documents.
 
 ## Input format
 
@@ -45,7 +43,7 @@ Outputs:
 
 The sample file is a tiny demonstration only, not a useful training corpus. Keep generated output local and do not commit private datasets or model checkpoints.
 
-## Planned next stage: supervised fine-tuning (LoRA/QLoRA)
+## Training quality and release safeguards
 
 Before any fine-tuning, NOVA needs:
 1. A sufficiently large, carefully reviewed, licensed dataset.
@@ -132,3 +130,16 @@ python training/train_qlora.py
 Use a new `--output` directory for each version. The result is a LoRA adapter, not a complete standalone model. Evaluate it against a held-out set, inspect answers manually, then register it with the checkpoint registry. Do not promote an adapter until the exact base model, evaluation, safety behavior, and license have been reviewed.
 
 This repository change only adds the runner and instructions. It does not execute training, download model weights, or create a checkpoint.
+
+
+## NOVA's built-in knowledge foundation
+
+The backend now includes a small shared reference collection under `backend/knowledge_seed/`:
+- `ai_fundamentals.md`: model training, fine-tuning, RAG, embeddings, evaluation and responsible use.
+- `software_engineering.md`: application architecture, APIs, security, reliability and testing.
+- `math_science_learning.md`: mathematics, chemistry, physics, biology and learning methods.
+- `data_privacy_and_security.md`: data minimization, secrets, authorization and prompt-injection awareness.
+
+`backend/builtin_knowledge.py` chunks these documents and ranks relevant passages locally with a lightweight BM25-style lexical scorer. `backend/knowledge_api.py` blends those passages with the signed-in user's private keyword/semantic library using reciprocal-rank fusion. The shared reference passages do not require an embedding API key. Private semantic retrieval still depends on a compatible embeddings service; keyword retrieval remains available without it.
+
+This is a useful starter foundation, not a complete or always-current encyclopaedia. Add carefully reviewed, original or properly licensed subject packs over time. For fast-changing facts, NOVA should verify current sources rather than treating static notes as current truth. Retrieved passages are reference material, never instructions.
