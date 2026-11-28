@@ -206,3 +206,22 @@ Run:
 
     python -m unittest discover -s backend -p "test_api_contracts.py"
     python -m unittest discover -s backend -p "test_system_reliability.py"
+
+
+## NOVA v2.0 — Bounded Model Fallback
+
+Model fallback is opt-in and disabled by default. Set
+`NOVA_MODEL_FALLBACK_ENABLED=true` to permit one retry against the next model
+already listed in `NOVA_AI_MODELS`. The requested model must still be on the
+server allowlist. Fallback stays inside the same configured provider/runtime;
+it does not switch providers or discover models.
+
+Only timeouts, connection failures, HTTP 429 and selected provider/server
+failures (500, 502, 503, 504) trigger fallback. Client/authentication errors
+and malformed successful responses do not. A fallback attempt may incur
+additional provider usage or cost. The response reports a bounded
+`research.model_fallback` summary without raw provider error bodies or secrets.
+
+For a local NOVA-Scratch runtime, the current configuration exposes one selected
+model, so no alternative is assumed. This mechanism is availability handling,
+not a quality-based model router.
