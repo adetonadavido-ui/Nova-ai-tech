@@ -256,7 +256,8 @@ async function loadAvailableModels() {
       option.textContent = item.label || item.id;
       select.append(option);
     }
-    select.value = data.default || data.models[0].id;
+    const savedModel = prefRead(prefKeys.model, "");
+    select.value = data.models.some(item => item.id === savedModel) ? savedModel : (data.default || data.models[0].id);
     selectedModel = select.value;
     $("#intelligenceStatus").textContent = data.configured ? "Approved models loaded from the server." : "Model IDs loaded. Provider credentials still need server setup.";
   } catch {
@@ -269,7 +270,8 @@ async function loadAvailableModels() {
 }
 $("#modelSelect")?.addEventListener("change", event => {
   selectedModel = event.target.value;
-  toast(selectedModel ? "Approved model selected for this session." : "No server model selected.");
+  prefWrite(prefKeys.model, selectedModel);
+  toast(selectedModel ? "Approved model selected." : "No server model selected.");
 });
 loadAvailableModels();
 
@@ -387,3 +389,68 @@ $("#clearSessionData")?.addEventListener("click", () => {
   welcome.hidden = false;
   toast("Current demo session cleared.");
 });
+
+
+/* Local display preferences only; never store credentials or chat content here. */
+const prefKeys = {theme:"nova.theme", compact:"nova.compact", motion:"nova.reduceMotion", mode:"nova.mode", model:"nova.model", capabilities:"nova.capabilities"};
+function prefRead(key, fallback) {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+}
+function prefWrite(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+function applyPreferences() {
+  const theme = prefRead(prefKeys.theme, "dark");
+  const compact = prefRead(prefKeys.compact, "false") === "true";
+  const reduceMotion = prefRead(prefKeys.motion, "false") === "true";
+  document.body.classList.toggle("light", theme === "light");
+  document.body.classList.toggle("compact", compact);
+  document.body.classList.toggle("reduce-motion", reduceMotion);
+  if ($("#themeSelect")) $("#themeSelect").value = theme;
+  if ($("#compactMode")) $("#compactMode").checked = compact;
+  if ($("#reduceMotion")) $("#reduceMotion").checked = reduceMotion;
+  selectedMode = prefRead(prefKeys.mode, "general");
+  if ($("#modeSelect")) $("#modeSelect").value = selectedMode;
+  let capabilities = {};
+  try { capabilities = JSON.parse(prefRead(prefKeys.capabilities, "{}")); } catch {}
+  $$("[data-capability]").forEach(item => {
+    if (Object.prototype.hasOwnProperty.call(capabilities, item.dataset.capability)) item.checked = Boolean(capabilities[item.dataset.capability]);
+  });
+}
+applyPreferences();
+$("#themeSelect")?.addEventListener("change", event => {
+  prefWrite(prefKeys.theme, event.target.value);
+  document.body.classList.toggle("light", event.target.value === "light");
+});
+$("#compactMode")?.addEventListener("change", event => {
+  prefWrite(prefKeys.compact, String(event.target.checked));
+  document.body.classList.toggle("compact", event.target.checked);
+});
+$("#reduceMotion")?.addEventListener("change", event => {
+  prefWrite(prefKeys.motion, String(event.target.checked));
+  document.body.classList.toggle("reduce-motion", event.target.checked);
+});
+modeSelect?.addEventListener("change", event => {
+  selectedMode = event.target.value;
+  prefWrite(prefKeys.mode, selectedMode);
+});
+$("#saveIntelligence")?.addEventListener("click", () => {
+  const capabilities = {};
+  $$("[data-capability]").forEach(item => { capabilities[item.dataset.capability] = item.checked; });
+  prefWrite(prefKeys.capabilities, JSON.stringify(capabilities));
+});
+
+async function refreshIntegrationStatuses() {
+  try {
+    const response = await fetch(API_BASE_URL + "/api/tools");
+    if (!response.ok) return;
+    const data = await response.json();
+    for (const tool of data.tools || []) {
+      const target = document.querySelector('[data-integration-status="' + tool.id + '"]');
+      if (target) target.textContent = tool.status === "connected" ? "Connected" : "Planned";
+    }
+  } catch {
+    $$("[data-integration-status]").forEach(target => { target.textContent = "Backend offline"; });
+  }
+}
+refreshIntegrationStatuses();

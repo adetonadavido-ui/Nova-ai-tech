@@ -68,3 +68,9 @@ body{padding-bottom:env(safe-area-inset-bottom)}
  .control-card{border-radius:14px}
  .main{padding-bottom:env(safe-area-inset-bottom)}
 }
+
+body.compact .view{padding-top:22px;padding-bottom:16px}
+body.compact .control-card{padding:16px}
+body.compact .action-card{min-height:118px}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+.settings-panel input[type="checkbox"]{width:18px;height:18px;accent-color:#aaa0ff}

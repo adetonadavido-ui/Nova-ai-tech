@@ -9,6 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from tool_registry import list_tools
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
@@ -97,6 +99,11 @@ async def health():
         "provider_configured": bool(settings.nova_ai_api_key and configured_models()),
         "knowledge_status": "not_connected",
     }
+
+
+@app.get("/api/tools")
+async def tools_catalogue():
+    return {"tools": list_tools()}
 
 
 @app.get("/api/knowledge/status")
