@@ -13,7 +13,7 @@ Run `python training/audit_corpus.py --output training/corpus/audit-report.json`
 1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on the approved corpus.
 2. **Dataset validation:** `prepare_sft_dataset.py` validates SFT JSONL structure, provenance fields, approvals, unique IDs, and split isolation.
 3. **Instruction tuning:** `finetune_instructions.py` starts from a NOVA-Scratch checkpoint and trains only assistant answer tokens. It reads train and validation files only.
-4. **Held-out evaluation:** `evaluate_nova.py` reads the test split after training and writes predictions plus simple diagnostic metrics.
+4. **Held-out evaluation:** `evaluate_nova.py` reads the test split after training and writes predictions plus simple diagnostic metrics, bound to checkpoint, test-set, and tokenizer hashes.\n5. **Research-demo release gate:** `release_gate.py` checks checkpoint identity, minimum evaluation coverage, response availability, and a separate human review record. A pass is research-demo scope only; it never approves production.
 
 ## Reproducibility rules
 
@@ -91,3 +91,5 @@ pretrainer, SFT trainer, held-out evaluator, and local inference server must all
 load the exact matching tokenizer. SFT checkpoints preserve the tokenizer type
 in checkpoint metadata. A tokenizer mismatch must stop the run rather than
 silently changing token IDs.
+
+\n## Research-demo release gate\n\nThe evaluator records SHA-256 hashes for the checkpoint, tokenizer, and test file. After a human has reviewed every prediction and completed the required quality, factuality, safety, privacy/rights, and robustness checks, create a separate review JSON containing the exact checkpoint and evaluation hashes. The gate blocks missing or mismatched evidence. It does not replace independent review or production approval.\n\nRun the gate:\n\n```bash\npython training/release_gate.py --checkpoint training/runs/example/best.pt --evaluation training/runs/example/evaluation.json --review training/runs/example/release-review.json --output training/runs/example/release-gate.json\n```\n\nA review record must be created by a real human reviewer; do not fabricate reviewer identity, timestamps, or approvals. A passing result is limited to a research demonstration and explicitly sets production approval to false.\n
