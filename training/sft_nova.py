@@ -112,6 +112,8 @@ def main():
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--learning-rate", type=float, default=1e-4)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--min-training-pairs", type=int, default=24)
+    parser.add_argument("--min-validation-pairs", type=int, default=4)
     args = parser.parse_args()
     if min(args.steps, args.eval_interval, args.batch_size) < 1 or args.learning_rate <= 0:
         raise SystemExit("SFT steps, interval, batch size and learning rate must be positive.")
@@ -140,10 +142,12 @@ def main():
     validation_paths = load_split(provenance, "validation", args.corpus)
     train_pairs = read_pairs(train_paths)
     validation_pairs = read_pairs(validation_paths)
-    if len(train_pairs) < 2 or not validation_pairs:
+    if len(train_pairs) < args.min_training_pairs or len(validation_pairs) < args.min_validation_pairs:
         raise SystemExit(
-            f"Need at least two training dialogue pairs and one held-out validation pair; "
-            f"found train={len(train_pairs)}, validation={len(validation_pairs)}."
+            f"Insufficient supervised data: require at least {args.min_training_pairs} training "
+            f"and {args.min_validation_pairs} held-out validation pairs; "
+            f"found train={len(train_pairs)}, validation={len(validation_pairs)}. "
+            "Expand the reviewed dialogue corpus instead of overfitting a tiny sample."
         )
 
     train_examples = [encode_pair(pair, tokenizer, config.context_length) for pair in train_pairs]
