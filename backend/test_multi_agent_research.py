@@ -97,3 +97,35 @@ def test_unconfigured_runtime_does_not_attempt_calls():
     ))
     assert report["status"] == "runtime_not_configured"
     assert report["additional_provider_calls"] == 0
+
+
+def test_even_unanimous_same_model_support_keeps_human_review_required():
+    async def handler(request):
+        return httpx.Response(200, json={"choices": [{"message": {"content": "VERDICT: SUPPORTED\\n- Evidence appears aligned."}}]})
+
+    report = asyncio.run(run_multi_agent_research(
+        enabled=True, runtime=runtime(), model="test-model",
+        question="Question", answer="Answer",
+        evidence=[{"source_name": "Source", "content": "Supporting evidence."}],
+        transport=httpx.MockTransport(handler),
+    ))
+    assert report["unanimous_verdict"] == "SUPPORTED"
+    assert report["disagreement_detected"] is False
+    assert report["human_review_required"] is True
+    assert report["review_policy"] == "same_model_specialists_are_not_independent_corroboration"
+
+
+def test_malformed_specialist_payload_is_reported_without_provider_details():
+    async def handler(request):
+        return httpx.Response(200, json={"unexpected": "shape", "secret": "must-not-leak"})
+
+    report = asyncio.run(run_multi_agent_research(
+        enabled=True, runtime=runtime(), model="test-model",
+        question="Question", answer="Answer",
+        transport=httpx.MockTransport(handler),
+    ))
+    assert report["status"] == "unavailable"
+    assert report["specialist_count"] == 0
+    assert report["human_review_required"] is True
+    assert "must-not-leak" not in str(report)
+    assert all(row["failure"] == "invalid_provider_response" for row in report["specialists"])
