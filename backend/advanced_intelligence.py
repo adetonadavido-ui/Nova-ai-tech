@@ -251,7 +251,7 @@ def build_advanced_capability_status() -> dict:
             "independent_parallel_model_agents": "not_implemented",
             "entity_identity_resolution": "not_implemented",
             "semantic_knowledge_graph_reasoning": "not_implemented",
-            "persistent_user_memory_crud": "not_implemented",
+            "persistent_user_memory_crud": "implemented_single_summary_user_controlled",
             "memory_diagnostics": "implemented_limited",
             "truth_and_reliability_checks": "implemented_heuristic_diagnostics",
             "automatic_model_self_training": "disabled",
