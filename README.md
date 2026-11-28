@@ -52,3 +52,14 @@ NOVA initially uses existing AI models behind a modular adapter. Training a comp
 The frontend now includes a single Control Centre grouping model selection, intelligence capability switches, tool/plugin roadmap, scheduling preview and the knowledge-engine workflow. It also includes a web-app manifest and a small offline app-shell service worker so the interface can be installed from a supported Android browser.
 
 **Current limitations:** model selection and capability switches are presentation-level preferences only; the server still uses its private environment-configured model. Plugin cards and schedules are roadmap previews, not live integrations. The knowledge engine does not yet upload, index, embed or retrieve documents. The service worker caches the app shell only; live AI still requires an internet connection and a configured backend.
+
+
+## Intelligence and response modes
+The API exposes a server-approved model list at /api/models. Configure NOVA_AI_MODEL and the optional comma-separated NOVA_AI_MODELS in the private backend environment. Chat requests support general, study, coding and creative response modes. The selected model is checked against the server allowlist; provider credentials are never sent to the browser.
+
+## Knowledge-base foundation
+- backend/knowledge.py provides bounded TXT, Markdown, PDF and DOCX text extraction and overlapping text chunking helpers.
+- backend/migrations/001_knowledge_base.sql is a starting Supabase schema for user-owned documents, chunks, private Storage objects and row-level-security-protected full-text search.
+- The migration is committed as a template only; it has not been applied to any database.
+- Upload and retrieval endpoints remain disabled until NOVA has its own active Supabase project and verified authentication. The separate APEX FOOTBALL project must not be reused for NOVA.
+- This first schema supports keyword/full-text retrieval. Semantic vector search and answer citations are later steps after selecting and testing an embedding model.
