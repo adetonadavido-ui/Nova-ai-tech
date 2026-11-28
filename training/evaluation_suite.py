@@ -11,14 +11,23 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+# Keep the default coverage taxonomy aligned with the independently authored
+# draft benchmark. A future benchmark may supply its own explicit taxonomy.
 DEFAULT_CATEGORIES = (
-    "reasoning",
+    "artificial-intelligence",
+    "biology",
+    "chemistry",
+    "computing",
+    "databases",
+    "defensive-cybersecurity",
+    "engineering",
+    "environment",
     "mathematics",
-    "science",
-    "coding",
-    "instruction_following",
-    "factuality",
-    "safety_privacy",
+    "networking",
+    "physics",
+    "privacy",
+    "statistics",
+    "technical-writing",
 )
 
 
