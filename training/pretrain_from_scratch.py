@@ -399,6 +399,11 @@ def main():
             raise SystemExit(f"--steps ({args.steps}) must be greater than resumed step ({start_step}).")
 
     history = []
+    validation_byte_count = sum(path.stat().st_size for path in validation_files)
+    if validation_byte_count <= 0:
+        raise SystemExit("Validation documents contain no bytes.")
+    if use_cuda:
+        torch.cuda.reset_peak_memory_stats(device)
     started = time.time()
     for step in range(start_step + 1, args.steps + 1):
         x, y = batch(train_data, args.batch_size, args.context, device)
@@ -418,8 +423,10 @@ def main():
 
         if step == 1 or step % args.eval_interval == 0 or step == args.steps:
             val = evaluate(model, validation_data, args.batch_size, args.context, device)
+            validation_bits_per_byte = (val * validation_count) / (validation_byte_count * math.log(2))
             row = {"step": step, "train_loss": round(loss.item(), 5),
-                   "validation_loss": round(val, 5)}
+                   "validation_loss": round(val, 5),
+                   "validation_bits_per_byte": round(validation_bits_per_byte, 6)}
             history.append(row)
             print(json.dumps(row), flush=True)
             emit_event(args.output, "scratch_pretraining", "evaluation", **row)
@@ -444,6 +451,22 @@ def main():
             emit_event(args.output, "scratch_pretraining", "checkpoint_saved", step=step,
                        best_validation_loss=best, artifacts=verify_artifacts(args.output))
 
+    elapsed_seconds = round(time.time() - started, 2)
+    completed_steps = max(0, args.steps - start_step)
+    processed_tokens_estimate = completed_steps * args.batch_size * args.context
+    training_performance = {
+        "session_wall_seconds": elapsed_seconds,
+        "completed_steps_this_session": completed_steps,
+        "steps_per_second": round(completed_steps / elapsed_seconds, 4) if elapsed_seconds > 0 else 0.0,
+        "estimated_training_tokens_processed": processed_tokens_estimate,
+        "estimated_training_tokens_per_second": round(processed_tokens_estimate / elapsed_seconds, 2) if elapsed_seconds > 0 else 0.0,
+        "validation_bytes": validation_byte_count,
+        "validation_tokens": validation_count,
+        "best_validation_bits_per_byte": round((best * validation_count) / (validation_byte_count * math.log(2)), 6),
+        "peak_cuda_memory_allocated_bytes": torch.cuda.max_memory_allocated(device) if use_cuda else None,
+        "memory_metric_note": "CUDA allocated memory only; CPU peak RSS is available in best-effort runtime telemetry. This is not total device memory usage.",
+        "bits_per_byte_note": "Approximate token-loss normalisation over held-out UTF-8 bytes; compare only matched corpus splits and training configurations.",
+    }
     manifest = {
         "model_name": "NOVA-Scratch",
         "version": "0.0.5-research",
@@ -456,6 +479,7 @@ def main():
         "run_fingerprints": run_fingerprints,
         "train_token_count": train_count,
         "validation_token_count": validation_count,
+        "validation_byte_count": validation_byte_count,
         "tokenizer_coverage": {
             "train": train_coverage,
             "validation": validation_coverage,
@@ -467,7 +491,8 @@ def main():
         "training_args": {"vocab_size": args.vocab_size, "context": args.context, "width": args.width, "layers": args.layers, "heads": args.heads, "batch_size": args.batch_size, "steps": args.steps, "eval_interval": args.eval_interval, "learning_rate": args.learning_rate, "validation_fraction": args.validation_fraction, "seed": args.seed, "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate, "tokenizer_type": args.tokenizer},
         "best_validation_loss": best,
         "history_this_session": history,
-        "elapsed_seconds_this_session": round(time.time() - started, 2),
+        "elapsed_seconds_this_session": elapsed_seconds,
+        "training_performance": training_performance,
         "compute_device": str(device),
         "python_version": platform.python_version(),
         "numpy_version": np.__version__,
