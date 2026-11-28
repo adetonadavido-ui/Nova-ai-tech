@@ -19,7 +19,7 @@ track and must never be described as NOVA-owned base weights.
 The scratch runner:
 - starts neural model weights randomly;
 - assigns complete documents to train or validation;
-- fits NOVA's own lightweight word-level tokenizer on training documents only;
+- fits either NOVA's word-level tokenizer or byte-level BPE tokenizer on training documents only;
 - records source, licence, consent assertion, file hash, and split membership;
 - writes separate train and validation token files;
 - saves best/last checkpoints with optimizer, scaler, and RNG state;
@@ -58,6 +58,38 @@ Run the audit unit tests with:
 
 ```bash
 python -m unittest discover -s training -p "test_*.py"
+```
+
+## NOVA byte-level BPE tokenizer v1
+
+NOVA now has a separate deterministic byte-level BPE implementation
+(`nova-byte-bpe-v1`) with UTF-8 byte fallback, stable merge ordering,
+special-token handling, and JSON save/load. It is optional; the established
+`nova-word-v1` format remains the default for backward compatibility.
+
+Compare both tokenizers on the same document-level train/validation split:
+
+```bash
+python training/compare_tokenizers.py --vocab-size 2000 --output training/runs/tokenizer-comparison.json
+```
+
+Start a fresh BPE research run (do not reuse a word-tokenizer run directory):
+
+```bash
+python training/pretrain_from_scratch.py --tokenizer bpe --vocab-size 2000 --output training/runs/nova-scratch-bpe-v0.0.5
+```
+
+The scratch inference server recognises either tokenizer format from
+`tokenizer.json`. A checkpoint's vocabulary and tokenizer format are coupled;
+never replace the tokenizer file beside an existing checkpoint. BPE guarantees
+byte coverage, not factual knowledge or assistant quality, and can produce
+longer sequences than a word tokenizer. Select it only after comparing
+sequence lengths, throughput, and held-out loss.
+
+Run tokenizer unit tests:
+
+```bash
+python -m unittest discover -s training -p "test_nova_bpe_tokenizer.py"
 ```
 
 ## Run a first CPU research experiment
