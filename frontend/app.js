@@ -586,14 +586,14 @@ async function refreshKnowledgeStatus() {
 refreshKnowledgeStatus();
 
 
-/* Integration catalogue: detail-only until the secure provider is configured. */
+/* Integration catalogue: descriptions reflect the capabilities actually shipped. */
 const integrationDescriptions = {
-  "Web research": "Would let NOVA search public websites and return source links. It will not access private accounts or browse as you without separate permission.",
-  "Knowledge base": "Would let you upload documents into your own private library. Each user's files must be protected by account authentication and row-level security.",
-  "Code workspace": "Would let NOVA read selected repositories and help with code. Repository access must be limited to the repositories you approve.",
-  "File tools": "Would let NOVA extract text from supported files you choose to upload. Files are not uploaded in this preview.",
-  "Calendar": "Would let NOVA create or read calendar events only after you authorise the calendar provider and choose the permissions.",
-  "Voice & vision": "Would enable supported speech and image workflows. Microphone, camera and image access must always be initiated by you."
+  "Web research": "Available now: public web search, bounded safe page reading, source links and claim-level evidence checks. It does not sign in to private websites or browse your accounts.",
+  "Knowledge base": "Available when the NOVA database is connected: shared core knowledge and your private document library. Private files require sign-in and row-level security.",
+  "Code workspace": "Not yet connected inside NOVA. Repository access needs a dedicated, user-approved GitHub integration and scoped permissions.",
+  "File tools": "Partially available through Knowledge Library uploads for supported document formats. General-purpose file management and arbitrary desktop file access are not implemented.",
+  "Calendar": "Not connected yet. Calendar access requires an authorised provider connection and explicit event permissions.",
+  "Voice & vision": "Not connected in this NOVA deployment. Image and audio workflows need their own processing pipeline and user-initiated permissions."
 };
 $$("[data-integration]").forEach(button => button.addEventListener("click", () => {
   const name = button.dataset.integration;
