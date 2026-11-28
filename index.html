@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><meta name="description" content="NOVA AI by NovaTech — Think. Learn. Create.">
+<title>NOVA AI — Think. Learn. Create.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#"><span class="brand-mark">✳</span><span><strong>NOVA AI</strong><small>by NovaTech</small></span></a>
+<button class="new-chat" id="newChat"><span>＋</span> New chat</button>
+<div class="side-label">YOUR SPACE</div><div class="history-empty" id="historyEmpty">Your conversations will appear here.</div>
+<div class="sidebar-bottom"><div class="profile-chip"><span class="avatar">N</span><span><b>Nova user</b><small>Personal workspace</small></span></div><p class="build-note">Early access · Version 0.1</p></div>
+</aside>
+<main class="main">
+<header class="topbar"><button class="icon-button menu-button" id="menuButton" aria-label="Open menu">☰</button><div class="mobile-brand"><span class="brand-mark">✳</span><b>NOVA AI</b></div><div class="model-label"><span class="status-dot"></span> NOVA · Preview</div><a class="top-link" href="https://github.com/adetonadavido-ui/Nova-ai-tech" target="_blank" rel="noreferrer">NovaTech ↗</a></header>
+<section class="conversation"><div class="welcome" id="welcome"><div class="orb-wrap"><div class="orb"><span>✳</span></div></div><div class="eyebrow">A NEW KIND OF THINKING SPACE</div><h1>What can we <span>create</span><br>today?</h1><p class="welcome-copy">Ask questions, explore ideas and turn what you imagine into something real.</p>
+<div class="suggestions">
+<button class="suggestion" data-prompt="Teach me a difficult topic in simple steps."><span>✧</span><b>Learn something</b><small>Clear explanations, step by step</small></button>
+<button class="suggestion" data-prompt="Help me plan and build a useful app."><span>⌘</span><b>Build an app</b><small>Turn an idea into a project</small></button>
+<button class="suggestion" data-prompt="Help me understand and improve some code."><span>⟨/⟩</span><b>Write code</b><small>Debug, explain and create</small></button>
+<button class="suggestion" data-prompt="Help me think through a creative idea."><span>✳</span><b>Explore ideas</b><small>Brainstorm something new</small></button>
+</div></div><div class="messages" id="messages" aria-live="polite"></div></section>
+<footer class="composer-area"><form class="composer" id="chatForm"><textarea id="messageInput" rows="1" placeholder="Message NOVA..." aria-label="Message NOVA"></textarea><div class="composer-tools"><span class="composer-hint">NOVA is in early development</span><button class="send-button" type="submit" aria-label="Send message">↑</button></div></form><p class="disclaimer">This is an interface preview. Real AI responses will be enabled after secure backend integration.</p></footer>
+</main></div><script src="app.js"></script></body></html>
