@@ -73,6 +73,7 @@ def benchmark_tokenizer(tokenizer, documents, repeats: int, word_level: bool):
     samples = []
     token_counts = []
     unknown = 0
+    used_ids = set()
     # First pass warms interpreter/code paths; it is not included in timing.
     for text in texts:
         tokenizer.encode(text)
@@ -85,6 +86,7 @@ def benchmark_tokenizer(tokenizer, documents, repeats: int, word_level: bool):
             ids = tokenizer.encode(text)
             round_tokens += len(ids)
             round_lengths.append(len(ids))
+            used_ids.update(ids)
             if word_level:
                 round_unknown += sum(token_id == tokenizer.unk_id for token_id in ids)
         elapsed = max(time.perf_counter() - start, 1e-12)
@@ -116,8 +118,8 @@ def benchmark_tokenizer(tokenizer, documents, repeats: int, word_level: bool):
         ), 2),
         "unknown_tokens": unknown,
         "unknown_rate": round(unknown / token_total, 8) if token_total else 0.0,
-        "vocabulary_size": vocab_size,
-        "vocabulary_utilisation_estimate": None,
+        "vocab_size": vocab_size,
+        "vocabulary_utilisation_estimate": round(len(used_ids) / vocab_size, 6) if vocab_size else 0.0,
         "timing_samples": samples,
         "median_elapsed_seconds": round(median_seconds, 6),
     }
