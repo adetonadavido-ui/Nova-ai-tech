@@ -66,5 +66,24 @@ class EvaluationInputTests(unittest.TestCase):
             validate_evaluation_item(item, 1, set())
 
 
+    def test_accepts_and_preserves_optional_reasoning_rubric_in_input(self):
+        item = valid_item()
+        item["reasoning_rubric"] = {
+            "required_steps": ["add 7", "divide by 4"],
+            "final_answer_contains": ["x = 7"],
+        }
+        item_id, _, _ = validate_evaluation_item(item, 1, set())
+        self.assertEqual(item_id, "case-001")
+
+    def test_rejects_malformed_reasoning_rubric(self):
+        item = valid_item()
+        item["reasoning_rubric"] = {
+            "required_steps": [],
+            "final_answer_contains": ["answer"],
+        }
+        with self.assertRaisesRegex(ValueError, "reasoning_rubric.required_steps"):
+            validate_evaluation_item(item, 1, set())
+
+
 if __name__ == "__main__":
     unittest.main()
