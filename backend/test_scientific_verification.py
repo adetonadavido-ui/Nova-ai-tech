@@ -37,6 +37,13 @@ class ScientificVerificationTests(unittest.TestCase):
     def test_unsupported_formula_is_not_guessed(self):
         self.assertEqual(verify_chemical_equation("CuSO4.5H2O -> CuSO4 + H2O")["status"], "not_verifiable")
 
+
+    def test_ratio_and_percentage_checks(self):
+        self.assertEqual(verify_ratio("2", "3", "4", "6")["status"], "verified")
+        self.assertEqual(verify_ratio("2", "3", "4", "5")["status"], "mismatch")
+        self.assertEqual(verify_percentage("25", "200", "12.5")["status"], "verified")
+        self.assertEqual(verify_percentage("1", "0", "10")["status"], "not_verifiable")
+
     def test_answer_scanner_checks_explicit_equalities(self):
         report = build_scientific_verification("calculate 2+3", "2 + 3 = 6\nThe answer is 5.")
         self.assertEqual(report["summary"]["arithmetic_mismatches"], 1)
