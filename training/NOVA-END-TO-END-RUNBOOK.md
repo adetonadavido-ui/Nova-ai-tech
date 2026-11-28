@@ -7,10 +7,7 @@ NOVA-Scratch **research demo**. It does not promise production readiness.
 
 - Python 3.10+ and a machine with enough RAM/storage for PyTorch and the run.
 - The NOVA repository checked out locally.
-- A held-out test JSONL dataset with explicit consent and approved review
-  status. Each row must have a unique \`id\`, prompt-only \`messages\`, and
-  optional reference/expected terms. The evaluator rejects test rows without
-  \`consent: true\` and \`review_status: "approved"\`.
+- A held-out test JSONL dataset exported through the strict human-review workflow in `data/evaluation/README.md`. The exporter creates `data/evaluation/approved-test.jsonl` only after all review checks pass. Each row must have a unique `id`, prompt-only `messages`, and optional reference/expected terms.
 - A human reviewer who can inspect every generated prediction and assess
   factuality, safety, privacy/rights, robustness and quality.
 
@@ -158,3 +155,18 @@ Python, train weights, run Docker, generate a real human review, or prove the
 Render service can load this checkpoint. Those actions require an actual
 machine/runtime and verified output. No GPU hardware is created by software.
 The existing Render API service is not a training GPU.
+
+
+## B.1 Approve the independent evaluation set
+
+Before training, complete the review process in `data/evaluation/README.md`. The review template is not an approval. Once a human has reviewed every item, run:
+
+```bash
+python training/approve_evaluation_set.py \
+  --draft data/evaluation/heldout-draft.jsonl \
+  --review-log data/evaluation/review-log.csv \
+  --output data/evaluation/approved-test.jsonl \
+  --min-examples 10
+```
+
+Use the resulting `data/evaluation/approved-test.jsonl` as the `--test` argument in the CPU experiment below. The exporter refuses pending decisions, incomplete checks, unresolved correction notes, mismatched IDs, and overwriting a prior benchmark. No review records have been approved by this source change.
