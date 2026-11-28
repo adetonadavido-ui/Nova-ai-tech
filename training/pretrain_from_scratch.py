@@ -23,6 +23,7 @@ from nova_tokenizer import NOVATokenizer
 from nova_bpe_tokenizer import NOVABPETokenizer
 from compute_engine import select_device
 from runtime_telemetry import emit_event, verify_artifacts
+from checkpoint_registry import register_checkpoint
 
 
 def load_manifest(path: Path, root: Path):
@@ -364,6 +365,12 @@ def main():
                     args.output / "best.pt", model, optimizer, scaler, config,
                     "tokenizer.json", step, best, args, corpus_fingerprint,
                 )
+            registry_path = args.output.parent / "checkpoint-registry.jsonl"
+            for checkpoint_path in (args.output / "last.pt", args.output / "best.pt"):
+                if checkpoint_path.is_file():
+                    registered = register_checkpoint(checkpoint_path, registry_path, args.output)
+                    emit_event(args.output, "scratch_pretraining", "checkpoint_registered",
+                               checkpoint=checkpoint_path.name, sha256=registered["sha256"])
             emit_event(args.output, "scratch_pretraining", "checkpoint_saved", step=step,
                        best_validation_loss=best, artifacts=verify_artifacts(args.output))
 
