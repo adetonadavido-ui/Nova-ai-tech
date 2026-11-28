@@ -51,7 +51,7 @@ NOVA initially uses existing AI models behind a modular adapter. Training a comp
 ## Android-ready workspace update
 The frontend now includes a single Control Centre grouping model selection, intelligence capability switches, tool/plugin roadmap, scheduling preview and the knowledge-engine workflow. It also includes a web-app manifest and a small offline app-shell service worker so the interface can be installed from a supported Android browser.
 
-**Current limitations:** model selection and capability switches are presentation-level preferences only; the server still uses its private environment-configured model. Plugin cards and schedules are roadmap previews, not live integrations. The knowledge engine does not yet upload, index, embed or retrieve documents. The service worker caches the app shell only; live AI still requires an internet connection and a configured backend.
+**Current limitations:** model selection and response modes are connected to the backend's server-approved model list; the provider key and available model IDs must still be configured privately on the server. Capability switches are saved preferences and do not activate tools yet. The plugin catalogue is informational, and schedule entries are local drafts rather than live automations. The knowledge engine has a private database schema template, but uploads, indexing, semantic retrieval and source citations are not enabled until NOVA has its own authenticated database. The service worker caches the app shell only; live AI still requires an internet connection and a configured backend.
 
 
 ## Intelligence and response modes
@@ -63,3 +63,10 @@ The API exposes a server-approved model list at /api/models. Configure NOVA_AI_M
 - The migration is committed as a template only; it has not been applied to any database.
 - Upload and retrieval endpoints remain disabled until NOVA has its own active Supabase project and verified authentication. The separate APEX FOOTBALL project must not be reused for NOVA.
 - This first schema supports keyword/full-text retrieval. Semantic vector search and answer citations are later steps after selecting and testing an embedding model.
+
+
+## GitHub Actions usage
+The backend test workflow is set to manual dispatch only. Pushes to the main branch do not automatically run the test job; this helps preserve the repository's Actions allowance. Tests have not been run as part of this UI-building stage.
+
+## Tool catalogue
+`GET /api/tools` returns the server-owned list of planned integrations and their permission scopes. The catalogue is descriptive only: a tool remains unavailable until a secure provider adapter and explicit authorisation flow are implemented.
