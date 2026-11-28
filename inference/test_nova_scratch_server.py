@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from pydantic import ValidationError
 from inference import nova_scratch_server as server
 
@@ -46,6 +47,50 @@ class ScratchServingContractTests(unittest.TestCase):
         self.assertIn("<|system|>", prompt)
         self.assertIn("<|user|>", prompt)
         self.assertTrue(prompt.endswith("<|assistant|>\n"))
+
+    def test_chat_response_matches_openai_compatible_shape(self):
+        class FakeTokenizer:
+            def encode(self, text):
+                return list(text)
+
+        original = (server.API_KEY, server.model, server.tokenizer, server.checkpoint_sha256)
+        try:
+            server.API_KEY = "b" * 32
+            server.model = object()
+            server.tokenizer = FakeTokenizer()
+            server.checkpoint_sha256 = "c" * 64
+            payload = server.ChatRequest(
+                model="nova-scratch",
+                messages=[{"role": "user", "content": "hello"}],
+                max_tokens=8,
+                temperature=0,
+            )
+            with patch.object(server, "generate", return_value="Hello from NOVA"):
+                result = server.chat(payload, "Bearer " + "b" * 32)
+            self.assertEqual(result["object"], "chat.completion")
+            self.assertEqual(result["model"], "nova-scratch")
+            self.assertEqual(result["choices"][0]["message"], {
+                "role": "assistant", "content": "Hello from NOVA"
+            })
+            self.assertEqual(result["x_nova_checkpoint_sha256"], "c" * 64)
+        finally:
+            server.API_KEY, server.model, server.tokenizer, server.checkpoint_sha256 = original
+
+    def test_chat_rejects_unserved_model_id(self):
+        original = (server.API_KEY, server.model, server.tokenizer)
+        try:
+            server.API_KEY = "b" * 32
+            server.model = object()
+            server.tokenizer = object()
+            payload = server.ChatRequest(
+                model="different-model",
+                messages=[{"role": "user", "content": "hello"}],
+            )
+            with self.assertRaises(server.HTTPException) as error:
+                server.chat(payload, "Bearer " + "b" * 32)
+            self.assertEqual(error.exception.status_code, 404)
+        finally:
+            server.API_KEY, server.model, server.tokenizer = original
 
 if __name__ == "__main__":
     unittest.main()
