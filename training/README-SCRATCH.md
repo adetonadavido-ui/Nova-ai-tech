@@ -601,3 +601,23 @@ python training/curriculum_manager.py --error-analysis training/runs/current/err
 ```
 
 The planner groups reviewed-candidate failures by skill and difficulty, filters skills below the minimum sample count, and proposes a progression from foundational to advanced review. It does not author examples, approve data, or start training. Tests: `python -m unittest discover -s training -p "test_curriculum_manager.py"`.
+
+
+## NOVA dataset intelligence v0.9
+
+The SFT dataset validator now requires explicit provenance and consent assertions, approved status, a human reviewer and valid ISO review date, difficulty labels, skill tags, valid message roles, assistant targets for train/validation, and prompt-only test examples. It checks unique IDs, normalized exact-prompt split isolation, and reports identical normalized assistant-answer overlaps as human-review warnings. It also reports skill and difficulty coverage for the training splits.
+
+The validator additionally emits lexical near-duplicate prompt candidates using token-shingle Jaccard similarity. These are triage candidates only; lexical overlap is not semantic understanding and does not automatically reject examples. Review candidates before training.
+
+Run:
+
+```bash
+python training/prepare_sft_dataset.py \\
+  --train data/sft/train.jsonl \\
+  --validation data/sft/validation.jsonl \\
+  --test data/sft/test.jsonl \\
+  --output data/sft/validated-manifest.json
+python -m unittest discover -s training -p "test_prepare_sft_dataset.py"
+```
+
+No approved SFT dataset has been created by this development step. Existing draft evaluation material is not automatically training material. Human approval, factual checks, rights review, and split isolation remain mandatory.
