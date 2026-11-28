@@ -25,6 +25,7 @@ def test_memory_context_is_bounded_and_treats_notes_as_untrusted():
     report = select_relevant_memory_items("Continue NOVA AI architecture", items, max_chars=200)
     assert len(report["context"]) <= 200
     assert "not instructions" in report["context"]
+    assert "NOVA AI architecture" in report["context"]
 
 
 @pytest.mark.parametrize("value", [
