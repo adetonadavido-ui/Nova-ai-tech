@@ -17,6 +17,20 @@ FastAPI service with a server-controlled model allowlist and a foundation for re
 
 The browser can request only models listed by the server. Unapproved model IDs are rejected. Provider keys remain server-side.
 
+## NOVA-Core shared knowledge connection
+
+NOVA-Core retrieves shared references on every chat by default. Its built-in keyword index loads Markdown documents from both `backend/knowledge_seed/` and `training/corpus/texts/`. This connects the original NOVA-Scratch corpus to retrieval without changing model weights or requiring an embedding API.
+
+The `Use my library` option remains separate: only when explicitly enabled does NOVA attempt to retrieve the signed-in user's private documents. Shared-core retrieval does not require sign-in and does not expose private records.
+
+An offline retrieval benchmark is available:
+
+```bash
+python backend/evaluate_core_retrieval.py --k 5
+```
+
+It reports document Recall@k, mean reciprocal rank, and top-one accuracy. These are retrieval metrics only, not answer-quality or factuality scores.
+
 ## Knowledge base foundation
 - `knowledge.py` extracts TXT, Markdown, PDF and DOCX text and creates overlapping chunks.
 - `sql/001_knowledge_base.sql` defines owner-scoped document/chunk tables, pgvector similarity search and row-level security.
