@@ -68,6 +68,17 @@ def split_documents(files, provenance, validation_fraction, seed):
     validation_count = max(1, round(len(indices) * validation_fraction))
     validation_count = min(validation_count, len(indices) - 1)
     validation_set = set(indices[:validation_count])
+    # Keep at least one complete dialogue document in the held-out split so
+    # assistant-span SFT always has genuinely unseen dialogue examples.
+    dialogue_indices = [
+        index for index, file_path in enumerate(files)
+        if file_path.name.startswith("dialogue-")
+    ]
+    if len(dialogue_indices) >= 2 and not (validation_set & set(dialogue_indices)):
+        replacement = next(index for index in dialogue_indices if index not in validation_set)
+        displaced = next(index for index in validation_set if index not in set(dialogue_indices))
+        validation_set.remove(displaced)
+        validation_set.add(replacement)
     train_files, validation_files, train_meta, validation_meta = [], [], [], []
     for index, (file_path, metadata) in enumerate(zip(files, provenance)):
         if index in validation_set:
