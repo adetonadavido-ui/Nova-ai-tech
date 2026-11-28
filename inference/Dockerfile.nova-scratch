@@ -1,0 +1,16 @@
+FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    NOVA_CHECKPOINT_DIR=/models/nova-scratch \
+    PORT=8000
+
+WORKDIR /app
+COPY inference/requirements-nova-scratch.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+COPY inference/nova_scratch_server.py /app/nova_scratch_server.py
+COPY training/nova_transformer.py /app/training/nova_transformer.py
+RUN touch /app/training/__init__.py
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn nova_scratch_server:app --host 0.0.0.0 --port ${PORT}"]
