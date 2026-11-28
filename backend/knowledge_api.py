@@ -320,6 +320,13 @@ async def reindex(request: Request):
     return {"indexed": indexed, "limit_reached": len(rows) == 500}
 
 
+@router.post("/knowledge/core/search")
+async def search_core_knowledge(payload: SearchPayload):
+    """Search NOVA's shared, non-user-specific reference collection."""
+    from builtin_knowledge import search_builtin
+    return {"results": search_builtin(payload.query, payload.limit), "search_mode": "built_in_keyword"}
+
+
 @router.post("/knowledge/search")
 async def search(payload: SearchPayload, request: Request):
     _, token = await current_user(request)
@@ -340,5 +347,10 @@ async def delete_document(document_id: str, request: Request):
 
 
 async def retrieve_knowledge_for_chat(request: Request, query: str) -> list[dict]:
-    _, token = await current_user(request)
-    return await hybrid_search(token, query, 5)
+    """Always retrieve shared knowledge; add private library results only for signed-in users."""
+    authorization = request.headers.get("authorization", "")
+    if authorization.lower().startswith("bearer "):
+        _, token = await current_user(request)
+        return await hybrid_search(token, query, 5)
+    from builtin_knowledge import search_builtin
+    return search_builtin(query, 5)
