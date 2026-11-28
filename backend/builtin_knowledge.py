@@ -26,12 +26,18 @@ def _owner_authorized_corpus_paths() -> set[str]:
         manifest = json.loads(CORPUS_MANIFEST.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return set()
-    return {
-        str(item.get("path"))
-        for item in manifest.get("documents", [])
-        if item.get("review_status") == "project_owner_authorized_research_use"
-        and item.get("human_reviewed") is False
-    }
+    allowed = set()
+    for item in manifest.get("documents", []):
+        if item.get("review_status") != "project_owner_authorized_research_use":
+            continue
+        if item.get("human_reviewed") is not False:
+            continue
+        relative = Path(str(item.get("path") or ""))
+        if relative.parts and relative.parts[0] == "texts":
+            relative = Path(*relative.parts[1:])
+        if relative.parts:
+            allowed.add(relative.as_posix())
+    return allowed
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_+-]{1,}", re.I)
 STOP_WORDS = {
     "about", "after", "again", "also", "and", "are", "because", "been", "before",
