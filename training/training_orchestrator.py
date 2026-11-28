@@ -22,33 +22,40 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
     out = args.output_dir.resolve()
     corpus = args.corpus.resolve()
     manifest = args.manifest.resolve()
-    audit = out / "corpus-audit.json"
-    comparison = out / "tokenizer-comparison.json"
     needs_torch = bool(args.pretrain or args.base_checkpoint or args.test or args.train or args.validation)
     plan = [
         ("environment_preflight", command("preflight.py", "--corpus", corpus, "--manifest", manifest,
              "--output", out / "preflight-report.json", *(["--needs-torch"] if needs_torch else []))),
         ("corpus_audit", command("audit_corpus.py", "--corpus", corpus, "--manifest", manifest,
-             "--output", audit, "--vocab-size", args.vocab_size, "--seed", args.seed,
+             "--output", out / "corpus-audit.json", "--vocab-size", args.vocab_size, "--seed", args.seed,
              "--validation-fraction", args.validation_fraction)),
         ("tokenizer_comparison", command("compare_tokenizers.py", "--corpus", corpus,
-             "--manifest", manifest, "--output", comparison, "--vocab-size", args.bpe_vocab_size,
-             "--seed", args.seed, "--validation-fraction", args.validation_fraction)),
+             "--manifest", manifest, "--output", out / "tokenizer-comparison.json",
+             "--vocab-size", args.bpe_vocab_size, "--seed", args.seed,
+             "--validation-fraction", args.validation_fraction)),
     ]
+
+    supplied_sft = [args.train, args.validation, args.test]
+    if any(supplied_sft) and not all(supplied_sft):
+        raise ValueError("SFT requires all three files: --train, --validation, and --test.")
 
     checkpoint = args.base_checkpoint.resolve() if args.base_checkpoint else None
     if args.pretrain:
         pretrain_dir = out / "pretraining"
         plan.append(("scratch_pretraining", command("pretrain_from_scratch.py",
             "--corpus", corpus, "--manifest", manifest, "--output", pretrain_dir,
-            "--tokenizer", args.tokenizer, "--vocab-size", args.bpe_vocab_size if args.tokenizer == "bpe" else args.vocab_size,
+            "--tokenizer", args.tokenizer,
+            "--vocab-size", args.bpe_vocab_size if args.tokenizer == "bpe" else args.vocab_size,
             "--device", args.device, "--steps", args.pretrain_steps, "--seed", args.seed)))
         checkpoint = pretrain_dir / "best.pt"
+        plan.append(("scratch_checkpoint_compatibility", command("validate_checkpoint.py",
+            "--checkpoint", checkpoint, "--tokenizer", pretrain_dir / "tokenizer.json",
+            "--output", out / "scratch_checkpoint_compatibility.json")))
+    elif args.base_checkpoint:
+        plan.append(("base_checkpoint_compatibility", command("validate_checkpoint.py",
+            "--checkpoint", checkpoint, "--tokenizer", checkpoint.parent / "tokenizer.json",
+            "--output", out / "base_checkpoint_compatibility.json")))
 
-    supplied_sft = [args.train, args.validation, args.test]
-    if any(supplied_sft) and not all(supplied_sft):
-        raise ValueError("SFT requires all three files: --train, --validation, and --test.")
-    evaluation = None
     final_checkpoint = checkpoint
     if all(supplied_sft):
         if checkpoint is None:
@@ -63,57 +70,31 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
             "--validation", args.validation.resolve(), "--output", sft_dir,
             "--device", args.device, "--steps", args.sft_steps, "--seed", args.seed)))
         final_checkpoint = sft_dir / "best.pt"
+        plan.append(("final_checkpoint_compatibility", command("validate_checkpoint.py",
+            "--checkpoint", final_checkpoint, "--tokenizer", sft_dir / "tokenizer.json",
+            "--output", out / "final_checkpoint_compatibility.json")))
+
+    evaluation = None
+    if args.test:
+        if final_checkpoint is None:
+            raise ValueError("--test requires --base-checkpoint or --pretrain.")
         evaluation = out / "evaluation.json"
         plan.append(("independent_heldout_evaluation", command("evaluate_nova.py",
             "--checkpoint", final_checkpoint, "--test", args.test.resolve(),
             "--output", evaluation, "--device", args.eval_device)))
         plan.append(("evaluation_category_scorecard", command("evaluation_suite.py",
             "--evaluation-report", evaluation, "--output", out / "evaluation-scorecard.json")))
-    elif args.test:
-        if checkpoint is None:
-            raise ValueError("--test requires --base-checkpoint or --pretrain.")
-        evaluation = out / "evaluation.json"
-        plan.append(("independent_heldout_evaluation", command("evaluate_nova.py",
-            "--checkpoint", checkpoint, "--test", args.test.resolve(),
-            "--output", evaluation, "--device", args.eval_device)))
-        plan.append(("evaluation_category_scorecard", command("evaluation_suite.py",
-            "--evaluation-report", evaluation, "--output", out / "evaluation-scorecard.json")))
 
-    if args.review:
-        if final_checkpoint is None or evaluation is None:
-            raise ValueError("--review requires a checkpoint and an evaluation report from this pipeline.")
-        plan.append(("research_demo_release_gate", command("release_gate.py",
-            "--checkpoint", final_checkpoint, "--evaluation", evaluation,
-            "--review", args.review.resolve(), "--output", out / "release-gate.json")))
-        plan.append(("serving_package_prepare", command("package_for_serving.py",
-            "--run-dir", final_checkpoint.parent, "--evaluation", evaluation,
-            "--release-gate", out / "release-gate.json",
-            "--destination", out / "serving-package")))
-    # Validate each checkpoint/tokenizer pair before hashing and registering it.
-    compatibility_targets = []
-    if args.pretrain:
-        compatibility_targets.append(("scratch_checkpoint_compatibility", out / "pretraining" / "best.pt"))
-    elif args.base_checkpoint:
-        compatibility_targets.append(("base_checkpoint_compatibility", args.base_checkpoint.resolve()))
-    if all(supplied_sft):
-        compatibility_targets.append(("final_checkpoint_compatibility", out / "instruction-tuning" / "best.pt"))
-    for stage_name, checkpoint_path in compatibility_targets:
-        plan.append((stage_name, command("validate_checkpoint.py",
-            "--checkpoint", checkpoint_path,
-            "--tokenizer", checkpoint_path.parent / "tokenizer.json",
-            "--output", out / (stage_name + ".json"))))
-
-    # Register every checkpoint participating in this run before verifying the registry.
-    # A registry verification with zero records is valid JSON, but is not evidence
-    # that the newly produced checkpoint was protected by an integrity record.
+    # Register every checkpoint participating in this run only after its
+    # tokenizer/architecture compatibility gate has passed.
     registry = out / "checkpoint-artifact-registry.jsonl"
     checkpoints_to_register = []
     if args.pretrain:
         checkpoints_to_register.append(("scratch_checkpoint_register", out / "pretraining" / "best.pt"))
-    if args.base_checkpoint and not args.pretrain:
+    elif args.base_checkpoint:
         checkpoints_to_register.append(("base_checkpoint_register", args.base_checkpoint.resolve()))
-    if final_checkpoint is not None and (not args.pretrain or all(supplied_sft)):
-        checkpoints_to_register.append(("final_checkpoint_register", final_checkpoint))
+    if all(supplied_sft):
+        checkpoints_to_register.append(("final_checkpoint_register", out / "instruction-tuning" / "best.pt"))
     seen_checkpoints = set()
     for stage_name, checkpoint_path in checkpoints_to_register:
         resolved = checkpoint_path.resolve()
@@ -125,12 +106,24 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
             "--run-root", resolved.parent)))
     plan.append(("checkpoint_registry_verify", command("checkpoint_artifact_registry.py",
         "--registry", registry, "verify", "--all")))
+
     plan.append(("model_lineage_index", command("model_lineage.py", "--root", out,
         "--index", out / "model-lineage.jsonl", "index")))
     plan.append(("model_version_comparison", command("model_lineage.py", "--root", out,
         "--index", out / "model-lineage.jsonl", "compare", "--output", out / "model-comparison.json")))
     plan.append(("run_dashboard", command("runtime_dashboard.py", "--run-dir", out,
         "--output", out / "dashboard.html")))
+
+    if args.review:
+        if final_checkpoint is None or evaluation is None:
+            raise ValueError("--review requires a checkpoint and an evaluation report from this pipeline.")
+        plan.append(("research_demo_release_gate", command("release_gate.py",
+            "--checkpoint", final_checkpoint, "--evaluation", evaluation,
+            "--review", args.review.resolve(), "--output", out / "release-gate.json")))
+        plan.append(("serving_package_prepare", command("package_for_serving.py",
+            "--run-dir", final_checkpoint.parent, "--evaluation", evaluation,
+            "--release-gate", out / "release-gate.json",
+            "--destination", out / "serving-package")))
     return plan
 
 def main() -> int:
