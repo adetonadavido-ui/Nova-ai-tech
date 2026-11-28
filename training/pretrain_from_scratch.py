@@ -74,7 +74,7 @@ def split_documents(files, provenance, validation_fraction, seed):
         index for index, file_path in enumerate(files)
         if file_path.name.startswith("dialogue-")
     ]
-    target_dialogue_validation = min(3, max(1, len(dialogue_indices) - 1), validation_count)
+    target_dialogue_validation = min(3, len(dialogue_indices), validation_count)
     dialogue_validation = validation_set & set(dialogue_indices)
     while len(dialogue_validation) < target_dialogue_validation:
         replacement = next(index for index in dialogue_indices if index not in validation_set)
@@ -82,6 +82,13 @@ def split_documents(files, provenance, validation_fraction, seed):
         validation_set.remove(displaced)
         validation_set.add(replacement)
         dialogue_validation.add(replacement)
+    # Never strand all dialogue documents in validation: SFT needs dialogue
+    # pairs for optimisation as well as unseen dialogue pairs for evaluation.
+    if len(dialogue_indices) >= 2 and len(dialogue_validation) == len(dialogue_indices):
+        replacement = next(index for index in indices if index not in validation_set and index not in set(dialogue_indices))
+        displaced = next(index for index in dialogue_validation)
+        validation_set.remove(displaced)
+        validation_set.add(replacement)
     train_files, validation_files, train_meta, validation_meta = [], [], [], []
     for index, (file_path, metadata) in enumerate(zip(files, provenance)):
         if index in validation_set:
