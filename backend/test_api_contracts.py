@@ -6,7 +6,8 @@ model providers, Supabase, or other external services.
 import unittest
 
 from pydantic import ValidationError
-import asyncio\nfrom main import app, ChatMessage, ChatRequest, monitoring_summary
+import asyncio
+from main import app, ChatMessage, ChatRequest, monitoring_summary
 
 
 class ApiRouteContractTests(unittest.TestCase):
