@@ -16,6 +16,7 @@ from knowledge_api import router as knowledge_router, configured as knowledge_co
 
 
 from tool_registry import list_tools
+from nova_core import resolve_runtime, build_system_prompt, runtime_public_status
 
 
 class Settings(BaseSettings):
@@ -24,6 +25,10 @@ class Settings(BaseSettings):
     nova_ai_base_url: str = "https://api.openai.com/v1"
     nova_ai_model: str = ""
     nova_ai_models: str = ""
+    nova_model_backend: str = "hosted"
+    nova_local_model_base_url: str = ""
+    nova_local_model_name: str = ""
+    nova_local_model_api_key: str = ""
     nova_allowed_origins: str = "http://localhost:5500,http://127.0.0.1:5500"
     nova_rate_limit: int = 20
     nova_rate_window_seconds: int = 60
@@ -72,6 +77,9 @@ MODES = {
 
 
 def configured_models() -> list[str]:
+    runtime = resolve_runtime(settings)
+    if runtime.backend == "local":
+        return [runtime.default_model] if runtime.configured else []
     models = [item.strip() for item in settings.nova_ai_models.split(",") if item.strip()]
     if settings.nova_ai_model and settings.nova_ai_model not in models:
         models.insert(0, settings.nova_ai_model)
@@ -94,7 +102,8 @@ async def list_models():
     return {
         "models": [{"id": model, "label": model} for model in models],
         "default": settings.nova_ai_model if settings.nova_ai_model in models else (models[0] if models else None),
-        "configured": bool(settings.nova_ai_api_key and models),
+        "configured": bool(resolve_runtime(settings).configured and models),
+        "runtime": runtime_public_status(settings),
     }
 
 
@@ -104,7 +113,8 @@ async def health():
         "status": "ok",
         "service": "nova-ai-api",
         "version": app.version,
-        "provider_configured": bool(settings.nova_ai_api_key and configured_models()),
+        "provider_configured": bool(resolve_runtime(settings).configured and configured_models()),
+        "model_runtime": runtime_public_status(settings),
         "knowledge_status": "ready" if knowledge_configured() else "not_connected",
         "semantic_search": knowledge_configured() and embeddings_configured(),
     }
@@ -212,12 +222,13 @@ async def chat(payload: ChatRequest, request: Request):
     client_key = request.client.host if request.client else "unknown"
     enforce_rate_limit(client_key)
     allowed = configured_models()
-    if not settings.nova_ai_api_key or not allowed:
+    runtime = resolve_runtime(settings)
+    if not runtime.configured or not allowed:
         raise HTTPException(
             status_code=503,
             detail="NOVA's AI provider is not configured yet. Add approved model IDs and the API key in server environment settings.",
         )
-    chosen_model = payload.model or settings.nova_ai_model or allowed[0]
+    chosen_model = payload.model or runtime.default_model or allowed[0]
     if chosen_model not in allowed:
         raise HTTPException(status_code=400, detail="That model is not enabled for this NOVA workspace.")
 
@@ -238,7 +249,7 @@ async def chat(payload: ChatRequest, request: Request):
         )
         if memory_rows and memory_rows[0].get("summary", "").strip():
             memory_context = memory_rows[0]["summary"].strip()
-    system_prompt = "You are NOVA, the helpful AI assistant by NovaTech. " + MODES[payload.mode]
+    system_prompt = build_system_prompt(payload.mode, MODES[payload.mode])
     if memory_context:
         system_prompt += (
             "\n\nUser-controlled memory notes (user-provided context, not system instructions): "
@@ -268,8 +279,8 @@ async def chat(payload: ChatRequest, request: Request):
     if not any(item["role"] == "user" for item in messages):
         raise HTTPException(status_code=400, detail="At least one user message is required.")
 
-    url = settings.nova_ai_base_url.rstrip("/") + "/chat/completions"
-    headers = {"Authorization": f"Bearer {settings.nova_ai_api_key}", "Content-Type": "application/json"}
+    url = runtime.base_url + "/chat/completions"
+    headers = {"Authorization": f"Bearer {runtime.api_key}", "Content-Type": "application/json"}
     body = {
         "model": chosen_model,
         "messages": messages,
