@@ -419,3 +419,16 @@ instruction tuning, validates a freshly pretrained scratch checkpoint before
 using it as an SFT base, and validates the final tuned checkpoint before
 held-out evaluation. Checkpoint registration follows successful compatibility
 validation. A stage failure stops the controller before later stages run.
+
+
+## Strict held-out inference input checks
+
+Before generating any predictions, `evaluate_nova.py` now requires each evaluation row to contain a non-empty category, prompt-only system/user messages, valid expected-term data, explicit consent, `review_status: "approved"`, and a human review record with reviewer and strict `YYYY-MM-DD` date. This prevents a manually edited approval flag by itself from bypassing the review-export workflow. The evaluator copies the review attribution into each prediction record for auditability.
+
+Run its input-validation tests with:
+
+```bash
+python -m unittest discover -s training -p "test_evaluate_nova_input.py"
+```
+
+This is a provenance/structure check; it cannot independently prove that a human review actually occurred or that the reviewer was competent. Keep the approval manifest and source review log alongside evaluation artifacts.
