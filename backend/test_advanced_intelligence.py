@@ -41,8 +41,8 @@ def test_entity_candidates_are_not_identity_resolved():
 
 def test_multi_agent_blueprint_does_not_claim_parallel_agents():
     report = build_multi_agent_research_blueprint("Research a difficult topic", 3)
-    assert report["execution_mode"] == "single_model_sequential_specialist_roles"
-    assert report["parallel_agents_running"] is False
+    assert report["execution_mode"] == "opt_in_concurrent_specialist_calls"
+    assert report["parallel_agents_running"] == "only_when_runtime_setting_enabled"
     assert all(row["status"] == "planned" for row in report["workstreams"])
 
 
