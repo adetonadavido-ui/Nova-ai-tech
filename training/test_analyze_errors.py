@@ -56,6 +56,19 @@ class ErrorAnalysisTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unique"):
             analyze_report(report)
 
+    def test_preserves_difficulty_for_curriculum_triage(self):
+        report = self.report()
+        report["predictions"][0]["difficulty"] = "intermediate"
+        result = analyze_report(report)
+        math = next(row for row in result["human_review_queue"] if row["id"] == "math-1")
+        self.assertEqual(math["difficulty"], "intermediate")
+
+    def test_rejects_unknown_difficulty(self):
+        report = self.report()
+        report["predictions"][0]["difficulty"] = "expert"
+        with self.assertRaisesRegex(ValueError, "Invalid difficulty"):
+            analyze_report(report)
+
     def test_does_not_claim_to_generate_training_data(self):
         result = analyze_report(self.report())
         self.assertTrue(any("separate train split" in item
