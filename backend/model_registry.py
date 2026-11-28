@@ -14,11 +14,11 @@ OPEN_WEIGHT_MODELS = [
         "modalities": ["text"],
         "context_window": 512,
         "role": "independent-research",
-        "status": "training-pipeline-ready-no-checkpoint",
+        "status": "expanded-corpus-connected-to-core-no-checkpoint",
         "recommended_for": "Future NOVA-owned scratch pretraining experiments after corpus and GPU preparation.",
         "serving_engines": ["NOVA scratch inference server"],
         "model_card_url": "",
-        "notes": "Architecture and training/serving code are in this repository. No NOVA-Scratch weights have been trained or activated yet.",
+        "notes": "The original 17-document training corpus is connected to NOVA-Core retrieval. Architecture and training/serving code are in this repository. No NOVA-Scratch weights have been trained or activated yet.",
     },
     {
         "id": "Qwen/Qwen3.8-27B",
