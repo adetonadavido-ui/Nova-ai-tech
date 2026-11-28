@@ -14,7 +14,10 @@ def inspect(corpus: Path, manifest: Path, output: Path, needs_torch: bool) -> di
     add("python_version", sys.version_info >= (3, 10), platform.python_version())
     add("corpus_directory", corpus.is_dir(), str(corpus))
     add("manifest_file", manifest.is_file(), str(manifest))
-    add("output_parent", output.parent.exists() or output.parent == Path("."), str(output.parent))
+    nearest = output.parent
+    while not nearest.exists() and nearest != nearest.parent:
+        nearest = nearest.parent
+    add("output_parent", nearest.is_dir(), f"nearest existing directory: {nearest}")
     try:
         data = json.loads(manifest.read_text(encoding="utf-8"))
         documents = data.get("documents", [])
@@ -36,7 +39,8 @@ def inspect(corpus: Path, manifest: Path, output: Path, needs_torch: bool) -> di
             {"missing": missing, "unsafe": unsafe})
     except Exception as error:
         add("manifest_parse", False, f"{type(error).__name__}: {error}")
-    add("numpy_available", importlib.util.find_spec("numpy") is not None, "required by training stages")
+    add("numpy_available", (not needs_torch) or importlib.util.find_spec("numpy") is not None,
+        "required for training stages" if needs_torch else "not required for audit/comparison-only run")
     if needs_torch:
         add("pytorch_available", importlib.util.find_spec("torch") is not None,
             "required for scratch pretraining and instruction fine-tuning")
