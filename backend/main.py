@@ -27,6 +27,7 @@ from claim_verification import verify_claims
 from evidence_verification import build_evidence_verification
 from answer_quality import analyze_answer_quality
 from reasoning_planner import build_reasoning_plan, audit_visible_result
+from scientific_verification import build_scientific_verification
 from model_registry import list_open_models, default_open_model, get_open_model
 from builtin_knowledge import load_passages
 
@@ -215,6 +216,7 @@ async def readiness():
         "evidence_verification": {"status": "implemented", "version": "1.5", "method": "citation alignment, lexical evidence matching and literal numeric support diagnostics"},
         "answer_quality": {"status": "implemented", "version": "1.6", "method": "heuristic completeness signals, repetition and contradiction triage, evidence-warning aggregation; no automatic rewriting"},
         "reasoning_planner": {"status": "implemented", "version": "1.7", "method": "bounded task planning and visible-result structural checks; no private chain-of-thought exposure"},
+        "scientific_verification": {"status": "implemented", "version": "1.8", "method": "safe arithmetic AST checks, explicit SI unit registry and simple chemical atom-count balance diagnostics"},
         "independent_training": {
             "status": "expanded_corpus_connected_to_core_no_checkpoint",
             "architecture": "NOVA-owned decoder-only Transformer initialised from random weights",
@@ -463,6 +465,7 @@ async def chat(payload: ChatRequest, request: Request):
         research["evidence_verification"] = build_evidence_verification(
             final_reply, sources, research, research["claim_verification"]
         )
+        research["scientific_verification"] = build_scientific_verification(latest_question, final_reply)
         research["answer_quality"] = analyze_answer_quality(
             latest_question, final_reply, research["evidence_verification"]
         )
