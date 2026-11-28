@@ -62,6 +62,8 @@ class ExperimentManagerTests(unittest.TestCase):
 
     def test_recovery_marks_old_running_record_interrupted(self):
         record = self.create()
+        update_experiment(Path(record["run_dir"]), "running", stage="preflight")
+        update_experiment(Path(record["run_dir"]), "running", stage="corpus_audit")
         result = recover_stale(self.registry, older_than_seconds=10,
                                now=record["created_at_unix"] + 20)
         self.assertEqual(result["count"], 1)
