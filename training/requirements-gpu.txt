@@ -1,0 +1,11 @@
+# Install a PyTorch build matching the machine's CUDA driver first:
+# https://pytorch.org/get-started/locally/
+# Then install this file inside a fresh Linux virtual environment.
+# QLoRA requires a compatible NVIDIA CUDA GPU and bitsandbytes support.
+torch>=2.6,<3.0
+transformers>=5.0,<6.0
+trl>=1.13,<2.0
+peft>=0.18,<1.0
+datasets>=4.0,<5.0
+accelerate>=1.0,<2.0
+bitsandbytes>=0.46,<1.0
