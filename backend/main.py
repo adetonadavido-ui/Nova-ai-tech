@@ -29,6 +29,7 @@ from answer_quality import analyze_answer_quality
 from reasoning_planner import build_reasoning_plan, audit_visible_result
 from advanced_intelligence import build_advanced_intelligence_report
 from graph_api import router as graph_router
+from specialist_review import run_specialist_review
 from scientific_verification import build_scientific_verification
 from memory_intelligence import build_memory_context
 from system_reliability import build_system_diagnostics
@@ -582,6 +583,13 @@ async def chat(payload: ChatRequest, request: Request):
             evidence=advanced_evidence,
             memory_report=research_memory_diagnostics,
             answer=final_reply,
+            claim_verification=research["claim_verification"],
+            visible_result_audit=reasoning_plan["visible_result_audit"],
+        )
+        research["specialist_review"] = run_specialist_review(
+            latest_question,
+            final_reply,
+            evidence=advanced_evidence,
             claim_verification=research["claim_verification"],
             visible_result_audit=reasoning_plan["visible_result_audit"],
         )
