@@ -159,6 +159,14 @@ async def execute_multi_stage_web_research(query: str) -> tuple[list[dict], dict
     for question in questions:
         await collect(question, "initial", question["question"], limit=4)
 
+    # A dedicated pass ensures multipart requests still search for original records.
+    primary_question = {
+        "question_id": "RQ_PRIMARY",
+        "question": f"Which official primary-source records, datasets or original documents directly support: {query}",
+    }
+    primary_query = f"{query} official primary source original dataset government report"
+    await collect(primary_question, "primary_source", primary_query, limit=4)
+
     gaps = identify_unanswered_questions(questions, results_by_question, query)
     follow_up_attempts = []
     for gap in gaps[:2]:
@@ -213,7 +221,9 @@ async def execute_multi_stage_web_research(query: str) -> tuple[list[dict], dict
         "unresolved_questions": unresolved,
         "search_budget": {
             "max_initial_questions": 3,
+            "max_primary_source_searches": 1,
             "max_follow_up_searches": 2,
+            "max_total_searches": 6,
             "actual_searches": len(batches),
             "max_results_per_search": 4,
             "follow_up_results_per_search": 3,
