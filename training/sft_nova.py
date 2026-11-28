@@ -6,7 +6,6 @@ import json
 import random
 import re
 import shutil
-from datetime import datetime
 from pathlib import Path
 
 import torch
@@ -15,6 +14,7 @@ import torch.nn.functional as F
 from nova_bpe_tokenizer import NOVABPETokenizer
 from nova_tokenizer import NOVATokenizer
 from nova_transformer import NOVATransformer, NOVATransformerConfig
+from corpus_review_gate import load_reviewed_dialogue_paths, validate_reviewed_dialogue_record
 
 PAIR_PATTERN = re.compile(
     r"<\|user\|>\s*(.*?)\s*<\|assistant\|>\s*(.*?)(?=\s*<\|user\|>|\Z)",
@@ -33,51 +33,8 @@ def read_pairs(paths):
     return pairs
 
 
-REQUIRED_REVIEW_CHECKS = (
-    "factual_accuracy",
-    "clarity",
-    "nonduplication",
-    "safety",
-    "rights_and_provenance",
-    "training_quality",
-)
-
-
-def validate_reviewed_dialogue_record(record):
-    """Require a real, auditable human approval before SFT consumes a dialogue."""
-    if record.get("consent") is not True:
-        raise ValueError("SFT dialogue must explicitly record consent=true.")
-    if not str(record.get("source") or "").strip() or not str(record.get("license") or "").strip():
-        raise ValueError("SFT dialogue must retain source and licence/ownership provenance.")
-    if record.get("human_reviewed") is not True or record.get("review_status") != "independently_human_reviewed":
-        raise ValueError("SFT blocked: every synthetic dialogue document needs independent human review approval.")
-    if not str(record.get("reviewer") or "").strip() or not str(record.get("review_notes") or "").strip():
-        raise ValueError("SFT blocked: approved dialogue is missing reviewer identity or evidence notes.")
-    try:
-        reviewed_at = datetime.fromisoformat(str(record.get("reviewed_at", "")).replace("Z", "+00:00"))
-    except ValueError as exc:
-        raise ValueError("SFT blocked: reviewed_at must be a valid ISO-8601 timestamp.") from exc
-    if reviewed_at.tzinfo is None or reviewed_at.utcoffset() is None:
-        raise ValueError("SFT blocked: reviewed_at must include a timezone.")
-    checks = record.get("review_checks")
-    if not isinstance(checks, dict) or any(checks.get(key) is not True for key in REQUIRED_REVIEW_CHECKS):
-        raise ValueError("SFT blocked: every required human-review checklist item must be true.")
-
-
 def load_split(provenance, key, corpus):
-    records = provenance.get(key, [])
-    paths = []
-    for record in records:
-        if not isinstance(record, dict):
-            raise ValueError(f"Invalid {key} provenance record.")
-        relative = Path(record.get("path", ""))
-        path = (corpus / relative).resolve()
-        if corpus.resolve() not in path.parents or not path.is_file():
-            raise ValueError(f"Invalid dialogue source path: {relative}")
-        if record.get("data_type") == "synthetic_instruction_dialogue":
-            validate_reviewed_dialogue_record(record)
-            paths.append(path)
-    return paths
+    return load_reviewed_dialogue_paths(provenance, key, corpus)
 
 
 def encode_pair(pair, tokenizer, context_length):
