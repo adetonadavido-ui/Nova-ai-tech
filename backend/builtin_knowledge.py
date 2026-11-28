@@ -1,6 +1,7 @@
 """Retrieve NOVA-authored foundational reference passages without an external API.
 
-These documents are a small curated baseline, not an encyclopaedia or a substitute
+The shared index combines NOVA's Core knowledge seeds and the NOVA-Scratch training
+corpus. It is a curated reference collection, not an encyclopaedia or a substitute
 for current source verification. User documents remain separately authenticated.
 """
 import math
