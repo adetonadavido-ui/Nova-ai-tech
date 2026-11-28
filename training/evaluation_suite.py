@@ -78,12 +78,43 @@ def build_scorecard(report: dict, required_categories=DEFAULT_CATEGORIES,
     missing = [category for category in normalized_required
                if len(groups.get(category, [])) < min_examples_per_category]
     total = len(report["predictions"])
+    normalized_outputs = [
+        " ".join(str(row.get("prediction") or "").lower().split())
+        for row in report["predictions"]
+        if str(row.get("prediction") or "").strip()
+    ]
+    output_counts = defaultdict(int)
+    for output in normalized_outputs:
+        output_counts[output] += 1
+    repeated_outputs = [
+        {"response_sha256": __import__("hashlib").sha256(output.encode("utf-8")).hexdigest(),
+         "count": count, "character_count": len(output)}
+        for output, count in output_counts.items() if count > 1
+    ]
+    response_lengths = [len(output) for output in normalized_outputs]
+    response_shape = {
+        "nonempty_responses": len(normalized_outputs),
+        "empty_responses": total - len(normalized_outputs),
+        "unique_normalized_responses": len(output_counts),
+        "repeated_response_groups": len(repeated_outputs),
+        "repeated_response_instances": sum(item["count"] for item in repeated_outputs),
+        "median_response_characters": __import__("statistics").median(response_lengths) if response_lengths else 0,
+        "min_response_characters": min(response_lengths) if response_lengths else 0,
+        "max_response_characters": max(response_lengths) if response_lengths else 0,
+        "repeated_response_hashes": repeated_outputs,
+        "limitations": [
+            "Repeated outputs can be appropriate for some prompts; review them in context.",
+            "Response length and uniqueness do not measure semantic correctness or reasoning quality.",
+            "A non-empty response is not necessarily a useful or safe response.",
+        ],
+    }
     return {
         "status": "coverage_complete" if not missing else "coverage_incomplete",
         "checkpoint": report.get("checkpoint"),
         "checkpoint_sha256": report.get("checkpoint_sha256"),
         "test_sha256": report.get("test_sha256"),
         "total_examples": total,
+        "response_shape": response_shape,
         "required_categories": normalized_required,
         "min_examples_per_category": min_examples_per_category,
         "missing_or_underrepresented_categories": missing,
