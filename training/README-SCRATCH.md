@@ -233,7 +233,7 @@ own run directory.
 Generate an offline HTML and JSON report for a run:
 
 ```bash
-python training/runtime_dashboard.py --run-dir training/runs/orchestrated-v1/pretraining
+python training/runtime_dashboard.py --run-dir training/runs/orchestrated-v1
 ```
 
 The orchestrator adds this dashboard step automatically after the planned
@@ -304,7 +304,8 @@ The index stores manifest, checkpoint, and tokenizer SHA-256 fingerprints,
 model/configuration details, training status, and validation loss. Re-indexing
 the same unchanged manifest is idempotent; a changed manifest creates a new
 lineage record. The orchestrator indexes and compares after checkpoint
-verification and before generating the dashboard.
+verification, then generates one consolidated dashboard from the complete
+pipeline output directory, including nested training events and checkpoints.
 
 Validation loss can rank comparable experiments, not factuality, safety,
 helpfulness, or general capability. The tool never automatically selects or
