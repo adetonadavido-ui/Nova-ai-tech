@@ -101,3 +101,34 @@ python training/checkpoint_registry.py rollback --approve --human-reviewed
 ```
 
 The registry defaults to `training/model_registry.json` on the local machine. Keep that file and model checkpoints out of public Git commits. The approval flags are an operational safeguard, not proof that a model is safe or good. This registry does not yet switch the live NOVA API to a checkpoint; serving integration is a separate deployment step.
+
+
+## Actual QLoRA fine-tuning runner
+
+NOVA now has an opt-in supervised fine-tuning runner at `training/train_qlora.py`. It uses Hugging Face TRL's SFT trainer with PEFT LoRA adapters and 4-bit NF4 quantization. The original base model is not overwritten. See the [official TRL SFT documentation](https://huggingface.co/docs/trl/sft_trainer) and [PEFT integration guide](https://huggingface.co/docs/trl/peft_integration).
+
+### Hardware and dataset requirements
+
+- A supported NVIDIA CUDA GPU and compatible Linux environment are required. This is not runnable on the Samsung A06 or Render's free web service.
+- Install a PyTorch build matching the machine's CUDA setup, then install `training/requirements-gpu.txt`.
+- The runner defaults to at least 100 training and 10 validation examples. The existing four-row demonstration dataset is intentionally too small and will be rejected.
+- The base model is `Qwen/Qwen3-4B-Instruct-2507`; model weights are downloaded from the model host on first use and require enough disk space and GPU memory.
+- Only use examples with documented rights and consent. Review every example and the provenance manifest before training.
+
+### Workflow
+
+First prepare a reviewed dataset:
+
+```bash
+python backend/training_lab.py your_reviewed_dataset.jsonl training/output
+```
+
+Then, on the compatible GPU machine:
+
+```bash
+python training/train_qlora.py
+```
+
+Use a new `--output` directory for each version. The result is a LoRA adapter, not a complete standalone model. Evaluate it against a held-out set, inspect answers manually, then register it with the checkpoint registry. Do not promote an adapter until the exact base model, evaluation, safety behavior, and license have been reviewed.
+
+This repository change only adds the runner and instructions. It does not execute training, download model weights, or create a checkpoint.
