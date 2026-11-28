@@ -45,6 +45,7 @@ class EvaluatorGenerationTests(unittest.TestCase):
             messages=[{"role": "user", "content": "hello"}],
             max_new_tokens=8,
             device=torch.device("cpu"),
+            min_new_tokens=1,
         )
         self.assertEqual(answer, "OK")
         self.assertEqual(model.calls, 2)
