@@ -285,3 +285,24 @@ Current boundaries: independent parallel model agents, semantic graph
 reasoning, automatic memory learning, and production model release are not
 implemented or approved. NOVA-Scratch pretraining remains blocked until its
 corpus passes the independent human-review gate.
+
+
+## NOVA v3.3 — User-controlled memory and feedback insights
+
+NOVA now supports multiple explicit user memory items through
+`/api/memory/items`. Items are private to the authenticated owner, default to
+`use_in_chat=false`, and can be edited, archived or deleted. Chat only selects
+active items that the user has explicitly enabled, using bounded lexical
+relevance. Memory is untrusted reference data, not instructions. The existing
+single-summary memory remains supported.
+
+The `/api/learning/insights` endpoint aggregates the signed-in user's ratings
+and completion statuses. It does not return feedback text, prompts or answers,
+and does not change model weights. User ratings are signals for review, not
+factual ground truth.
+
+Apply/verify the migration represented by
+`backend/migrations/009_user_controlled_memory_items.sql` in the dedicated
+NOVA Supabase project. The migration has already been applied to the linked
+NOVA project and the table's RLS policies were inspected. It was not applied
+to any other project.
