@@ -125,3 +125,26 @@ Run focused tests:
 ```bash
 python -m unittest discover -s backend -p "test_reasoning_planner.py"
 ```
+
+
+## NOVA v1.8 — Mathematical and Scientific Verification
+
+Chat responses include research.scientific_verification. The deterministic verifier checks
+only narrowly formatted arithmetic equalities explicitly written in an answer. Its
+standalone functions also provide safe AST-based arithmetic, a small dimension-aware SI
+conversion registry, and atom-count checks for simple chemical equations with element
+symbols and parentheses.
+
+The arithmetic evaluator does not use eval and rejects names, calls, attributes,
+unsupported syntax, oversized expressions and extreme exponents. Unit conversion refuses
+unknown units and cross-dimension conversions. Chemical equation checking reports
+atom-count balance only; it does not decide whether a reaction is feasible or whether a
+proposed equation is chemically correct.
+
+The chat integration does not infer unit conversions or chemical equations from free-form
+prose. Unsupported inputs are reported as not verifiable. These checks are deterministic
+diagnostics, not proof that a complete mathematical or scientific answer is correct.
+
+Focused tests:
+
+    python -m unittest discover -s backend -p "test_scientific_verification.py"
