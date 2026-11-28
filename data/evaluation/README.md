@@ -32,3 +32,18 @@ The evaluator reports exact-match and expected-term hits. These are limited diag
 - Human-approved examples: 0
 - Training runs performed from this pack: 0
 - Production approval: none
+
+
+## Enforced approval and export
+
+Use the review template as a starting point, save the completed copy as `review-log.csv`, and run:
+
+```bash
+python training/approve_evaluation_set.py \
+  --draft data/evaluation/heldout-draft.jsonl \
+  --review-log data/evaluation/review-log.csv \
+  --output data/evaluation/approved-test.jsonl \
+  --min-examples 10
+```
+
+The exporter checks that every draft ID has exactly one review row; every decision is approved; reviewer and ISO date are present; all five review checks are `yes`; and no unresolved correction notes remain. It refuses to overwrite an existing output. It writes an approved JSONL plus a SHA-256 manifest. It does not certify the truthfulness or competence of a human reviewer. Any corrections must first be applied to a separate reviewed copy and checked again. Never fill the review sheet automatically or approve it just to pass the validator.
