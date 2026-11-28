@@ -4,6 +4,8 @@ This software can select and schedule work on existing hardware. It cannot
 manufacture a physical GPU or add compute capacity that the host does not have.
 """
 from __future__ import annotations
+import argparse
+import json
 import os
 import torch
 
@@ -57,9 +59,18 @@ def compute_report():
     devices = inspect_devices()
     return {
         "engine": "NOVA Portable Compute",
-        "engine_version": "0.1.0",
+        "engine_version": "0.2.0",
         "devices": devices,
         "selected_auto": str(select_device("auto")),
         "physical_gpu_created": False,
         "note": "NOVA software schedules available hardware; it does not create GPU silicon.",
     }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Inspect hardware available to NOVA.")
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto")
+    args = parser.parse_args()
+    report = compute_report()
+    report["selected_requested"] = str(select_device(args.device))
+    print(json.dumps(report, indent=2))
