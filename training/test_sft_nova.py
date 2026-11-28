@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 
 from sft_nova import encode_pair, read_pairs
+from pretrain_from_scratch import split_documents
 
 
 class FakeTokenizer:
@@ -35,6 +36,18 @@ Answer two.
         self.assertEqual(len(pairs), 2)
         self.assertEqual(pairs[0]["question"], "Question one?")
         self.assertEqual(pairs[0]["answer"], "Answer one.")
+
+    def test_document_split_keeps_dialogue_validation_examples(self):
+        files = [Path(f"doc-{i}.md") for i in range(17)]
+        files[3] = Path("dialogue-train.md")
+        files[11] = Path("dialogue-validation.md")
+        metadata = [{"path": str(path)} for path in files]
+        train_files, validation_files, _, validation_meta = split_documents(
+            files, metadata, validation_fraction=0.10, seed=42
+        )
+        self.assertTrue(any(path.name.startswith("dialogue-") for path in validation_files))
+        self.assertTrue(any(path.name.startswith("dialogue-") for path in train_files))
+        self.assertEqual(len(validation_files), 2)
 
     def test_encode_pair_masks_prompt_and_trains_answer_plus_eos(self):
         inputs, targets, mask = encode_pair(
