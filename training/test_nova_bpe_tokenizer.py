@@ -47,6 +47,28 @@ class NOVABPETokenizerTests(unittest.TestCase):
             sample = "alpha delta unseen 🚀"
             self.assertEqual(first.encode(sample), second.encode(sample))
 
+    def test_duplicate_merge_outputs_reuse_ids_without_vocab_holes(self):
+        tokenizer = NOVABPETokenizer([
+            ("61", "62"),       # ab
+            ("6162", "63"),     # abc
+            ("62", "63"),       # bc
+            ("61", "6263"),     # abc via a + bc: reuse existing ID
+        ])
+        self.assertEqual(tokenizer.get_vocab_size(), len(tokenizer.id_to_piece))
+        self.assertEqual(sorted(tokenizer.id_to_piece), list(range(tokenizer.get_vocab_size())))
+        self.assertEqual(tokenizer.decode(tokenizer.encode("abc")), "abc")
+
+    def test_invalid_merge_reference_is_rejected(self):
+        with self.assertRaises(ValueError):
+            NOVABPETokenizer([("6162", "63")])
+
+    def test_incompatible_tokenizer_metadata_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            saved = Path(directory) / "tokenizer.json"
+            saved.write_text('{"format":"nova-byte-bpe-v1","special_tokens":[],"base_byte_count":256,"merges":[]}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                NOVABPETokenizer.from_file(saved)
+
     def test_invalid_vocabulary_size_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "corpus.txt"
