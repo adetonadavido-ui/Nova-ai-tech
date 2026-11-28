@@ -49,7 +49,7 @@ jobs:
       - name: Run inference tests
         run: python -m unittest discover -s inference -p "test_*.py"
 
-      - name: Audit expanded 21-document corpus
+      - name: Audit expanded 25-document corpus
         run: |
           python training/audit_corpus.py \
             --output artifacts/corpus-audit.json \
@@ -71,12 +71,12 @@ jobs:
             --tokenizer bpe \
             --vocab-size 512 \
             --device cpu \
-            --context 64 \
-            --width 64 \
-            --layers 2 \
+            --context 96 \
+            --width 96 \
+            --layers 3 \
             --heads 4 \
             --batch-size 4 \
-            --steps 500 \
+            --steps 1000 \
             --eval-interval 50 \
             --learning-rate 0.0003 \
             --seed 42 \
@@ -87,10 +87,10 @@ jobs:
           python training/sft_nova.py \
             --checkpoint artifacts/nova-scratch-deep-cpu/best.pt \
             --corpus training/corpus \
-            --steps 800 \
+            --steps 1500 \
             --eval-interval 100 \
             --batch-size 4 \
-            --learning-rate 0.0001 \
+            --learning-rate 0.00005 \
             --seed 42
 
       - name: Compare pretraining and instruction-tuned answers
