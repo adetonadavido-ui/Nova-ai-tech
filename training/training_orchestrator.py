@@ -85,6 +85,20 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
             "--run-dir", final_checkpoint.parent, "--evaluation", evaluation,
             "--release-gate", out / "release-gate.json",
             "--destination", out / "serving-package")))
+    # Validate each checkpoint/tokenizer pair before hashing and registering it.
+    compatibility_targets = []
+    if args.pretrain:
+        compatibility_targets.append(("scratch_checkpoint_compatibility", out / "pretraining" / "best.pt"))
+    elif args.base_checkpoint:
+        compatibility_targets.append(("base_checkpoint_compatibility", args.base_checkpoint.resolve()))
+    if all(supplied_sft):
+        compatibility_targets.append(("final_checkpoint_compatibility", out / "instruction-tuning" / "best.pt"))
+    for stage_name, checkpoint_path in compatibility_targets:
+        plan.append((stage_name, command("validate_checkpoint.py",
+            "--checkpoint", checkpoint_path,
+            "--tokenizer", checkpoint_path.parent / "tokenizer.json",
+            "--output", out / (stage_name + ".json"))))
+
     # Register every checkpoint participating in this run before verifying the registry.
     # A registry verification with zero records is valid JSON, but is not evidence
     # that the newly produced checkpoint was protected by an integrity record.
