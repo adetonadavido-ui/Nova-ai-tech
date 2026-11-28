@@ -57,6 +57,7 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     model: str
+    sources: list[dict] = Field(default_factory=list)
 
 
 MODES = {
