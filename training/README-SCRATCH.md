@@ -311,3 +311,13 @@ Validation loss can rank comparable experiments, not factuality, safety,
 helpfulness, or general capability. The tool never automatically selects or
 activates a production model. A lineage record also does not independently
 validate dataset rights or human review.
+
+
+## Optional gated serving package stage
+
+When `--review review.json` is supplied together with a checkpoint and
+held-out test evaluation, the orchestrator runs the human research-demo release
+gate and then prepares a hash-matched `serving-package`. If the gate blocks,
+the pipeline stops and no package is created. Without a real review file,
+packaging is skipped. This is still research-demo packaging, never production
+activation.
