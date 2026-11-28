@@ -621,3 +621,28 @@ python -m unittest discover -s training -p "test_prepare_sft_dataset.py"
 ```
 
 No approved SFT dataset has been created by this development step. Existing draft evaluation material is not automatically training material. Human approval, factual checks, rights review, and split isolation remain mandatory.
+
+
+## NOVA Learning Intelligence Engine v1.0
+
+The learning-intelligence planner combines three separate signals:
+
+- evaluation error-analysis counts and their skill/difficulty tags;
+- training example coverage by skill and difficulty from the validated SFT manifest;
+- the initial NOVA skill taxonomy in `training/skill_taxonomy.json`.
+
+Run it directly after evaluation and error analysis:
+
+```bash
+python training/analyze_errors.py --evaluation-report training/runs/current/evaluation.json --output training/runs/current/error-analysis.json
+python training/learning_intelligence.py \\
+  --error-analysis training/runs/current/error-analysis.json \\
+  --dataset-manifest training/runs/current/sft-dataset-manifest.json \\
+  --taxonomy training/skill_taxonomy.json \\
+  --output training/runs/current/learning-intelligence-plan.json
+python -m unittest discover -s training -p "test_learning_intelligence.py"
+```
+
+The dataset manifest is optional when no approved SFT dataset is available. The central orchestrator automatically adds error analysis and learning-intelligence planning after held-out evaluation; when SFT data is part of the run, it also supplies the validated dataset coverage manifest. These stages only produce a review plan. They do not create examples, change model weights, or establish mastery. Evaluation phrase matching and small sample counts remain weak signals and must be checked by a human reviewer.
+
+The dataset validator also reports per-skill, per-difficulty example counts so the planner can identify coverage gaps. A coverage gap is not proof of poor model performance, and no recorded error is not proof of mastery.
