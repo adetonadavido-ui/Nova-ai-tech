@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project": "NOVA-Scratch",
-  "corpus_status": "expanded_original_research_corpus_v2_structured_dialogue",
+  "corpus_status": "expanded_original_research_corpus_v3_multidomain_dialogue",
   "documents": [
     {
       "path": "texts/computing-foundations.md",
@@ -128,7 +128,31 @@
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true
+    },
+    {
+      "path": "texts/dialogue-physics-v1.md",
+      "source": "Original educational dialogue examples authored specifically for the NOVA project",
+      "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
+      "consent": true
+    },
+    {
+      "path": "texts/dialogue-chemistry-v1.md",
+      "source": "Original educational dialogue examples authored specifically for the NOVA project",
+      "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
+      "consent": true
+    },
+    {
+      "path": "texts/dialogue-biology-v1.md",
+      "source": "Original educational dialogue examples authored specifically for the NOVA project",
+      "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
+      "consent": true
+    },
+    {
+      "path": "texts/dialogue-programming-v1.md",
+      "source": "Original educational dialogue examples authored specifically for the NOVA project",
+      "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
+      "consent": true
     }
   ],
-  "document_count": 21
+  "document_count": 25
 }
