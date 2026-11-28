@@ -1,0 +1,6 @@
+FROM qwen3:4b
+
+# NOVA local development profile. This is a configured variant, not newly trained weights.
+PARAMETER num_ctx 4096
+PARAMETER temperature 0.6
+PARAMETER top_p 0.8
