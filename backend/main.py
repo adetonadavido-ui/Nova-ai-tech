@@ -210,6 +210,7 @@ async def readiness():
     return {
         "application": {"status": "running", "build_commit": settings.nova_build_commit or None},
         "claim_verification": {"status": "implemented", "version": "1.0", "method": "deterministic lexical and numeric evidence audit"},
+        "evidence_verification": {"status": "implemented", "version": "1.5", "method": "citation alignment, lexical evidence matching and literal numeric support diagnostics"},
         "independent_training": {
             "status": "expanded_corpus_connected_to_core_no_checkpoint",
             "architecture": "NOVA-owned decoder-only Transformer initialised from random weights",
