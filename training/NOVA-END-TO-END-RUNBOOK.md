@@ -68,7 +68,7 @@ python training/training_orchestrator.py \\
   --device cpu \\
   --eval-device cpu \\
   --pretrain-steps 40 \\
-  --test data/sft/approved-test.jsonl \\
+  --test data/evaluation/approved-test.jsonl \\
   --output-dir training/runs/nova-first-research
 \`\`\`
 
