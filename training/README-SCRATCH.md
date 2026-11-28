@@ -191,7 +191,7 @@ follow [the end-to-end runbook](NOVA-END-TO-END-RUNBOOK.md).
 
 ## Central pipeline controller
 
-`training/training_orchestrator.py` coordinates corpus auditing, word-vs-BPE
+`training/training_orchestrator.py` is the canonical controller. It coordinates corpus auditing, word-vs-BPE
 comparison, optional scratch pretraining, optional SFT dataset validation,
 instruction fine-tuning, held-out evaluation, and the human-reviewed
 research-demo release gate. It runs each stage as a separate Python process,
