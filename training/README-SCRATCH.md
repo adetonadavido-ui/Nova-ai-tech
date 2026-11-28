@@ -564,3 +564,16 @@ python training/reasoning_scorecard.py --evaluation-report reasoning-evaluation.
 ```
 
 The checklist scorer reports whether reviewer-authored phrases appear in each model response. It cannot establish that a step is logically valid, that a phrase is used correctly, or that the model has sound reasoning. Human subject-matter review remains mandatory. Do not mark draft examples approved merely to make the pipeline run.
+
+
+## NOVA checkpoint-to-checkpoint evaluation comparison
+
+Evaluate a baseline and candidate checkpoint against the exact same approved held-out JSONL file, then compare their reports:
+
+```bash
+python training/evaluate_nova.py --checkpoint training/runs/baseline/best.pt --test data/evaluation/approved-test.jsonl --output training/runs/baseline/evaluation.json
+python training/evaluate_nova.py --checkpoint training/runs/candidate/best.pt --test data/evaluation/approved-test.jsonl --output training/runs/candidate/evaluation.json
+python training/compare_checkpoints.py --baseline training/runs/baseline/evaluation.json --candidate training/runs/candidate/evaluation.json --output training/runs/checkpoint-comparison.json
+```
+
+The comparator requires matching held-out file hashes, exact case IDs, categories, and expected-phrase metadata. It reports exact-match, non-empty, and expected-phrase diagnostic deltas by category and identifies changed outputs. These are not semantic correctness metrics; inspect changed answers and obtain human review. The tool never selects, activates, or approves a checkpoint. Run its tests with `python -m unittest discover -s training -p "test_compare_checkpoints.py"`.
