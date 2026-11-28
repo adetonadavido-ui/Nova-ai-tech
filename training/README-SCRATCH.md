@@ -32,7 +32,7 @@ final held-out test set remain necessary.
 
 ## Current original corpus
 
-The repository now includes 17 original project-authored educational and technical documents under `training/corpus/texts/`, registered in `corpus_manifest.json`. The manifest records project authorship, the project's use/consent basis, and exact file paths. The collection is also connected to NOVA-Core's built-in retrieval index. This is a broader research seed, not an encyclopaedia or a sufficient dataset for a capable general assistant. Continue adding diverse, reviewed material and retain provenance for every document.
+The repository now includes 21 original project-authored educational, technical and structured dialogue documents under `training/corpus/texts/`, registered in `corpus_manifest.json`. The manifest records project authorship, the project's use/consent basis, and exact file paths. The collection is also connected to NOVA-Core's built-in retrieval index. This is a broader research seed, not an encyclopaedia or a sufficient dataset for a capable general assistant. Continue adding diverse, reviewed material and retain provenance for every document.
 
 Do not use private chats, personal records, credentials, copyrighted books, or scraped websites without a valid rights basis and appropriate consent.
 
@@ -130,11 +130,7 @@ capacity beyond the host hardware.
 
 ## Research-run status
 
-A separate small CPU research experiment was executed using the same original
-six-document corpus and the NOVA tokenizer/model design. Its checkpoint bundle
-is an experiment artifact, not a production release and not automatically
-installed in the hosted API. Re-run the repository trainer on the target
-environment to create a reproducible in-repository run directory.
+A previous small CPU research experiment was executed against an earlier corpus version using the NOVA tokenizer/model design. Its checkpoint bundle is an experiment artifact, not a production release and not automatically installed in the hosted API. It is not a checkpoint trained on the current 21-document corpus. Run the repository trainer again to create a reproducible checkpoint for the current corpus.
 
 ## Compute reality
 
