@@ -1,5 +1,5 @@
 -- NOVA v3.1 user-scoped knowledge graph.
--- Apply in the linked Supabase SQL editor before enabling the graph API.
+-- RLS and explicit Data API grants are kept together.
 create table if not exists public.nova_graph_entities (
     id uuid primary key default gen_random_uuid(),
     user_id uuid not null references auth.users(id) on delete cascade,
@@ -45,17 +45,50 @@ create index if not exists nova_graph_relationships_object_idx
 alter table public.nova_graph_entities enable row level security;
 alter table public.nova_graph_relationships enable row level security;
 
+revoke all on table public.nova_graph_entities from anon, authenticated, service_role;
+revoke all on table public.nova_graph_relationships from anon, authenticated, service_role;
+grant select, insert, update, delete on table public.nova_graph_entities to authenticated;
+grant select, insert, update, delete on table public.nova_graph_entities to service_role;
+grant select, insert, update, delete on table public.nova_graph_relationships to authenticated;
+grant select, insert, update, delete on table public.nova_graph_relationships to service_role;
+
 drop policy if exists "Users manage own NOVA graph entities" on public.nova_graph_entities;
-create policy "Users manage own NOVA graph entities"
-    on public.nova_graph_entities for all
-    using (auth.uid() = user_id)
-    with check (auth.uid() = user_id);
+drop policy if exists "NOVA graph entities select own" on public.nova_graph_entities;
+drop policy if exists "NOVA graph entities insert own" on public.nova_graph_entities;
+drop policy if exists "NOVA graph entities update own" on public.nova_graph_entities;
+drop policy if exists "NOVA graph entities delete own" on public.nova_graph_entities;
+create policy "NOVA graph entities select own"
+    on public.nova_graph_entities for select to authenticated
+    using ((select auth.uid()) = user_id);
+create policy "NOVA graph entities insert own"
+    on public.nova_graph_entities for insert to authenticated
+    with check ((select auth.uid()) = user_id);
+create policy "NOVA graph entities update own"
+    on public.nova_graph_entities for update to authenticated
+    using ((select auth.uid()) = user_id)
+    with check ((select auth.uid()) = user_id);
+create policy "NOVA graph entities delete own"
+    on public.nova_graph_entities for delete to authenticated
+    using ((select auth.uid()) = user_id);
 
 drop policy if exists "Users manage own NOVA graph relationships" on public.nova_graph_relationships;
-create policy "Users manage own NOVA graph relationships"
-    on public.nova_graph_relationships for all
-    using (auth.uid() = user_id)
-    with check (auth.uid() = user_id);
+drop policy if exists "NOVA graph relationships select own" on public.nova_graph_relationships;
+drop policy if exists "NOVA graph relationships insert own" on public.nova_graph_relationships;
+drop policy if exists "NOVA graph relationships update own" on public.nova_graph_relationships;
+drop policy if exists "NOVA graph relationships delete own" on public.nova_graph_relationships;
+create policy "NOVA graph relationships select own"
+    on public.nova_graph_relationships for select to authenticated
+    using ((select auth.uid()) = user_id);
+create policy "NOVA graph relationships insert own"
+    on public.nova_graph_relationships for insert to authenticated
+    with check ((select auth.uid()) = user_id);
+create policy "NOVA graph relationships update own"
+    on public.nova_graph_relationships for update to authenticated
+    using ((select auth.uid()) = user_id)
+    with check ((select auth.uid()) = user_id);
+create policy "NOVA graph relationships delete own"
+    on public.nova_graph_relationships for delete to authenticated
+    using ((select auth.uid()) = user_id);
 
 create or replace function public.nova_graph_touch_updated_at()
 returns trigger language plpgsql as $$
@@ -64,6 +97,7 @@ begin
     return new;
 end;
 $$;
+revoke all on function public.nova_graph_touch_updated_at() from public, anon, authenticated, service_role;
 
 drop trigger if exists nova_graph_entities_touch on public.nova_graph_entities;
 create trigger nova_graph_entities_touch before update on public.nova_graph_entities
