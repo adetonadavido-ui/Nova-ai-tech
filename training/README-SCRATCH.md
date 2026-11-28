@@ -32,7 +32,7 @@ final held-out test set remain necessary.
 
 ## Current original corpus
 
-The repository now includes 21 original project-authored educational, technical and structured dialogue documents under `training/corpus/texts/`, registered in `corpus_manifest.json`. The manifest records project authorship, the project's use/consent basis, and exact file paths. The collection is also connected to NOVA-Core's built-in retrieval index. This is a broader research seed, not an encyclopaedia or a sufficient dataset for a capable general assistant. Continue adding diverse, reviewed material and retain provenance for every document.
+The repository now includes 100 original project-authored educational, technical and structured dialogue documents under `training/corpus/texts/`, registered in `corpus_manifest.json`. The manifest records project authorship, the project's use/consent basis, and exact file paths. The collection is also connected to NOVA-Core's built-in retrieval index. This is a broader research seed, not an encyclopaedia or a sufficient dataset for a capable general assistant. Continue adding diverse, reviewed material and retain provenance for every document.
 
 Do not use private chats, personal records, credentials, copyrighted books, or scraped websites without a valid rights basis and appropriate consent.
 
@@ -444,3 +444,25 @@ Run the focused tests with:
 ```bash
 python -m unittest discover -s training -p "test_run_fingerprints.py"
 ```
+
+## Reproducible tokenizer benchmark v2
+
+The tokenizer comparison now validates every manifest entry's consent assertion,
+source and licence/ownership basis, safe in-corpus path, UTF-8 content, unique
+document hash, and declared document count. It trains both tokenizers on the
+same seeded document split and reports separate train/validation sequence
+lengths, unknown-token rate, vocabulary utilisation, fit time, and repeated
+encoding throughput measurements.
+
+Run it with:
+
+```bash
+python training/compare_tokenizers.py --vocab-size 2000 --repeats 3 \
+  --seed 42 --output training/runs/tokenizer-comparison.json
+```
+
+The offline dashboard now reads this report and displays held-out token count,
+encoding throughput, unknown rate and tokenizer fit time. These are tokenizer
+microbenchmarks, not Transformer training speed or model-quality results.
+Only matched-configuration pretraining and independent held-out evaluation can
+compare next-token loss; even that does not establish factuality or safety.
