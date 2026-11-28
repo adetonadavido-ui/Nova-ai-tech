@@ -466,3 +466,32 @@ encoding throughput, unknown rate and tokenizer fit time. These are tokenizer
 microbenchmarks, not Transformer training speed or model-quality results.
 Only matched-configuration pretraining and independent held-out evaluation can
 compare next-token loss; even that does not establish factuality or safety.
+
+## Matched tokenizer training comparison
+
+Each new scratch training run now records:
+- steps/second and estimated training tokens/second;
+- elapsed training time and number of completed steps;
+- peak CUDA allocated memory when training on CUDA (CPU peak RSS remains in best-effort runtime telemetry);
+- validation token and UTF-8 byte counts;
+- approximate held-out validation bits-per-byte, derived from token-average loss.
+
+Because word and BPE token losses are measured over different token units, raw
+validation loss per token must not be ranked across tokenizer formats. After
+running separate word and BPE experiments with the same corpus split, seed,
+architecture dimensions, target steps, device and all non-tokenizer settings,
+compare their manifests:
+
+```bash
+python training/compare_tokenizer_runs.py \
+  training/runs/nova-word-run \
+  training/runs/nova-bpe-run \
+  --output training/runs/cross-tokenizer-comparison.json
+```
+
+The comparison rejects mismatched corpus fingerprints or experiment settings.
+It ranks only approximate validation bits-per-byte and reports throughput,
+CUDA allocated memory and checkpoint hashes. The offline dashboard displays
+the result when the comparison JSON is placed in the dashboard root. This
+metric is approximate and does not prove general language ability, factuality,
+safety or production readiness. The script never selects or activates a model.
