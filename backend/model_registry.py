@@ -1,39 +1,24 @@
 """Curated open-weight model catalogue for NOVA.
 
 Metadata is descriptive only: adding a model here does not download weights,
-provision GPU capacity, or enable an inference endpoint.
+provision compute, or enable an inference endpoint.
 """
 
 OPEN_WEIGHT_MODELS = [
     {
-        "id": "nova-scratch",
-        "name": "NOVA-Scratch (independent research model)",
-        "publisher": "NovaTech",
-        "license": "NOVA project output; verify training-corpus rights before release",
-        "parameters": "config-dependent",
-        "modalities": ["text"],
-        "context_window": 512,
-        "role": "independent-research",
-        "status": "expanded-corpus-connected-to-core-no-checkpoint",
-        "recommended_for": "Future NOVA-owned scratch pretraining experiments after corpus and GPU preparation.",
-        "serving_engines": ["NOVA scratch inference server"],
-        "model_card_url": "",
-        "notes": "The original 17-document training corpus is connected to NOVA-Core retrieval. Architecture and training/serving code are in this repository. No NOVA-Scratch weights have been trained or activated yet.",
-    },
-    {
-        "id": "Qwen/Qwen3.8-27B",
-        "name": "Qwen3.8-27B",
+        "id": "Qwen/Qwen3-0.6B",
+        "name": "Qwen3-0.6B",
         "publisher": "Qwen",
         "license": "Apache-2.0",
-        "parameters": "27B",
-        "modalities": ["text", "image", "video"],
-        "context_window": 262144,
+        "parameters": "0.6B",
+        "modalities": ["text"],
+        "context_window": 32768,
         "role": "primary",
-        "status": "candidate",
-        "recommended_for": "Higher-capability hosted GPU inference and later NOVA adaptation.",
-        "serving_engines": ["vLLM", "SGLang", "Transformers"],
-        "model_card_url": "https://huggingface.co/Qwen/Qwen3.8-27B",
-        "notes": "Requires substantial GPU memory. Do not attempt to run on a low-memory phone or the current free Render web service.",
+        "status": "download-required",
+        "recommended_for": "Smallest practical NOVA local-development candidate for CPU experiments and later adapter fine-tuning.",
+        "serving_engines": ["Ollama", "llama.cpp", "Transformers"],
+        "model_card_url": "https://huggingface.co/Qwen/Qwen3-0.6B",
+        "notes": "Pretrained and instruction/post-trained by Qwen, not by NovaTech. The standard weights are about 1.5 GB; actual RAM needs are higher. Not suitable for the current free Render service or a typical entry-level Android phone as a host.",
     },
     {
         "id": "qwen3:4b",
@@ -45,10 +30,10 @@ OPEN_WEIGHT_MODELS = [
         "context_window": 4096,
         "role": "local-development",
         "status": "download-required",
-        "recommended_for": "No-provider-key local development on a suitable computer through Ollama.",
+        "recommended_for": "Higher-capability local development on a computer with sufficient RAM.",
         "serving_engines": ["Ollama"],
         "model_card_url": "https://ollama.com/library/qwen3:4b",
-        "notes": "NOVA's Modelfile creates a configured variant named nova-local:4b. The weights remain Qwen3 weights and are not trained from scratch by NovaTech.",
+        "notes": "NOVA's Modelfile creates a configured variant. The underlying weights remain Qwen3 weights and are not trained from scratch by NovaTech.",
     },
     {
         "id": "Qwen/Qwen3-4B-Instruct-2507",
@@ -60,17 +45,35 @@ OPEN_WEIGHT_MODELS = [
         "context_window": 262144,
         "role": "development",
         "status": "candidate",
-        "recommended_for": "Lower-resource prototype inference and adapter experiments.",
+        "recommended_for": "A larger instruction-tuned model for later experiments when suitable compute is available.",
         "serving_engines": ["vLLM", "SGLang", "Transformers", "llama.cpp"],
         "model_card_url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
-        "notes": "Smaller than the primary candidate, but still needs suitable memory and compute for responsive inference.",
+        "notes": "Requires substantially more memory and compute than the 0.6B option.",
+    },
+    {
+        "id": "nova-scratch",
+        "name": "NOVA-Scratch (independent research model)",
+        "publisher": "NovaTech",
+        "license": "NOVA project output; verify training-corpus rights before release",
+        "parameters": "config-dependent",
+        "modalities": ["text"],
+        "context_window": 512,
+        "role": "independent-research",
+        "status": "research-only",
+        "recommended_for": "Independent NOVA-owned model research, kept separate from the pretrained Qwen runtime.",
+        "serving_engines": ["NOVA scratch inference server"],
+        "model_card_url": "",
+        "notes": "NOVA-Scratch is an experimental randomly initialized model. It is not the Qwen model and is not approved as the production assistant.",
     },
 ]
 
 
 def list_open_models() -> list[dict]:
     """Return safe, public model metadata without credentials or runtime secrets."""
-    return [dict(item, serving_engines=list(item["serving_engines"]), modalities=list(item["modalities"])) for item in OPEN_WEIGHT_MODELS]
+    return [
+        dict(item, serving_engines=list(item["serving_engines"]), modalities=list(item["modalities"]))
+        for item in OPEN_WEIGHT_MODELS
+    ]
 
 
 def get_open_model(model_id: str) -> dict | None:
@@ -81,6 +84,6 @@ def get_open_model(model_id: str) -> dict | None:
 
 
 def default_open_model() -> str:
-    """Keep the established primary open-weight candidate as the fallback."""
+    """Return the smallest primary candidate; this does not activate inference."""
     primary = next((item for item in OPEN_WEIGHT_MODELS if item.get("role") == "primary"), None)
     return primary["id"] if primary else OPEN_WEIGHT_MODELS[0]["id"]
