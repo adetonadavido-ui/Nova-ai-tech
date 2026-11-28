@@ -1,0 +1,16 @@
+{"id":"retrieval-001","query":"How does Big O describe time complexity, and when should binary search be used?","expected_files":["algorithms-and-data-structures.md"],"category":"algorithms"}
+{"id":"retrieval-002","query":"Explain primary keys foreign keys normalization transactions and database indexes.","expected_files":["databases-and-data-modeling.md"],"category":"databases"}
+{"id":"retrieval-003","query":"What do DNS TCP UDP HTTPS TLS and API timeouts mean?","expected_files":["networks-and-internet.md"],"category":"networking"}
+{"id":"retrieval-004","query":"How do CPU cores virtual memory processes threads and GPU hardware work?","expected_files":["operating-systems-and-computing-resources.md"],"category":"systems"}
+{"id":"retrieval-005","query":"Explain conditional probability independent events correlation causation and p values.","expected_files":["statistics-and-probability.md"],"category":"statistics"}
+{"id":"retrieval-006","query":"Use SI units dimensional analysis Newton laws force acceleration momentum and energy.","expected_files":["physics-measurement-and-mechanics.md"],"category":"physics"}
+{"id":"retrieval-007","query":"How should ecology field sampling biodiversity population and conservation studies be designed?","expected_files":["biology-ecology-and-field-methods.md"],"category":"biology-ecology"}
+{"id":"retrieval-008","query":"What are threat models least privilege authentication authorization secrets and incident response?","expected_files":["cybersecurity-defensive-engineering.md"],"category":"cybersecurity"}
+{"id":"retrieval-009","query":"Explain unit tests integration tests end to end testing metrics traces logs SLO and rollback.","expected_files":["product-reliability-and-observability.md"],"category":"reliability"}
+{"id":"retrieval-010","query":"How do I structure technical instructions, citations, units, examples and revision?","expected_files":["technical-writing-and-communication.md"],"category":"communication"}
+{"id":"retrieval-011","query":"How do training validation and test splits, dataset hashes, model metrics and human evaluation work?","expected_files":["ai-evaluation-and-dataset-governance.md"],"category":"ai-evaluation"}
+{"id":"retrieval-012","query":"Explain supervised fine tuning, embeddings, retrieval augmented generation, LoRA and pretraining.","expected_files":["ai-model-basics.md"],"category":"ai-fundamentals"}
+{"id":"retrieval-013","query":"What is a set union intersection complement and how do I calculate mole ratios?","expected_files":["mathematical-reasoning.md"],"category":"mathematics"}
+{"id":"retrieval-014","query":"How do producers consumers decomposers food webs forests and biodiversity interact?","expected_files":["environment-and-sustainability.md"],"category":"environment"}
+{"id":"retrieval-015","query":"How can a startup validate customer problems, pricing, cash flow and product-market demand?","expected_files":["entrepreneurship-and-product.md"],"category":"entrepreneurship"}
+{"id":"retrieval-016","query":"Explain variables loops functions data types debugging APIs and web application architecture.","expected_files":["programming-and-computing.md"],"category":"programming"}
