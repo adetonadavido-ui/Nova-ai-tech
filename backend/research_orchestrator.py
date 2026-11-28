@@ -73,7 +73,7 @@ def build_plan(query: str, use_knowledge: bool = False) -> dict:
             "execution": "available" if tool["status"] == "available" else "not_connected",
             "reason": (
                 "Shared NOVA-Core knowledge is searched by default; private user documents are accessed only when Use my library is enabled."
-                if tool_id == "knowledge_base" and use_knowledge
+                if tool_id == "knowledge_base"
                 else "Relevant capability identified, but this integration is not connected for execution."
             ),
         })
