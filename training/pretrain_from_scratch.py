@@ -11,7 +11,7 @@ import torch
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 from nova_transformer import NOVATransformer, NOVATransformerConfig
 
-SPECIAL = ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>"]
+SPECIAL = ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>"]
 
 def load_manifest(path: Path, root: Path):
     obj = json.loads(path.read_text(encoding="utf-8"))
