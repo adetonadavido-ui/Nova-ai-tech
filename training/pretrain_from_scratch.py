@@ -250,6 +250,14 @@ def main():
         if not all(path.is_file() for path in required):
             raise SystemExit("Resume requires tokenizer.json and both token binary files from the original run.")
         tokenizer = load_tokenizer(tokenizer_path)
+        saved_tokenizer_format = json.loads(tokenizer_path.read_text(encoding="utf-8")).get("format")
+        expected_tokenizer_format = "nova-byte-bpe-v1" if args.tokenizer == "bpe" else "nova-word-v1"
+        if saved_tokenizer_format != expected_tokenizer_format:
+            raise SystemExit(
+                f"Resume tokenizer mismatch: run contains {saved_tokenizer_format}, "
+                f"but --tokenizer={args.tokenizer} requests {expected_tokenizer_format}. "
+                "Use the original tokenizer type or start a fresh versioned run."
+            )
         train_count = train_tokens_path.stat().st_size // 4
         validation_count = validation_tokens_path.stat().st_size // 4
 
