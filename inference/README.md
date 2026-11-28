@@ -142,3 +142,38 @@ It does not create GPU hardware, train model weights, download third-party
 models, or make a small randomly initialized model a capable general assistant.
 CPU generation may be slow. This service is not a production deployment
 approval.
+
+
+## Training-to-serving release bridge
+
+Do not copy an arbitrary checkpoint into the inference directory. Prepare a
+research-demo package only after held-out evaluation and the human review gate
+have both passed for the exact same artifacts:
+
+\`\`\`bash
+python training/package_for_serving.py \\
+  --run-dir training/runs/orchestrated-v1/pretraining \\
+  --evaluation training/runs/orchestrated-v1/evaluation.json \\
+  --release-gate training/runs/orchestrated-v1/release-gate.json \\
+  --destination training/runs/orchestrated-v1/serving-package
+\`\`\`
+
+For an SFT model, set \`--run-dir\` to its \`instruction-tuning\` directory.
+The evaluation report must refer to that SFT checkpoint and its copied
+tokenizer. The bridge verifies the run manifest, checkpoint/tokenizer hashes,
+evaluation report and release-gate hashes, then copies only \`best.pt\` and
+\`tokenizer.json\` into a new destination with a package manifest.
+
+The bridge refuses an existing destination, mismatched artifacts, missing
+evaluation, or a blocked release gate. It never changes NOVA-Core backend
+selection, never activates a model, and never converts research-demo approval
+into production approval.
+
+To run the packaged research model locally, mount the package directory
+read-only at \`/models/nova-scratch\` in the CPU inference container described
+above. Configure a long private \`NOVA_INFERENCE_API_KEY\`; optionally set
+\`NOVA_CHECKPOINT_SHA256\` to the checkpoint hash from
+\`serving-package.json\`. First verify \`/ready\`, then authenticated
+\`/v1/models\` and a small \`/v1/chat/completions\` request. These runtime
+checks must be performed on a machine with the required dependencies and
+trusted artifacts; they have not been run by the GitHub file editor.
