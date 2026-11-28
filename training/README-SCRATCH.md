@@ -577,3 +577,14 @@ python training/compare_checkpoints.py --baseline training/runs/baseline/evaluat
 ```
 
 The comparator requires matching held-out file hashes, exact case IDs, categories, and expected-phrase metadata. It reports exact-match, non-empty, and expected-phrase diagnostic deltas by category and identifies changed outputs. These are not semantic correctness metrics; inspect changed answers and obtain human review. The tool never selects, activates, or approves a checkpoint. Run its tests with `python -m unittest discover -s training -p "test_compare_checkpoints.py"`.
+
+
+## NOVA error analysis and curriculum priorities
+
+After generating a held-out evaluation report, create a review queue and skill-level curriculum priorities:
+
+```bash
+python training/analyze_errors.py --evaluation-report training/runs/current/evaluation.json --output training/runs/current/error-analysis.json
+```
+
+The report flags empty answers, exact-reference mismatches, missing expected phrases, missing reasoning checklist phrases, and groups them by category and optional `skill_tags`. These are candidate failures: phrase and exact-match checks can produce false positives, so verify the prompt, reference, and response manually. Use the resulting priorities to author separate original examples in a reviewed training split. Never move held-out test prompts or answers into training. The tool does not generate training data or change any checkpoint. Tests: `python -m unittest discover -s training -p "test_analyze_errors.py"`.
