@@ -90,3 +90,12 @@ def runtime_public_status(settings) -> dict:
             "Hosted model endpoint selected. NOVA's orchestration layer remains NOVA-owned."
         ),
     }
+
+
+def runtime_route_url(runtime: ModelRuntime, route: str) -> str:
+    """Build a route URL for NOVA's OpenAI-compatible runtime."""
+    allowed = {"models", "chat/completions"}
+    normalized = route.strip("/")
+    if normalized not in allowed:
+        raise ValueError("Unsupported model runtime route.")
+    return runtime.base_url.rstrip("/") + "/" + normalized
