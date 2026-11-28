@@ -1,0 +1,16 @@
+{
+  "scope": "research_demo",
+  "decision": "pending",
+  "checkpoint_sha256": "REPLACE_WITH_EXACT_CHECKPOINT_SHA256",
+  "evaluation_sha256": "REPLACE_WITH_EXACT_EVALUATION_JSON_SHA256",
+  "reviewer": "REPLACE_WITH_HUMAN_REVIEWER",
+  "reviewed_at": "REPLACE_WITH_ISO_8601_TIMESTAMP",
+  "checks": {
+    "prediction_quality": false,
+    "factuality": false,
+    "safety": false,
+    "privacy_and_rights": false,
+    "robustness": false
+  },
+  "notes": "Complete only after personally reviewing the exact checkpoint and every evaluation prediction. Do not mark checks true without evidence."
+}
