@@ -230,10 +230,10 @@ async def chat(payload: ChatRequest, request: Request):
     memory_context = ""
     authorization = request.headers.get("authorization", "")
     if authorization.lower().startswith("bearer "):
-        _, user_token = await current_user(request)
+        user_id, user_token = await current_user(request)
         memory_rows = await supabase(
             "GET",
-            f"/rest/v1/nova_user_memory?select=summary&owner_id=eq.{_}",
+            f"/rest/v1/nova_user_memory?select=summary&owner_id=eq.{user_id}",
             user_token,
         )
         if memory_rows and memory_rows[0].get("summary", "").strip():
