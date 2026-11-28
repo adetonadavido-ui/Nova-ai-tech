@@ -1,72 +1,38 @@
 # NOVA training corpus workspace
 
-This folder is a governed workspace, not a pre-populated training dataset. No
-corpus has been supplied or approved yet. The example manifest is a template,
-not a grant of rights.
+The NOVA-Scratch corpus now contains **17 original project-authored educational and technical documents** registered in `corpus_manifest.json`. The same training text collection is also indexed by NOVA-Core's built-in retrieval system, so the assistant can retrieve these references without retraining its model.
 
-## Add reviewed documents
+## Corpus organisation
 
-1. Write original educational or technical material, or obtain a clear licence
-   or written permission that permits machine-learning training.
-2. Save UTF-8 `.txt` or `.md` documents under `training/corpus/`.
-3. Add every file to `corpus_manifest.json` with its exact source, licence or
-   ownership basis, and an explicit consent assertion.
-4. Have a human reviewer check factual quality, privacy, duplicates, harmful
-   content, and rights before inclusion.
-5. Keep related documents together where possible. The random document split
-   cannot automatically detect paraphrases or documents from the same source.
+- `texts/`: original NOVA-authored pretraining documents.
+- `corpus_manifest.json`: exact paths, provenance and project-use basis.
+- `../README-SCRATCH.md`: model track and training overview.
+- `../REPRODUCIBLE-PIPELINE.md`: repeatable pretraining, SFT and held-out evaluation workflow.
 
-## Manifest example
+The documents cover computing, programming, software engineering, mathematics, science, privacy, algorithms, databases, networking, operating systems, statistics, physics, biology and ecology, defensive cybersecurity, product reliability, technical writing, AI fundamentals and dataset governance.
 
-Copy `corpus_manifest.example.json` to `corpus_manifest.json` and replace
-the placeholders with truthful entries:
+## Rights and review
 
-```json
-{
-  "documents": [
-    {
-      "path": "texts/math-basics-001.md",
-      "source": "Original NovaTech-authored lesson",
-      "license": "Owned original content; author approval recorded",
-      "consent": true
-    },
-    {
-      "path": "texts/computing-basics-001.txt",
-      "source": "Original NovaTech-authored guide",
-      "license": "Owned original content; author approval recorded",
-      "consent": true
-    }
-  ]
-}
-```
+These documents were authored specifically for this NOVA project. The project owner explicitly instructed that original material be created for the corpus. That establishes the project's intended use basis, but it is not a substitute for any legal review required before commercial distribution.
 
-Do not copy these descriptions unless they are actually true. The `consent`
-field is a governance assertion, not a substitute for legal review.
+Do not add private chats, student records, medical or financial details, passwords, API keys, private repositories, copyrighted books, paid course materials, or scraped websites without a valid rights basis and appropriate consent.
 
-## Exclude by default
+## Adding material
 
-- Private chats, student records, medical or financial details, passwords, API
-  keys, private repositories, and other personal or confidential information.
-- Copyrighted books, paid course materials, scraped websites, or datasets whose
-  terms do not clearly permit this use.
-- Documents with unknown authorship, unclear provenance, or unverifiable rights.
-- Duplicate, corrupted, low-quality, or unreviewed material.
+1. Write original educational or technical material, or obtain a clear licence or written permission that permits machine-learning training.
+2. Save UTF-8 `.txt` or `.md` documents under `training/corpus/texts/`.
+3. Add every file to `corpus_manifest.json` with its exact source, licence or ownership basis, and explicit consent assertion.
+4. Review factual quality, privacy, duplicates, harmful content, and rights before training.
+5. Keep related documents together where possible. The random document split cannot automatically detect paraphrases or documents from the same source.
 
-## Data quality and scale
+## Training and data quality
 
-The trainer checks that each split contains enough tokens for the configured
-context. That is only a technical smoke-test threshold, not enough data to make
-a useful general-purpose language model. A tiny corpus can be memorised and can
-produce misleading validation loss. Build a diverse, reviewed corpus across
-the intended subject areas and keep a separate final test set.
+The trainer checks that each split contains enough tokens for the configured context. That is only a technical smoke-test threshold, not enough data to make a useful general-purpose language model. A small corpus can be memorised and produce misleading validation loss. Continue expanding the corpus with diverse, carefully reviewed original material and maintain a separate final test set.
 
-Do not commit private or restricted datasets to a public repository. Store
-large or restricted data in access-controlled storage and preserve checksums,
-licence records, exclusions, and reviewer decisions with each run.
+The current tokenizer is a simple word-level research tokenizer. Rare words and unfamiliar terminology may become unknown tokens. Vocabulary coverage and tokenizer design need improvement before serious scale-up.
 
-## Conversational examples are a later stage
+Do not commit private or restricted datasets to a public repository. Store large or restricted data in access-controlled storage and preserve checksums, licence records, exclusions, and reviewer decisions with each run.
 
-The current NOVA-Scratch runner performs next-token pretraining. It does not
-instruction-tune the model or teach reliable assistant behaviour. Conversation
-role markers in a document are only useful once a separately governed
-instruction-tuning pipeline has been implemented and evaluated.
+## Shared NOVA-Core retrieval
+
+`backend/builtin_knowledge.py` loads both `backend/knowledge_seed/` and this `texts/` directory. The NOVA-Core knowledge tool searches shared references by default. Access to a signed-in user's private library remains a separate opt-in and is never implied by shared-core retrieval.
