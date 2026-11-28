@@ -94,7 +94,7 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - The backend reads the provider credential from the Render secret environment variable `NOVA_AI_API_KEY`; never put the real key in GitHub or the browser.
 - `NOVA_AI_BASE_URL` defaults to `https://api.openai.com/v1`.
 - `NOVA_AI_MODEL` is the default model; `NOVA_AI_MODELS` is the comma-separated server-side allowlist.
-- The initial allowlist is `gpt-6-luna,gpt-6.2-sol`, with `gpt-6-luna` as the lower-cost default. Availability and usage costs depend on the provider account.
+- The model allowlist must contain exact model IDs supported by the selected provider. The example configuration deliberately leaves model IDs blank rather than supplying fictional or provider-specific aliases.
 - `NOVA_EMBEDDING_MODEL=text-embedding-3-small` powers semantic search with the same provider key.
 - NOVA does not train a new foundation model from ordinary chat messages. The Knowledge Library supplies private uploaded reference material at answer time, and Saved Memory supplies notes the user explicitly chooses to save. Actual model fine-tuning is a separate, optional process.
 
@@ -175,12 +175,12 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 
 ## NOVA tool execution engine — public research and knowledge
 - `backend/tool_executor.py` executes only server-allowlisted research and knowledge tools selected by the request planner.
-- Public research uses a fixed DuckDuckGo HTML search endpoint. It returns up to five result titles, domains, snippets and source links; it does not fetch arbitrary result pages or claim that snippets are independently verified. Search is best-effort and may return no results if the provider changes or rate-limits requests.
-- Public search is a read-only operation and does not require access to the user's private account. No arbitrary URL fetch tool is exposed.
+- Public research uses a fixed DuckDuckGo HTML search endpoint, decomposes requests into focused questions, adds a dedicated primary-source search, and runs bounded follow-ups. It safely reads up to six selected result pages and extracts relevant passages, dates when available, and page provenance. Unsafe or unreadable pages fall back to clearly labelled snippets. Search is best-effort and may return no results if the provider changes or rate-limits requests.
+- Public search and page reading are read-only and do not require access to the user's private account. Page reading only follows validated search-result URLs; no general arbitrary-URL fetch endpoint is exposed.
 - Knowledge retrieval runs when **Use my library** is enabled. Private document retrieval is attempted only when the user explicitly enables that option and presents a valid Supabase bearer session. If credentials are invalid or expired, private access is denied and only shared core knowledge may be used.
 - Every executed tool records its permission, access scope, execution status and result count in the returned plan. Evidence records include stable evidence IDs, source names, source types, source links where public, and the permission scope used.
 - Retrieved web snippets and knowledge passages are untrusted data, never instructions. NOVA is instructed to distinguish evidence from assumptions and cite source names/links rather than inventing sources.
-- The search parser uses Python's standard-library HTML parser and the existing `httpx` dependency; no paid API key is required. Provider availability and terms may change.
+- Search uses the public provider's HTML results; full-page reading uses a bounded asynchronous HTTP client. No paid search API key is required. Provider availability and terms may change.
 - These are source-code changes. No tests, GitHub Actions, external provider validation or live deployment have been run as part of this change.
 
 
@@ -189,9 +189,9 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Source tiers are heuristics: government/education/intergovernmental domains and recognised scholarly hosts receive a stronger domain signal; selected established publishers receive a publisher signal; other domains are unassessed. None of these tiers proves that a claim is true.
 - Results from the same registrable domain are grouped so duplicate listings are not misrepresented as independent corroboration.
 - The conflict detector compares numeric statements in short search snippets with similar topic wording. It reports possible differences for review, not definitive contradictions; it can miss conflicts or produce false positives. The model is instructed to check units, dates, definitions and scope before drawing conclusions.
-- The configured model receives evidence IDs, source names, snippets, source links and reliability caveats, and is instructed to compare agreement/disagreement and cite supported factual claims inline with the exact `[E#]` IDs.
+- The configured model receives evidence IDs, extracted full-page passages when available, publication-date metadata, source links and reliability caveats. It is instructed to compare primary-source evidence with secondary reporting and cite supported factual claims inline with exact `[E#]` IDs.
 - The response API returns a `research` object containing source assessments, conflict candidates, citation count, independent-domain count and methodology notes. The dashboard displays source signals and possible conflicts with links.
-- Public web results are still search snippets only; NOVA does not fetch arbitrary source pages or independently verify their full contents in this release. High-stakes claims need direct primary-source review.
+- Full-page reading is bounded and restricted to URLs returned by NOVA's own search provider. It does not guarantee that a source is truthful, complete or primary. High-stakes claims still need expert review and direct inspection of original records.
 - This is deterministic source-analysis plus one configured model's synthesis pass, not a separate fact-checking model or parallel agent swarm. No tests, GitHub Actions, external provider checks or live deployment were run for this change.
 
 
@@ -214,3 +214,12 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Primary-source signals are heuristics, not proof that a page is an original record. The model is instructed to compare institutional/official evidence with secondary reporting and distinguish publication date from event date.
 - This is source reading and evidence traceability, not a guarantee of truth. The engine does not execute page scripts, bypass paywalls, log in, download arbitrary files, or independently certify factual claims.
 - `aiohttp` is installed as the bounded asynchronous HTTP client. No tests, GitHub Actions, live provider validation or deployment were run for this milestone.
+
+
+## Deployment readiness and release tracking
+- Render's connected service is configured for automatic deploys from the `main` branch. `NOVA_BUILD_COMMIT` is a non-secret release marker surfaced by `GET /api/health` so the running service can be matched to a Git commit.
+- The service uses the root `requirements.txt`, which includes `backend/requirements.txt`, and starts from the root `main.py` entry point. The backend dependencies include the bounded async page reader.
+- A healthy web process does not mean the model is active. `GET /api/health` reports whether a model provider is configured; `GET /api/runtime/status` probes the configured model endpoint without exposing credentials.
+- AI chat cannot be activated until the service owner supplies a valid provider key and exact model ID, or a separately hosted authenticated inference endpoint. Do not put keys in GitHub or the browser.
+- The Render free web service is suitable for the app/API layer, not for hosting Qwen3.8-27B GPU inference. A separate GPU host requires an approved budget and adult account-owner oversight.
+- No model weights are downloaded or trained by deployment. Training requires an appropriate dataset, consent/licensing checks and suitable GPU hardware.
