@@ -56,7 +56,7 @@ class OrchestratorPlanTests(unittest.TestCase):
                         names.index("base_checkpoint_register"))
         scorecard = dict(plan)["evaluation_category_scorecard"]
         self.assertTrue(any(part.endswith("evaluation_suite.py") for part in scorecard))
-        self.assertIn("evaluation-scorecard.json", scorecard)
+        self.assertTrue(any(part.endswith("evaluation-scorecard.json") for part in scorecard))
 
     def test_existing_checkpoint_evaluation_requires_torch_preflight(self):
         plan = build_plan(self.args(
@@ -76,7 +76,7 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertTrue(any(part.endswith("validate_checkpoint.py") for part in validate))
         register = dict(plan)["scratch_checkpoint_register"]
         self.assertIn("register", register)
-        self.assertIn("best.pt", register)
+        self.assertTrue(any(part.endswith("best.pt") for part in register))
 
     def test_sft_pipeline_registers_both_base_and_final_checkpoints(self):
         plan = build_plan(self.args(
