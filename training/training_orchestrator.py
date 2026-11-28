@@ -81,6 +81,10 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         plan.append(("research_demo_release_gate", command("release_gate.py",
             "--checkpoint", final_checkpoint, "--evaluation", evaluation,
             "--review", args.review.resolve(), "--output", out / "release-gate.json")))
+        plan.append(("serving_package_prepare", command("package_for_serving.py",
+            "--run-dir", final_checkpoint.parent, "--evaluation", evaluation,
+            "--release-gate", out / "release-gate.json",
+            "--destination", out / "serving-package")))
     plan.append(("checkpoint_registry_verify", command("checkpoint_artifact_registry.py",
         "--registry", out / "checkpoint-artifact-registry.jsonl", "verify", "--all")))
     plan.append(("model_lineage_index", command("model_lineage.py", "--root", out,
