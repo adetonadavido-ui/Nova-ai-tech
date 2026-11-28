@@ -138,6 +138,7 @@ function navigate(view) {
   $("#pageTitle").textContent = titles[view];
   sidebar.classList.remove("open");
   if (view === "chat") setTimeout(() => input.focus(), 80);
+  if (view === "control") loadEvaluationHistory();
 }
 $$("[data-view]").forEach(button => button.addEventListener("click", event => {
   event.preventDefault();
@@ -188,6 +189,7 @@ async function sendMessage(raw) {
     if (data.sources?.length) pending.textContent += "\n\nSources: " + [...new Set(data.sources.map(item => item.filename).filter(Boolean))].join(", ");
     pending.className = "message assistant";
     conversation.push({role:"assistant",content:data.reply});
+    renderResponseInsights(pending, data);
     await persistConversation();
   } catch (error) {
     pending.textContent = error.message || "Unable to connect to NOVA. Check the backend connection.";
@@ -562,6 +564,7 @@ async function loadAvailableModels() {
     selectedModel = "";
   }
 }
+$("#refreshEvaluationHistory")?.addEventListener("click", loadEvaluationHistory);
 $("#modelSelect")?.addEventListener("change", event => {
   selectedModel = event.target.value;
   prefWrite(prefKeys.model, selectedModel);
@@ -802,3 +805,63 @@ $("#clearMemory")?.addEventListener("click", async () => {
   } catch (error) { toast(error.message); }
   finally { button.disabled = false; }
 });
+
+/* NOVA response intelligence: plans, source evidence, limits and human feedback. */
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined && text !== null) element.textContent = String(text);
+  return element;
+}
+function renderResponseInsights(messageElement, data) {
+  const plan=data.plan||{}, evidence=Array.isArray(data.evidence)?data.evidence:[], evaluation=data.evaluation||{};
+  const assumptions=Array.isArray(plan.assumption_ledger)?plan.assumption_ledger:[];
+  const tools=Array.isArray(plan.tool_plan)?plan.tool_plan:[], tasks=Array.isArray(plan.tasks)?plan.tasks:[];
+  if (!tasks.length && !evidence.length && !Object.keys(evaluation).length) return;
+  const panel=makeElement("section","nova-response-insights");
+  const heading=makeElement("div","nova-insights-heading"), copy=makeElement("div");
+  copy.append(makeElement("strong","","How NOVA worked"),makeElement("small","",(plan.complexity||"direct")==="multi_step"?"Multi-step plan · one configured model":"Direct response · one configured model"));
+  heading.append(copy,makeElement("span","nova-insights-mark","✳")); panel.append(heading);
+  const planDetails=makeElement("details","nova-insight-section"); planDetails.open=true;
+  planDetails.append(makeElement("summary","","Work plan ("+tasks.length+" steps)"));
+  const taskList=makeElement("ol","nova-task-list");
+  tasks.forEach((task,index)=>{const item=makeElement("li","nova-task-item");item.append(makeElement("span","nova-step-number",String(index+1)),makeElement("span","nova-task-copy",task.description||"Planned step"));taskList.append(item);});
+  planDetails.append(taskList);panel.append(planDetails);
+  if(tools.length){
+    const detail=makeElement("details","nova-insight-section");detail.append(makeElement("summary","","Selected tools ("+tools.length+")"));
+    const list=makeElement("div","nova-tool-list");
+    tools.forEach(tool=>{const item=makeElement("div","nova-tool-item"),ready=tool.execution==="available";item.append(makeElement("span","nova-tool-name",tool.name||tool.id),makeElement("span",ready?"nova-tool-status ready":"nova-tool-status pending",ready?"Available":"Not connected"));if(tool.reason)item.append(makeElement("small","nova-tool-reason",tool.reason));list.append(item);});
+    detail.append(list);panel.append(detail);
+  }
+  const evidenceDetail=makeElement("details","nova-insight-section");evidenceDetail.append(makeElement("summary","","Evidence ("+evidence.length+")"));
+  if(evidence.length){const list=makeElement("div","nova-evidence-list");evidence.forEach(row=>{const item=makeElement("article","nova-evidence-item");item.append(makeElement("strong","",row.source_name||"Knowledge source"),makeElement("small","",(row.evidence_id||"Evidence")+" · "+(row.source_type||"reference")+" · "+(row.status||"recorded")));if(row.source_id)item.append(makeElement("small","nova-source-id","Source ID: "+row.source_id));list.append(item);});evidenceDetail.append(list);}
+  else evidenceDetail.append(makeElement("p","nova-muted","No knowledge passages were retrieved for this response. NOVA should not claim it used external sources."));
+  panel.append(evidenceDetail);
+  if(assumptions.length){const detail=makeElement("details","nova-insight-section");detail.append(makeElement("summary","","Assumptions & limits ("+assumptions.length+")"));const list=makeElement("div","nova-assumption-list");assumptions.forEach(row=>{const item=makeElement("article","nova-assumption-item");item.append(makeElement("strong","",row.status||"Note"),makeElement("p","",row.statement||""));if(row.basis)item.append(makeElement("small","",row.basis));list.append(item);});detail.append(list);panel.append(detail);}
+  panel.append(makeElement("p","nova-metric-line",[(evaluation.planned_task_count||tasks.length)+" tasks",(evaluation.workstream_count||0)+" roles",(evaluation.evidence_count||evidence.length)+" evidence items",(evaluation.assumption_count||assumptions.length)+" limits"].join(" · ")));
+  if(evaluation.quality_score_note)panel.append(makeElement("p","nova-muted",evaluation.quality_score_note));
+  const feedback=makeElement("form","nova-feedback-form");feedback.append(makeElement("strong","","Was this answer helpful?"));
+  const controls=makeElement("div","nova-feedback-controls"),label=makeElement("label","nova-feedback-label","Rating"),rating=makeElement("select","nova-feedback-rating");
+  rating.setAttribute("aria-label","Rate this answer");
+  [["","Choose 1–5"],["5","5 · Excellent"],["4","4 · Good"],["3","3 · Okay"],["2","2 · Needs work"],["1","1 · Not helpful"]].forEach(option=>{const node=makeElement("option","",option[1]);node.value=option[0];rating.append(node);});
+  label.append(rating);const note=makeElement("textarea","nova-feedback-note");note.maxLength=1000;note.rows=2;note.placeholder="Optional: what should NOVA improve?";
+  const submit=makeElement("button","secondary-button nova-feedback-submit","Save rating");submit.type="submit";
+  const status=makeElement("small","nova-feedback-status",data.evaluation_record_id&&getAccessToken()?"Your rating is saved privately to your account.":"Sign in before chatting to save a rating to your private history.");
+  if(!data.evaluation_record_id||!getAccessToken()){rating.disabled=true;note.disabled=true;submit.disabled=true;}
+  controls.append(label,submit);feedback.append(controls,note,status);
+  feedback.addEventListener("submit",async event=>{event.preventDefault();if(!data.evaluation_record_id||!getAccessToken())return;const score=Number(rating.value);if(!score){status.textContent="Choose a rating from 1 to 5 first.";return;}submit.disabled=true;try{const response=await fetch(API_BASE_URL+"/api/evaluations/"+encodeURIComponent(data.evaluation_record_id)+"/feedback",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+getAccessToken()},body:JSON.stringify({rating:score,feedback:note.value.trim()})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.detail||"Your rating could not be saved.");status.textContent="Rating saved. Thank you for helping improve NOVA.";submit.textContent="Saved";}catch(error){status.textContent=error.message;submit.disabled=false;}});
+  panel.append(feedback);messageElement.insertAdjacentElement("afterend",panel);
+}
+async function loadEvaluationHistory() {
+  const target=document.querySelector("#evaluationHistoryList"),status=document.querySelector("#evaluationHistoryStatus");
+  if(!target||!status)return;
+  if(!getAccessToken()){target.replaceChildren(makeElement("p","nova-muted","Sign in to view your private evaluation history."));status.textContent="Private account history";return;}
+  status.textContent="Loading your recent evaluations…";target.replaceChildren();
+  try{
+    const response=await fetch(API_BASE_URL+"/api/evaluations",{headers:{Authorization:"Bearer "+getAccessToken()}});
+    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.detail||"Evaluation history is not available.");
+    const records=Array.isArray(data.records)?data.records:[];status.textContent=records.length+" saved responses · newest first";
+    if(!records.length){target.append(makeElement("p","nova-muted","No saved evaluations yet. Send a message while signed in to create the first record."));return;}
+    records.forEach(record=>{const card=makeElement("article","nova-history-card"),top=makeElement("div","nova-history-top");top.append(makeElement("strong","",record.complexity==="multi_step"?"Multi-step response":"Direct response"),makeElement("time","",record.created_at?new Date(record.created_at).toLocaleString():"Saved response"));const metrics=makeElement("p","nova-history-metrics",(record.planned_task_count||0)+" tasks · "+(record.planned_tool_count||0)+" tools · "+(record.evidence_count||0)+" evidence · "+(record.assumption_count||0)+" assumptions");card.append(top,metrics,makeElement("small","nova-muted","Model: "+(record.model||"Not recorded")));if(record.user_rating)card.append(makeElement("span","nova-history-rating","Your rating: "+record.user_rating+"/5"));if(record.user_feedback)card.append(makeElement("p","nova-muted",record.user_feedback));target.append(card);});
+  }catch(error){status.textContent=error.message;target.append(makeElement("p","nova-muted","Sign in again if your session has expired."));}
+}
