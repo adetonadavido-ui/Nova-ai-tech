@@ -1,0 +1,47 @@
+name: NOVA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-contracts:
+    name: Backend reliability and API contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements.txt
+      - name: Compile Python modules
+        run: python -m compileall -q backend training inference
+      - name: Run focused reliability tests
+        working-directory: backend
+        run: |
+          python -m unittest \
+            test_api_contracts \
+            test_request_telemetry \
+            test_monitoring_dashboard \
+            test_model_fallback \
+            test_system_reliability \
+            test_reasoning_planner \
+            test_scientific_verification \
+            test_memory_intelligence \
+            test_answer_quality
