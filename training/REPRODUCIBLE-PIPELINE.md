@@ -79,3 +79,13 @@ python training/evaluate_nova.py --checkpoint training/runs/sft-v0.0.1/best.pt -
 ## Interpretation and release gates
 
 The current model is a tiny research Transformer. SFT cannot compensate for an extremely small pretraining corpus or vocabulary. A lower validation loss does not establish helpfulness, truthfulness, safety, robustness, or general intelligence. Keyword and exact-match rates are diagnostic only; manually review generated answers and use a broader independently authored benchmark before any deployment. Do not connect this research checkpoint to production until evaluation, security, privacy, safety and rollback reviews pass.
+
+
+## Tokenizer format compatibility
+
+The pipeline supports both `nova-word-v1` and `nova-byte-bpe-v1`. The tokenizer
+format and vocabulary size are part of the model checkpoint contract. The
+pretrainer, SFT trainer, held-out evaluator, and local inference server must all
+load the exact matching tokenizer. SFT checkpoints preserve the tokenizer type
+in checkpoint metadata. A tokenizer mismatch must stop the run rather than
+silently changing token IDs.
