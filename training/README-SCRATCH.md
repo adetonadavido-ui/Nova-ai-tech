@@ -432,3 +432,15 @@ python -m unittest discover -s training -p "test_evaluate_nova_input.py"
 ```
 
 This is a provenance/structure check; it cannot independently prove that a human review actually occurred or that the reviewer was competent. Keep the approval manifest and source review log alongside evaluation artifacts.
+
+## NOVA-Scratch reproducibility fingerprints
+
+Each scratch checkpoint and `training_manifest.json` now records a `nova-run-fingerprints-v1` record. It hashes the exact source corpus manifest, document split, tokenizer file, train/validation token streams, and stable training settings (architecture dimensions, batch size, learning rate, seed, deterministic mode, validation fraction, tokenizer type, and device). The target total step count is intentionally excluded so a run can be extended by resuming.
+
+Resume now fails closed if any fingerprint differs. This protects against silently resuming with a changed corpus manifest, tokenizer, token data, or incompatible settings. The fingerprint is an integrity/provenance check, not proof that training is deterministic across different hardware or software builds.
+
+Run the focused tests with:
+
+```bash
+python -m unittest discover -s training -p "test_run_fingerprints.py"
+```
