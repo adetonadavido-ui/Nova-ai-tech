@@ -197,7 +197,8 @@ def main():
     )
     corpus_fingerprint = hashlib.sha256(json.dumps(
         {"train": train_meta, "validation": validation_meta}, sort_keys=True
-    ).encode("utf-8")).hexdigest()\n    tokenizer_path = args.output / "tokenizer.json"
+    ).encode("utf-8")).hexdigest()
+    tokenizer_path = args.output / "tokenizer.json"
     train_tokens_path = args.output / "train_tokens.bin"
     validation_tokens_path = args.output / "validation_tokens.bin"
 
@@ -276,15 +277,16 @@ def main():
                    "validation_loss": round(val, 5)}
             history.append(row)
             print(json.dumps(row), flush=True)
+            if val < best:
+                best = val
             save_checkpoint(
                 args.output / "last.pt", model, optimizer, scaler, config,
                 "tokenizer.json", step, best, args, corpus_fingerprint,
             )
-            if val < best:
-                best = val
+            if val <= best
                 save_checkpoint(
                     args.output / "best.pt", model, optimizer, scaler, config,
-                    "tokenizer.json", step, best, args,
+                    "tokenizer.json", step, best, args, corpus_fingerprint,
                 )
 
     manifest = {
