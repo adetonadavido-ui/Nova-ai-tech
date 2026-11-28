@@ -12,6 +12,8 @@ class CorpusReviewGateTests(unittest.TestCase):
     def approved_record(self):
         return {
             "path": "texts/example.md",
+            "source": "Original project dialogue",
+            "license": "Project-created",
             "consent": True,
             "human_reviewed": True,
             "review_status": "independently_human_reviewed",
