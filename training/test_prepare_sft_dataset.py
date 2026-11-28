@@ -39,6 +39,7 @@ class DatasetValidationTests(unittest.TestCase):
         self.assertEqual(result["schema_version"], "2.0")
         self.assertEqual(result["training_skill_coverage"]["physics"], 2)
         self.assertEqual(result["training_difficulty_coverage"]["introductory"], 2)
+        self.assertEqual(result["training_skill_difficulty_coverage"]["physics"]["introductory"], 2)
 
     def test_rejects_identical_normalized_prompt_across_splits(self):
         with self.assertRaisesRegex(ValueError, "prompt leakage"):
