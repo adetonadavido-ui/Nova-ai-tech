@@ -15,7 +15,6 @@ class Settings(BaseSettings):
     nova_ai_api_key: str = ""
     nova_ai_base_url: str = "https://api.openai.com/v1"
     nova_ai_model: str = ""
-    nova_available_models: str = ""
     nova_ai_models: str = ""
     nova_allowed_origins: str = "http://localhost:5500,http://127.0.0.1:5500"
     nova_rate_limit: int = 20
@@ -26,10 +25,15 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
-app = FastAPI(title="NOVA AI API", version="0.2.0", description="Model-routed API foundation for NOVA AI.")
+app = FastAPI(title="NOVA AI API", version="0.3.0", description="Model-routed API foundation for NOVA AI.")
 origins = [item.strip() for item in settings.nova_allowed_origins.split(",") if item.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False,
-                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"],
+)
 _requests: dict[str, deque[float]] = defaultdict(deque)
 
 
@@ -40,7 +44,6 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=20)
-    model: str | None = Field(default=None, max_length=120)
     model: str | None = Field(default=None, min_length=1, max_length=120)
     mode: Literal["general", "study", "coding", "creative"] = "general"
 
@@ -75,38 +78,34 @@ def enforce_rate_limit(client_key: str) -> None:
     bucket.append(now)
 
 
-def available_models() -> list[str]:
-    configured = [item.strip() for item in settings.nova_available_models.split(",") if item.strip()]
-    if configured:
-        return list(dict.fromkeys(configured))
-    return [settings.nova_ai_model] if settings.nova_ai_model else []
-
-
 @app.get("/api/models")
-async def models():
-    available = available_models()
-    return {"models": [{"id": item, "label": item} for item in available], "default_model": settings.nova_ai_model if settings.nova_ai_model in available else (available[0] if available else None), "configured": bool(settings.nova_ai_api_key and available)}
+async def list_models():
+    models = configured_models()
+    return {
+        "models": [{"id": model, "label": model} for model in models],
+        "default": settings.nova_ai_model if settings.nova_ai_model in models else (models[0] if models else None),
+        "configured": bool(settings.nova_ai_api_key and models),
+    }
 
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "service": "nova-ai-api", "version": app.version,
-            "provider_configured": bool(settings.nova_ai_api_key and configured_models()),
-            "knowledge_status": "not_connected"}
-
-
-@app.get("/api/models")
-async def list_models():
-    models = configured_models()
-    return {"models": [{"id": model, "label": model} for model in models],
-            "default": settings.nova_ai_model if settings.nova_ai_model in models else (models[0] if models else None),
-            "configured": bool(settings.nova_ai_api_key and models)}
+    return {
+        "status": "ok",
+        "service": "nova-ai-api",
+        "version": app.version,
+        "provider_configured": bool(settings.nova_ai_api_key and configured_models()),
+        "knowledge_status": "not_connected",
+    }
 
 
 @app.get("/api/knowledge/status")
 async def knowledge_status():
-    return {"status": "not_connected", "upload_enabled": False,
-            "reason": "Connect a dedicated NOVA database, private storage bucket and user authentication first."}
+    return {
+        "status": "not_connected",
+        "upload_enabled": False,
+        "reason": "A dedicated NOVA database, private storage bucket and verified user authentication are required first.",
+    }
 
 
 @app.post("/api/chat", response_model=ChatResponse)
@@ -115,7 +114,10 @@ async def chat(payload: ChatRequest, request: Request):
     enforce_rate_limit(client_key)
     allowed = configured_models()
     if not settings.nova_ai_api_key or not allowed:
-        raise HTTPException(status_code=503, detail="NOVA's AI provider is not configured yet. Add approved model IDs and the API key in server environment settings.")
+        raise HTTPException(
+            status_code=503,
+            detail="NOVA's AI provider is not configured yet. Add approved model IDs and the API key in server environment settings.",
+        )
     chosen_model = payload.model or settings.nova_ai_model or allowed[0]
     if chosen_model not in allowed:
         raise HTTPException(status_code=400, detail="That model is not enabled for this NOVA workspace.")
@@ -133,8 +135,12 @@ async def chat(payload: ChatRequest, request: Request):
 
     url = settings.nova_ai_base_url.rstrip("/") + "/chat/completions"
     headers = {"Authorization": f"Bearer {settings.nova_ai_api_key}", "Content-Type": "application/json"}
-    body = {"model": chosen_model, "messages": messages,
-            "max_tokens": settings.nova_max_output_tokens, "temperature": 0.4}
+    body = {
+        "model": chosen_model,
+        "messages": messages,
+        "max_tokens": settings.nova_max_output_tokens,
+        "temperature": 0.4,
+    }
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(45.0, connect=10.0)) as client:
             response = await client.post(url, headers=headers, json=body)
