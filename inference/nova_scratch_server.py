@@ -87,7 +87,8 @@ def load_checkpoint():
     checkpoint_tokenizer_type = state.get("training_args", {}).get("tokenizer_type", "word")
     if checkpoint_tokenizer_type != loaded_tokenizer_type:
         raise RuntimeError("Checkpoint tokenizer type does not match tokenizer.json.")
-    if "<|bos|>" not in tokenizer.vocab if loaded_tokenizer_type == "word" else "<|bos|>" not in tokenizer.special_to_id:
+    special_tokens = tokenizer.vocab if loaded_tokenizer_type == "word" else tokenizer.special_to_id
+    if "<|bos|>" not in special_tokens:
         raise RuntimeError("Tokenizer is missing the required BOS token.")
     eos_id = tokenizer.token_to_id("<|eos|>")
     if eos_id is None:
