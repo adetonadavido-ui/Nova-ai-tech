@@ -283,7 +283,7 @@ def main():
                 args.output / "last.pt", model, optimizer, scaler, config,
                 "tokenizer.json", step, best, args, corpus_fingerprint,
             )
-            if val <= best
+            if val <= best:
                 save_checkpoint(
                     args.output / "best.pt", model, optimizer, scaler, config,
                     "tokenizer.json", step, best, args, corpus_fingerprint,
