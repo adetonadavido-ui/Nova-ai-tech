@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     nova_ai_api_key: str = ""
     nova_ai_base_url: str = "https://api.openai.com/v1"
     nova_ai_model: str = ""
+    nova_available_models: str = ""
     nova_ai_models: str = ""
     nova_allowed_origins: str = "http://localhost:5500,http://127.0.0.1:5500"
     nova_rate_limit: int = 20
@@ -39,6 +40,7 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+    model: str | None = Field(default=None, max_length=120)
     model: str | None = Field(default=None, min_length=1, max_length=120)
     mode: Literal["general", "study", "coding", "creative"] = "general"
 
@@ -71,6 +73,19 @@ def enforce_rate_limit(client_key: str) -> None:
     if len(bucket) >= settings.nova_rate_limit:
         raise HTTPException(status_code=429, detail="Too many requests. Please wait a moment and try again.")
     bucket.append(now)
+
+
+def available_models() -> list[str]:
+    configured = [item.strip() for item in settings.nova_available_models.split(",") if item.strip()]
+    if configured:
+        return list(dict.fromkeys(configured))
+    return [settings.nova_ai_model] if settings.nova_ai_model else []
+
+
+@app.get("/api/models")
+async def models():
+    available = available_models()
+    return {"models": [{"id": item, "label": item} for item in available], "default_model": settings.nova_ai_model if settings.nova_ai_model in available else (available[0] if available else None), "configured": bool(settings.nova_ai_api_key and available)}
 
 
 @app.get("/api/health")
