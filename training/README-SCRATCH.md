@@ -477,10 +477,16 @@ Each new scratch training run now records:
 - approximate held-out validation bits-per-byte, derived from token-average loss.
 
 Because word and BPE token losses are measured over different token units, raw
-validation loss per token must not be ranked across tokenizer formats. After
-running separate word and BPE experiments with the same corpus split, seed,
-architecture dimensions, target steps, device and all non-tokenizer settings,
-compare their manifests:
+validation loss per token must not be ranked across tokenizer formats. Create
+separate runs with the same vocabulary budget, corpus split, seed, architecture,
+target steps, device and all non-tokenizer settings:
+
+```bash
+python training/pretrain_from_scratch.py --tokenizer word --vocab-size 2000 --output training/runs/nova-word-run --context 64 --width 32 --layers 1 --heads 2 --batch-size 2 --steps 40 --seed 42 --device cpu
+python training/pretrain_from_scratch.py --tokenizer bpe --vocab-size 2000 --output training/runs/nova-bpe-run --context 64 --width 32 --layers 1 --heads 2 --batch-size 2 --steps 40 --seed 42 --device cpu
+```
+
+After both runs complete, compare their manifests:
 
 ```bash
 python training/compare_tokenizer_runs.py \
