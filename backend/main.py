@@ -31,6 +31,7 @@ from scientific_verification import build_scientific_verification
 from memory_intelligence import build_memory_context
 from system_reliability import build_system_diagnostics
 from model_fallback import fallback_candidates, retryable_http_status, fallback_event
+from request_telemetry import telemetry
 from model_registry import list_open_models, default_open_model, get_open_model
 from builtin_knowledge import load_passages
 
@@ -67,7 +68,30 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
 _requests: dict[str, deque[float]] = defaultdict(deque)
+
+
+@app.middleware("http")
+async def request_telemetry_middleware(request: Request, call_next):
+    request_id = telemetry.new_request_id()
+    request.state.request_id = request_id
+    started = time()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-NOVA-Request-ID"] = request_id
+        return response
+    finally:
+        route = getattr(request.scope.get("route"), "path", "/unmatched")
+        telemetry.record_request(route, status_code, max(0.0, (time() - started) * 1000.0))
+
+
+@app.get("/api/monitoring/summary")
+async def monitoring_summary():
+    """Return aggregate process-local metrics, never request-level data."""
+    return telemetry.snapshot()
 
 
 class ChatMessage(BaseModel):
@@ -523,6 +547,8 @@ async def chat(payload: ChatRequest, request: Request):
             raise ValueError("Empty model response")
         final_reply = reply.strip()
         research["memory_intelligence"] = research_memory_diagnostics
+        if fallback_attempts:
+            telemetry.record_fallback(len(fallback_attempts))
         research["model_fallback"] = {
             "enabled": settings.nova_model_fallback_enabled,
             "used": bool(fallback_attempts),
