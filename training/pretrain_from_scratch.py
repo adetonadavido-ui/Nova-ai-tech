@@ -12,16 +12,14 @@ import math
 import random
 import time
 from pathlib import Path
+from contextlib import nullcontext
 
 import numpy as np
 import torch
-from contextlib import nullcontext
 
 from nova_transformer import NOVATransformer, NOVATransformerConfig
 from nova_tokenizer import NOVATokenizer
 from compute_engine import select_device
-
-SPECIAL = ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>"]
 
 
 def load_manifest(path: Path, root: Path):
@@ -81,6 +79,7 @@ def train_tokenizer(files, path, vocab_size):
     tokenizer = NOVATokenizer.train(files, max_vocab_size=vocab_size)
     tokenizer.save(path)
     return tokenizer
+
 
 def write_tokens(files, tokenizer, path):
     bos = tokenizer.token_to_id("<|bos|>")
@@ -147,16 +146,16 @@ def main():
     parser = argparse.ArgumentParser(description="Train NOVA-Scratch from random weights.")
     parser.add_argument("--corpus", type=Path, default=Path("training/corpus"))
     parser.add_argument("--manifest", type=Path, default=Path("training/corpus/corpus_manifest.json"))
-    parser.add_argument("--output", type=Path, default=Path("training/runs/nova-scratch-v0"))
+    parser.add_argument("--output", type=Path, default=Path("training/runs/nova-scratch-v0.0.3"))
     parser.add_argument("--vocab-size", type=int, default=12000)
     parser.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto")
-    parser.add_argument("--context", type=int, default=512)
-    parser.add_argument("--width", type=int, default=384)
-    parser.add_argument("--layers", type=int, default=6)
-    parser.add_argument("--heads", type=int, default=6)
-    parser.add_argument("--batch-size", type=int, default=8)
-    parser.add_argument("--steps", type=int, default=2000, help="Total target steps, not additional steps on resume.")
-    parser.add_argument("--eval-interval", type=int, default=200)
+    parser.add_argument("--context", type=int, default=64)
+    parser.add_argument("--width", type=int, default=32)
+    parser.add_argument("--layers", type=int, default=1)
+    parser.add_argument("--heads", type=int, default=2)
+    parser.add_argument("--batch-size", type=int, default=2)
+    parser.add_argument("--steps", type=int, default=40, help="Total target steps, not additional steps on resume.")
+    parser.add_argument("--eval-interval", type=int, default=10)
     parser.add_argument("--learning-rate", type=float, default=3e-4)
     parser.add_argument("--validation-fraction", type=float, default=0.10)
     parser.add_argument("--seed", type=int, default=42)
@@ -273,13 +272,14 @@ def main():
                    "validation_loss": round(val, 5)}
             history.append(row)
             print(json.dumps(row), flush=True)
-            if val < best:
+            improved = val < best
+            if improved:
                 best = val
             save_checkpoint(
                 args.output / "last.pt", model, optimizer, scaler, config,
                 "tokenizer.json", step, best, args, corpus_fingerprint,
             )
-            if val <= best:
+            if improved:
                 save_checkpoint(
                     args.output / "best.pt", model, optimizer, scaler, config,
                     "tokenizer.json", step, best, args, corpus_fingerprint,
@@ -287,7 +287,7 @@ def main():
 
     manifest = {
         "model_name": "NOVA-Scratch",
-        "version": "0.0.2-research",
+        "version": "0.0.3-research",
         "initialisation": "random",
         "architecture": "decoder-only Transformer",
         "parameters": model.parameter_count(),
