@@ -27,7 +27,7 @@ class ModelLineageTests(unittest.TestCase):
             self.assertEqual(first["new_records"], 1)
             self.assertEqual(second["new_records"], 0)
             record = load_index(index)[0]
-            self.assertEqual(record["checkpoint_sha256"], record["checkpoint_sha256"])
+            self.assertEqual(len(record["checkpoint_sha256"]), 64)
             self.assertEqual(record["tokenizer_type"], "bpe")
 
     def test_comparison_separates_incompatible_tokenizers(self):
@@ -45,3 +45,4 @@ class ModelLineageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
