@@ -87,9 +87,8 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         "--index", out / "model-lineage.jsonl", "index")))
     plan.append(("model_version_comparison", command("model_lineage.py", "--root", out,
         "--index", out / "model-lineage.jsonl", "compare", "--output", out / "model-comparison.json")))
-    dashboard_dir = final_checkpoint.parent if final_checkpoint is not None else out
-    plan.append(("run_dashboard", command("runtime_dashboard.py", "--run-dir", dashboard_dir,
-        "--output", dashboard_dir / "dashboard.html")))
+    plan.append(("run_dashboard", command("runtime_dashboard.py", "--run-dir", out,
+        "--output", out / "dashboard.html")))
     return plan
 
 def main() -> int:
