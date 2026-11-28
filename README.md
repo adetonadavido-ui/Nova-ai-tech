@@ -35,6 +35,7 @@ Set these in Render's private environment settings. Never commit secrets.
 - `NOVA_AI_MODELS`: optional comma-separated model allowlist.
 - `NOVA_EMBEDDING_MODEL`: embedding model returning 1536 dimensions (default `text-embedding-3-small`).
 - `NOVA_LOCAL_MODEL_BASE_URL`, `NOVA_LOCAL_MODEL_NAME`, `NOVA_LOCAL_MODEL_API_KEY`: optional OpenAI-compatible self-hosted chat endpoint settings used when `NOVA_MODEL_BACKEND=local`.
+- Remote local-mode endpoints require HTTPS and a bearer secret of at least 24 characters. HTTP is accepted only for loopback/private development hosts. Credentials must be supplied through `NOVA_LOCAL_MODEL_API_KEY`, never embedded in the URL; query strings and URL fragments are rejected.
 
 The hosted chat and embedding APIs use the hosted provider key. A chat model ID and an embedding model ID are different settings. Provider access and usage may incur costs. In local mode, chat is routed to the configured OpenAI-compatible inference endpoint; embeddings still require a compatible embedding provider if semantic indexing is desired. Do not expose a local inference server directly to the public internet without authentication, TLS and network controls.
 
