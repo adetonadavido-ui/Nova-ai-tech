@@ -29,6 +29,7 @@ from answer_quality import analyze_answer_quality
 from reasoning_planner import build_reasoning_plan, audit_visible_result
 from scientific_verification import build_scientific_verification
 from memory_intelligence import build_memory_context
+from system_reliability import build_system_diagnostics
 from model_registry import list_open_models, default_open_model, get_open_model
 from builtin_knowledge import load_passages
 
@@ -158,6 +159,29 @@ async def runtime_status():
     }
 
 
+@app.get("/api/system/diagnostics")
+async def system_diagnostics():
+    """Return a safe, aggregated operational snapshot for NOVA v2.0."""
+    runtime = resolve_runtime(settings)
+    diagnostics = await inspect_runtime(runtime)
+    models = configured_models()
+    passages = load_passages()
+    scratch_documents = len({
+        row.get("filename") for row in passages
+        if row.get("collection") == "scratch-corpus" and row.get("filename")
+    })
+    return build_system_diagnostics(
+        runtime_diagnostics=diagnostics,
+        model_configured=runtime.configured,
+        allowed_model_count=len(models),
+        knowledge_configured=knowledge_configured(),
+        semantic_search=knowledge_configured() and embeddings_configured(),
+        shared_passage_count=len(passages),
+        scratch_checkpoint_available=False,
+        build_commit=settings.nova_build_commit or None,
+    )
+
+
 @app.get("/api/open-models")
 async def open_models_catalogue():
     selected = (settings.nova_open_model_id or default_open_model()).strip()
@@ -170,6 +194,7 @@ async def health():
         "status": "ok",
         "service": "nova-ai-api",
         "version": app.version,
+        "nova_platform_version": "2.0",
         "build_commit": settings.nova_build_commit or None,
         "research_engine": {"enabled": True, "page_reader": "bounded_safe_html_text", "max_pages": 6},
         "provider_configured": bool(resolve_runtime(settings).configured and configured_models()),
