@@ -4,12 +4,19 @@ Reads only the supplied evaluation JSONL and writes predictions plus transparent
 simple metrics. Keyword hits/exact match are diagnostics, not a complete quality score.
 """
 from __future__ import annotations
-import argparse,json,time
+import argparse,json,time,hashlib
 from pathlib import Path
 import torch
 from nova_transformer import NOVATransformer,NOVATransformerConfig
 from nova_tokenizer import NOVATokenizer
 from nova_bpe_tokenizer import NOVABPETokenizer
+
+def sha256(path):
+    digest=hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024*1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 def generate(model,tokenizer,config,messages,max_new_tokens,device):
     prompt="".join(f"<|{m['role']}|>\n{m['content'].strip()}\n" for m in messages)+"<|assistant|>\n"
@@ -79,7 +86,10 @@ def main():
                      "expected_contains_found":[t for t in expected if str(t).casefold() in answer.casefold()]})
     if not rows: raise SystemExit("Test file is empty")
     a.output.parent.mkdir(parents=True,exist_ok=True)
-    report={"checkpoint":str(a.checkpoint),"test_file":str(a.test),"examples":len(rows),
+    report={"checkpoint":str(a.checkpoint),"checkpoint_sha256":sha256(a.checkpoint),
+      "test_file":str(a.test),"test_sha256":sha256(a.test),
+      "tokenizer_file":str(tok_path),"tokenizer_sha256":sha256(tok_path),
+      "tokenizer_format":tokenizer_meta.get("format"),"examples":len(rows),
       "nonempty_responses":nonempty,"exact_match_count":exact,"exact_match_rate":exact/len(rows),
       "keyword_checks":keyword_total,"keyword_hits":keyword_hit,
       "keyword_hit_rate":keyword_hit/keyword_total if keyword_total else None,
