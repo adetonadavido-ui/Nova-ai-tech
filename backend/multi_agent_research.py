@@ -166,6 +166,9 @@ async def run_multi_agent_research(
     distinct = set(verdicts)
     disagreement = len(distinct) > 1
     unanimous = len(completed) == len(SPECIALISTS) and len(distinct) == 1 and verdicts[0] in VERDICTS
+    # The three reviewers share one model and one evidence packet. Agreement is
+    # useful diagnostic information, not independent corroboration; never let
+    # consensus silently waive human review.
     return {
         "schema": "nova-multi-call-research-v3.4",
         "status": "completed" if len(completed) == len(SPECIALISTS) else ("partial" if completed else "unavailable"),
@@ -178,7 +181,8 @@ async def run_multi_agent_research(
         "verdicts": verdicts,
         "disagreement_detected": disagreement,
         "unanimous_verdict": verdicts[0] if unanimous else None,
-        "human_review_required": not unanimous or disagreement,
+        "human_review_required": True,
+        "review_policy": "same_model_specialists_are_not_independent_corroboration",
         "specialists": results,
         "limits": {
             "same_model_for_all_roles": True,
