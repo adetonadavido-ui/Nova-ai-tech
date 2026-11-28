@@ -34,7 +34,10 @@ def resolve_runtime(settings) -> ModelRuntime:
             parsed.hostname and (parsed.hostname.endswith(".local") or parsed.hostname.startswith("192.168."))
         )
         valid_url = parsed.scheme == "https" or (parsed.scheme == "http" and safe_host)
-        return ModelRuntime("local", base_url, key, model, bool(valid_url and model))
+        # Remote self-hosted endpoints must authenticate; unauthenticated HTTP is
+        # allowed only for local development on loopback/private LAN.
+        authenticated = bool(key) or bool(safe_host and parsed.scheme == "http")
+        return ModelRuntime("local", base_url, key, model, bool(valid_url and model and authenticated))
 
     base_url = (getattr(settings, "nova_ai_base_url", "") or "").strip().rstrip("/")
     key = (getattr(settings, "nova_ai_api_key", "") or "").strip()
