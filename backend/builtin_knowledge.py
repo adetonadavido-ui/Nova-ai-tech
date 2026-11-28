@@ -44,6 +44,7 @@ def load_passages() -> list[dict]:
                     "filename": f"NOVA Core Knowledge / {relative_name}",
                     "chunk_content": chunk,
                     "permission_scope": "shared_core",
+                    "collection": collection,
                     "_tokens": tokens(chunk),
                 })
     return passages
