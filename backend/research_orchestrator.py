@@ -184,7 +184,7 @@ def evaluation_record(plan: dict, ledger: list[dict], answer: str, model: str) -
         "planned_task_count": len(plan["tasks"]),
         "planned_tool_count": len(plan["tool_plan"]),
         "workstream_count": len(plan["assignments"]),
-        "connected_tool_count": sum(item["execution"] == "available" for item in plan["tool_plan"]),
+        "connected_tool_count": sum(item["execution"] in {"available", "executed", "no_results"} for item in plan["tool_plan"]),
         "evidence_count": len(ledger),
         "assumption_count": len(plan.get("assumption_ledger", [])),
         "retrieved_evidence_count": sum(item["status"] == "retrieved" for item in ledger),
