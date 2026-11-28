@@ -18,6 +18,7 @@
 - `backend/knowledge.py`: bounded text extraction and overlapping chunking.
 - `backend/migrations/001_knowledge_base.sql`: private documents, chunks, storage bucket and keyword search.
 - `backend/migrations/002_semantic_knowledge.sql`: pgvector column, HNSW index and semantic search function.
+- `backend/migrations/003_chunk_embedding_updates.sql`: owner-scoped update permission required for secure embedding backfills.
 
 ## Required Render environment
 Set these in Render's private environment settings. Never commit secrets.
