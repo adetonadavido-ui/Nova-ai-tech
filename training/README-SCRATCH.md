@@ -259,7 +259,7 @@ idempotent. Verification hashes files without loading or deserializing them.
 Verify all registered entries:
 
 ```bash
-python training/checkpoint_artifact_registry.py --registry training/runs/<run>/checkpoint-registry.jsonl verify --all
+python training/checkpoint_artifact_registry.py --registry training/runs/checkpoint-artifact-registry.jsonl verify --all
 ```
 
 Recover the newest intact registered checkpoint to a new, non-existing path:
