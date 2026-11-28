@@ -11,6 +11,7 @@ import torch
 from torch.nn.utils.rnn import pad_sequence
 from nova_transformer import NOVATransformer, NOVATransformerConfig
 from nova_tokenizer import NOVATokenizer
+from nova_bpe_tokenizer import NOVABPETokenizer
 from compute_engine import select_device
 
 def sha256(path):
@@ -99,7 +100,18 @@ def main():
     state=torch.load(a.base_checkpoint,map_location="cpu",weights_only=False)
     config=NOVATransformerConfig(**state["config"])
     tok_path=a.tokenizer or (a.base_checkpoint.parent/state.get("tokenizer","tokenizer.json"))
-    tokenizer=NOVATokenizer.from_file(tok_path)
+    tokenizer_meta=json.loads(tok_path.read_text(encoding="utf-8"))
+    if tokenizer_meta.get("format")=="nova-byte-bpe-v1":
+        tokenizer=NOVABPETokenizer.from_file(tok_path)
+        tokenizer_type="bpe"
+    elif tokenizer_meta.get("format")=="nova-word-v1":
+        tokenizer=NOVATokenizer.from_file(tok_path)
+        tokenizer_type="word"
+    else:
+        raise SystemExit("Unsupported tokenizer format")
+    base_tokenizer_type=state.get("training_args",{}).get("tokenizer_type", "word")
+    if tokenizer_type!=base_tokenizer_type:
+        raise SystemExit("Base checkpoint tokenizer metadata does not match tokenizer file")
     if tokenizer.get_vocab_size()!=config.vocab_size: raise SystemExit("Tokenizer vocabulary does not match base checkpoint")
     train,train_ids=load_examples(a.train,tokenizer,config.context_length)
     valid,val_ids=load_examples(a.validation,tokenizer,config.context_length)
@@ -126,7 +138,7 @@ def main():
             row={"step":step,"train_loss":round(float(loss.item()),6),"validation_loss":round(val,6)}
             history.append(row); print(json.dumps(row),flush=True)
             checkpoint={"model_state_dict":model.state_dict(),"optimizer_state_dict":optimizer.state_dict(),
-                        "config":config.to_dict(),"tokenizer":"tokenizer.json","step":step,
+                        "config":config.to_dict(),"tokenizer":"tokenizer.json","training_args":{"tokenizer_type":tokenizer_type},"step":step,
                         "best_validation_loss":best,"seed":a.seed,"base_checkpoint_sha256":sha256(a.base_checkpoint),
                         "train_sha256":sha256(a.train),"validation_sha256":sha256(a.validation)}
             torch.save(checkpoint,a.output/"last.pt")
@@ -134,6 +146,7 @@ def main():
     shutil_copy=__import__("shutil").copy2
     shutil_copy(tok_path,a.output/"tokenizer.json")
     manifest={"stage":"supervised_instruction_finetuning","status":"completed_research_run",
+      "tokenizer":{"type":tokenizer_type,"format":tokenizer_meta.get("format")},
       "release_status":"not_approved_for_production","base_checkpoint_sha256":sha256(a.base_checkpoint),
       "train_sha256":sha256(a.train),"validation_sha256":sha256(a.validation),
       "train_examples":len(train),"validation_examples":len(valid),"train_ids":sorted(train_ids),
