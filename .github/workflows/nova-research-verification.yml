@@ -49,7 +49,7 @@ jobs:
       - name: Audit 100-document corpus and 375 dialogue pairs
         run: python training/audit_dialogue_corpus.py --output artifacts/corpus-100-audit.json
 
-      - name: Generate hash-locked human review packet for 75 synthetic documents
+      - name: Generate hash-locked human review packet for all 100 corpus documents
         run: python training/review_corpus_documents.py --template artifacts/corpus-review-packet.json
 
       - name: Audit expanded 100-document corpus
@@ -60,6 +60,42 @@ jobs:
             --seed 42 \
             --validation-fraction 0.10
 
+      - name: Enforce complete independent human review before training
+        id: corpus_review_gate
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          manifest = json.loads(Path("training/corpus/corpus_manifest.json").read_text(encoding="utf-8"))
+          documents = manifest.get("documents", [])
+          required = ("factual_accuracy", "clarity", "nonduplication", "safety", "rights_and_provenance", "training_quality")
+          unapproved = []
+          for row in documents:
+              checks = row.get("review_checks")
+              approved = (
+                  row.get("human_reviewed") is True
+                  and row.get("review_status") == "independently_human_reviewed"
+                  and bool(str(row.get("reviewer", "")).strip())
+                  and bool(str(row.get("review_notes", "")).strip())
+                  and bool(row.get("reviewed_at"))
+                  and isinstance(checks, dict)
+                  and all(checks.get(key) is True for key in required)
+              )
+              if not approved:
+                  unapproved.append(row.get("path", "unknown"))
+          approved = len(documents) == 100 and not unapproved
+          print(json.dumps({
+              "corpus_documents": len(documents),
+              "approved_documents": len(documents) - len(unapproved),
+              "training_eligible": approved,
+              "unapproved_examples": unapproved[:10],
+          }, indent=2))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"approved={str(approved).lower()}\\n")
+          if not approved:
+              print("Training will be skipped. Complete and apply the human review packet for all 100 documents first.")
+          PY
+
       - name: Compare word and byte-BPE tokenizers
         run: |
           python training/compare_tokenizers.py \
@@ -69,6 +105,7 @@ jobs:
             --output artifacts/tokenizer-comparison.json
 
       - name: Train a larger, longer CPU NOVA-Scratch experiment
+        if: steps.corpus_review_gate.outputs.approved == 'true'
         run: |
           python training/pretrain_from_scratch.py \
             --tokenizer bpe \
@@ -86,6 +123,7 @@ jobs:
             --output artifacts/nova-scratch-deep-cpu
 
       - name: Supervised fine-tune assistant response spans
+        if: steps.corpus_review_gate.outputs.approved == 'true'
         run: |
           python training/sft_nova.py \
             --checkpoint artifacts/nova-scratch-deep-cpu/best.pt \
@@ -99,6 +137,7 @@ jobs:
             --seed 42
 
       - name: Compare pretraining and instruction-tuned answers
+        if: steps.corpus_review_gate.outputs.approved == 'true'
         env:
           PYTHONPATH: training
         run: |
@@ -109,6 +148,7 @@ jobs:
             --output artifacts/checkpoint-comparison.json
 
       - name: Validate checkpoint and tokenizer compatibility
+        if: steps.corpus_review_gate.outputs.approved == 'true'
         run: |
           python training/validate_checkpoint.py \
             --checkpoint artifacts/nova-scratch-deep-cpu/best.pt \
@@ -116,6 +156,7 @@ jobs:
             --output artifacts/checkpoint-validation.json
 
       - name: Diagnose first-token distribution for baseline and SFT candidate
+        if: steps.corpus_review_gate.outputs.approved == 'true'
         env:
           PYTHONPATH: training
         run: |
@@ -126,6 +167,7 @@ jobs:
             --output artifacts/first-token-diagnostics.json
 
       - name: Run multi-domain inference smoke test
+        if: steps.corpus_review_gate.outputs.approved == 'true'
         env:
           PYTHONPATH: training
         run: |
