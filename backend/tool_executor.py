@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 
 from research_synthesis import build_research_questions, identify_unanswered_questions
+from source_reader import read_search_result_pages
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlsplit
 
@@ -200,7 +201,11 @@ async def execute_multi_stage_web_research(query: str) -> tuple[list[dict], dict
                 "note": "No usable result was found in the bounded follow-up search.",
             })
 
-    return list(merged.values()), {
+    merged_sources = list(merged.values())
+    page_reading = await read_search_result_pages(merged_sources, query, limit=6)
+
+    return merged_sources, {
+        "page_reading": page_reading,
         "question_batches": batches,
         "unanswered_questions": gaps,
         "follow_up_attempts": follow_up_attempts,
@@ -236,7 +241,7 @@ async def execute_selected_tools(request, plan: dict, query: str, use_knowledge:
             tool["result_count"] = len(results)
             tool["research_question_count"] = len(research_batches.get("question_batches", []))
             tool["reason"] = (
-                "Multi-stage public research completed with focused question searches and a bounded follow-up pass; results are links and snippets, not independently verified page contents."
+                "Multi-stage research completed; up to six search-result pages were safely read and relevant passages extracted, with publication-date metadata and snippet fallback where fetching failed."
                 if results else
                 "The multi-stage public searches returned no usable results or were temporarily unavailable."
             )
