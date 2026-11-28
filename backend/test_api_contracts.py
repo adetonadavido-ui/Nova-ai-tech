@@ -7,16 +7,29 @@ import unittest
 
 from pydantic import ValidationError
 import asyncio
-from main import app, ChatMessage, ChatRequest, monitoring_summary
+from main import app, ChatMessage, ChatRequest, monitoring_summary, memory_items_router
 
 
 class ApiRouteContractTests(unittest.TestCase):
     def test_core_routes_are_registered(self):
-        routes = {
-            (method, route.path)
-            for route in app.routes
-            for method in (getattr(route, "methods", None) or set())
-        }
+        pending = list(app.routes) + list(memory_items_router.routes)
+        visited = set()
+        routes = set()
+        while pending:
+            route = pending.pop()
+            if id(route) in visited:
+                continue
+            visited.add(id(route))
+            path = getattr(route, "path", None)
+            methods = getattr(route, "methods", None) or set()
+            if path:
+                routes.update((method, path) for method in methods)
+            nested = getattr(route, "routes", None)
+            if nested:
+                pending.extend(nested)
+            nested_router = getattr(route, "router", None)
+            if nested_router is not None and id(nested_router) not in visited:
+                pending.extend(getattr(nested_router, "routes", []) or [])
         expected = {
             ("GET", "/api/health"),
             ("GET", "/api/models"),
