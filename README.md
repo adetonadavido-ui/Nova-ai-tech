@@ -171,3 +171,14 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Control Centre includes a private recent-evaluation history panel backed by GET /api/evaluations (up to 30 records).
 - The dashboard uses the existing owner-scoped evaluation API. It does not store prompts or generated answers in the evaluation table, and the process metrics are not a factual-accuracy score.
 - The frontend implementation is source code only until the linked Render service deploys the latest commit. No tests or GitHub Actions were run for this change.
+
+
+## NOVA tool execution engine — public research and knowledge
+- `backend/tool_executor.py` executes only server-allowlisted research and knowledge tools selected by the request planner.
+- Public research uses a fixed DuckDuckGo HTML search endpoint. It returns up to five result titles, domains, snippets and source links; it does not fetch arbitrary result pages or claim that snippets are independently verified. Search is best-effort and may return no results if the provider changes or rate-limits requests.
+- Public search is a read-only operation and does not require access to the user's private account. No arbitrary URL fetch tool is exposed.
+- Knowledge retrieval runs when **Use my library** is enabled. Private document retrieval is attempted only when the user explicitly enables that option and presents a valid Supabase bearer session. If credentials are invalid or expired, private access is denied and only shared core knowledge may be used.
+- Every executed tool records its permission, access scope, execution status and result count in the returned plan. Evidence records include stable evidence IDs, source names, source types, source links where public, and the permission scope used.
+- Retrieved web snippets and knowledge passages are untrusted data, never instructions. NOVA is instructed to distinguish evidence from assumptions and cite source names/links rather than inventing sources.
+- The search parser uses Python's standard-library HTML parser and the existing `httpx` dependency; no paid API key is required. Provider availability and terms may change.
+- These are source-code changes. No tests, GitHub Actions, external provider validation or live deployment have been run as part of this change.
