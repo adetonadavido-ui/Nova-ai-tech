@@ -171,3 +171,27 @@ body.light .nova-feedback-rating,body.light .nova-feedback-note{background:#fff;
 .nova-source-link{font-size:10px;color:#a99bff;text-decoration:none;font-weight:700;width:max-content}.nova-source-link:hover{text-decoration:underline}body.light .nova-source-link{color:#5948bd}
 
 .nova-source-quality{display:inline-flex;width:max-content;padding:3px 7px;border-radius:6px;background:rgba(133,148,190,.13);color:var(--text);font-size:10px;font-weight:700}.nova-evidence-item{gap:5px}
+
+
+/* Read-only open-weight model catalogue */
+.open-model-catalogue{margin:20px 0;padding:16px;border:1px solid #2c3a52;border-radius:13px;background:#0d1727}
+.catalogue-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.catalogue-heading h3{margin:6px 0;font:600 15px "Space Grotesk",sans-serif}
+.catalogue-heading p,.catalogue-footnote{max-width:680px;color:var(--muted);font-size:10px;line-height:1.55}
+.open-model-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.open-model-card{min-width:0;padding:13px;border:1px solid #2b3951;border-radius:11px;background:#111c2e}
+.open-model-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.open-model-top h4{margin:0;font-size:12px;overflow-wrap:anywhere}
+.open-model-top small{display:block;margin-top:4px;color:var(--muted);font-size:9px}
+.open-model-state{flex-shrink:0;padding:4px 7px;border:1px solid #514832;border-radius:20px;color:#ddc18c;font-size:8px;text-transform:uppercase}
+.open-model-meta{margin:10px 0 6px;color:#b9c4d7;font-size:9px;line-height:1.5}
+.open-model-description,.open-model-note{margin:6px 0;color:#d0d8e7;font-size:10px;line-height:1.55}
+.open-model-note{padding:9px;border-radius:8px;background:#0b1422;color:#b7c2d5}
+.open-model-link{display:inline-block;margin-top:5px;color:#b5aaff;font-size:9px;font-weight:700;text-decoration:none}
+.open-model-link:hover{text-decoration:underline}
+.catalogue-footnote{margin:12px 0 0}
+body.light .open-model-catalogue{background:#f6f7fc;border-color:#dce1ec}
+body.light .open-model-card{background:#fff;border-color:#dce1ec}
+body.light .open-model-meta,body.light .open-model-description{color:#394760}
+body.light .open-model-note{background:#f2f4fa;color:#53617a}
+@media(max-width:760px){.catalogue-heading{align-items:flex-start}.open-model-list{grid-template-columns:1fr}.open-model-catalogue{padding:12px}}

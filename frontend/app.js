@@ -572,6 +572,76 @@ $("#modelSelect")?.addEventListener("change", event => {
 });
 loadAvailableModels();
 
+async function loadOpenModelCatalogue() {
+  const target = $("#openModelCatalogue");
+  const status = $("#openModelCatalogueStatus");
+  if (!target) return;
+  target.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "muted-note";
+  loading.textContent = "Loading model catalogue…";
+  target.append(loading);
+  try {
+    const response = await fetch(API_BASE_URL + "/api/open-models");
+    if (!response.ok) throw new Error("Catalogue endpoint returned " + response.status);
+    const data = await response.json();
+    const models = Array.isArray(data.models) ? data.models : [];
+    target.replaceChildren();
+    if (!models.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted-note";
+      empty.textContent = "No open-weight model entries are available.";
+      target.append(empty);
+    }
+    for (const model of models) {
+      const card = document.createElement("article");
+      card.className = "open-model-card";
+      const top = document.createElement("div");
+      top.className = "open-model-top";
+      const title = document.createElement("div");
+      const name = document.createElement("h4");
+      name.textContent = model.name || model.id || "Unnamed model";
+      const publisher = document.createElement("small");
+      publisher.textContent = (model.publisher || "Unknown publisher") + " · " + (model.parameters || "Size not listed");
+      title.append(name, publisher);
+      const state = document.createElement("span");
+      state.className = "open-model-state";
+      state.textContent = String(model.status || "unverified").replaceAll("-", " ");
+      top.append(title, state);
+      const metadata = document.createElement("p");
+      metadata.className = "open-model-meta";
+      metadata.textContent = [model.license, model.context_window ? Number(model.context_window).toLocaleString() + " token context" : "", model.role ? "Role: " + model.role : ""].filter(Boolean).join(" · ");
+      const description = document.createElement("p");
+      description.className = "open-model-description";
+      description.textContent = model.recommended_for || "No recommendation supplied.";
+      const note = document.createElement("p");
+      note.className = "open-model-note";
+      note.textContent = model.notes || "No hardware or runtime notes supplied.";
+      card.append(top, metadata, description, note);
+      if (model.model_card_url) {
+        const link = document.createElement("a");
+        link.className = "open-model-link";
+        link.href = model.model_card_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Official model information ↗";
+        card.append(link);
+      }
+      target.append(card);
+    }
+    if (status) status.textContent = "Selected catalogue default: " + (data.selected_default || "not set") + ". Metadata only: this does not download weights, configure hosting or activate inference.";
+  } catch (error) {
+    target.replaceChildren();
+    const message = document.createElement("p");
+    message.className = "muted-note";
+    message.textContent = "Could not load the open-weight catalogue. Check the NOVA backend connection.";
+    target.append(message);
+    if (status) status.textContent = error.message;
+  }
+}
+$("#refreshOpenModels")?.addEventListener("click", loadOpenModelCatalogue);
+loadOpenModelCatalogue();
+
 async function refreshKnowledgeStatus() {
   const target = $("#knowledgeStatus");
   if (!target) return;
