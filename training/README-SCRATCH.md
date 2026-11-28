@@ -36,6 +36,30 @@ The repository now includes 17 original project-authored educational and technic
 
 Do not use private chats, personal records, credentials, copyrighted books, or scraped websites without a valid rights basis and appropriate consent.
 
+## Corpus quality audit
+
+Before a new training run, inspect corpus integrity and vocabulary coverage:
+
+```bash
+python training/audit_corpus.py --output training/corpus/audit-report.json
+```
+
+The audit checks manifest paths, consent/provenance fields, duplicate document hashes, document-level train/validation split reproducibility, and unknown-token rates for the NOVA word-level tokenizer. The validation tokenizer is fitted on the training documents only, matching the pretraining pipeline.
+
+Optionally enforce a maximum validation unknown-token rate:
+
+```bash
+python training/audit_corpus.py --max-validation-unknown-rate 0.10
+```
+
+Pretraining also records per-split token coverage in `training_manifest.json`. To make the trainer stop when validation unknown-token coverage is too high, pass `--max-unknown-rate 0.10`. No threshold is forced by default because the right threshold depends on corpus quality and tokenizer design.
+
+Run the audit unit tests with:
+
+```bash
+python -m unittest discover -s training -p "test_*.py"
+```
+
 ## Run a first CPU research experiment
 
 The defaults are intentionally small so that a first run is realistic on a
