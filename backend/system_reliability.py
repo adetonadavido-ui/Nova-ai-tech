@@ -29,6 +29,7 @@ def build_system_diagnostics(
     shared_passage_count: int,
     scratch_checkpoint_available: bool,
     build_commit: str | None = None,
+    fallback_enabled: bool = False,
 ) -> dict:
     """Aggregate safe operational signals; scratch training is not required for hosted chat."""
     runtime_status = runtime_diagnostics.get("status", "unavailable")
@@ -84,6 +85,7 @@ def build_system_diagnostics(
         "status": status,
         "chat_available": runtime_ready,
         "build_commit": build_commit or None,
+        "model_fallback": {"enabled": bool(fallback_enabled), "policy": "one allowlisted alternative; same runtime only"},
         "checks": checks,
         "blockers": blockers,
         "warnings": warnings,
