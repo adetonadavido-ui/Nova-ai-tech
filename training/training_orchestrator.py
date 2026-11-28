@@ -83,6 +83,10 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
             "--review", args.review.resolve(), "--output", out / "release-gate.json")))
     plan.append(("checkpoint_registry_verify", command("checkpoint_artifact_registry.py",
         "--registry", out / "checkpoint-artifact-registry.jsonl", "verify", "--all")))
+    plan.append(("model_lineage_index", command("model_lineage.py", "--root", out,
+        "--index", out / "model-lineage.jsonl", "index")))
+    plan.append(("model_version_comparison", command("model_lineage.py", "--root", out,
+        "--index", out / "model-lineage.jsonl", "compare", "--output", out / "model-comparison.json")))
     dashboard_dir = final_checkpoint.parent if final_checkpoint is not None else out
     plan.append(("run_dashboard", command("runtime_dashboard.py", "--run-dir", dashboard_dir,
         "--output", dashboard_dir / "dashboard.html")))
