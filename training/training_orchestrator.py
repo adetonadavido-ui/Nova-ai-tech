@@ -91,6 +91,8 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
             "--output", evaluation, "--device", args.eval_device)))
         plan.append(("evaluation_category_scorecard", command("evaluation_suite.py",
             "--evaluation-report", evaluation, "--output", out / "evaluation-scorecard.json")))
+        plan.append(("model_quality_intelligence", command("model_quality_intelligence.py",
+            "--root", out, "--output", out / "model-quality-intelligence.json")))
         error_analysis = out / "error-analysis.json"
         plan.append(("evaluation_error_analysis", command("analyze_errors.py",
             "--evaluation-report", evaluation, "--output", error_analysis)))
