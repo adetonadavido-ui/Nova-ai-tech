@@ -109,6 +109,17 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Dataset preparation is not model training. Actual fine-tuning requires selecting a compatible open-weight model, checking its licence, securing suitable GPU compute, and running a separately reviewed training job. A model endpoint is not the same thing as NOVA's own model weights.
 - NOVA's staged goal is to build its own orchestration and evaluation first, then run a licensed open-weight model, then fine-tune it on a carefully curated dataset. Training a foundation model from random initial weights is a later research milestone with substantially higher data and compute requirements.
 
+## Open-weight model layer — next hybrid milestone
+- The curated registry lives in `backend/model_registry.py` and is exposed through `GET /api/open-models`. It contains model metadata only; it does not download model weights or start a GPU server.
+- Primary candidate: `Qwen/Qwen3.8-27B` (Apache-2.0 model card, 27B parameters, native image/video understanding, 262,144-token context). Official card: https://huggingface.co/Qwen/Qwen3.8-27B
+- Lower-resource development candidate: `Qwen/Qwen3-4B-Instruct-2507` (Apache-2.0, 4B parameters, text instruction model). Official card: https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
+- Registry roles are recommendations, not benchmark guarantees. Re-evaluate model quality, safety, licence terms and hardware needs before production use.
+- `NOVA_OPEN_MODEL_ID` selects the default open-weight model. To activate self-hosted inference, an operator must separately provision a compatible model server, set `NOVA_MODEL_BACKEND=local`, configure `NOVA_LOCAL_MODEL_BASE_URL`, and ensure the selected model name matches the server's model ID. Optional endpoint credentials stay in the server's private environment.
+- The local runtime sends requests to an existing OpenAI-compatible `/chat/completions` endpoint. It does not fetch weights, launch vLLM/SGLang, create GPU infrastructure, or fine-tune weights.
+- The current Render free web service is not a suitable host for a 27B inference model. Qwen3.8-27B needs substantial GPU memory; a separate GPU inference host would be required. The 4B candidate is smaller but still needs suitable compute and memory for responsive serving.
+- The model registry and inference adapter are ready as software integration points. Model download, GPU provisioning, real inference, fine-tuning and evaluation have not been run. Any paid compute or provider billing must be reviewed and approved by the account owner/parent or guardian before activation.
+- Fine-tuning remains a separate future milestone: first curate permitted, consented, non-sensitive examples; then choose a compatible training stack and hardware; then run a small supervised LoRA experiment and evaluate it against a held-out set. Do not train on private conversations by default.
+
 ## Model evaluation lab
 - Starter evaluation prompts are in `backend/evaluation/sample.jsonl`.
 - Set `NOVA_EVAL_BASE_URL`, `NOVA_EVAL_MODEL`, and optionally `NOVA_EVAL_API_KEY` as environment variables in the shell that runs the evaluation. Never commit or share the key.
