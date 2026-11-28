@@ -136,3 +136,34 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 body.light .memory-card{background:#fff;border-color:#dce1ec}
 body.light #memoryEditor{background:#f8f9fd;color:#1c2740;border-color:#cbd3e3}
 @media(max-width:760px){.memory-heading{flex-direction:column}#memoryEditor{font-size:16px}}
+
+/* NOVA research plan, evidence and response evaluation dashboard */
+.nova-response-insights{margin:10px 0 18px 44px;max-width:760px;padding:15px;border:1px solid #35415a;border-radius:13px;background:linear-gradient(145deg,#121d30,#0d1524);color:#e7ebf5}
+.nova-insights-heading,.nova-dashboard-heading,.nova-history-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nova-insights-heading strong,.nova-insights-heading small{display:block}.nova-insights-heading strong{font-size:12px}
+.nova-insights-heading small,.nova-muted,.nova-tool-reason,.nova-source-id{font-size:10px;color:#91a0b6;line-height:1.55}
+.nova-insights-mark{width:29px;height:29px;display:grid;place-items:center;border-radius:9px;background:#302d52;color:#d4ccff}
+.nova-insight-section{margin-top:9px;border-top:1px solid #29364b;padding-top:9px}.nova-insight-section summary{font-size:10px;font-weight:700;color:#d8def0;cursor:pointer}
+.nova-task-list{display:grid;gap:7px;margin:10px 0 0;padding:0;list-style:none}.nova-task-item{display:flex;align-items:flex-start;gap:9px;font-size:10px;color:#c7d1e2;line-height:1.5}
+.nova-step-number{width:19px;height:19px;flex:0 0 19px;display:grid;place-items:center;border-radius:6px;background:#242d48;color:#c9c0ff;font-size:9px;font-weight:700}
+.nova-tool-list,.nova-evidence-list,.nova-assumption-list,.nova-history-list{display:grid;gap:8px;margin-top:10px}
+.nova-tool-item,.nova-evidence-item,.nova-assumption-item,.nova-history-card{padding:10px;border:1px solid #2b3850;border-radius:9px;background:#101a2b}
+.nova-tool-item{display:grid;grid-template-columns:1fr auto;gap:4px 10px}.nova-tool-name,.nova-evidence-item strong,.nova-assumption-item strong{font-size:10px;color:#e0e6f2}
+.nova-tool-status{font-size:9px;font-weight:700}.nova-tool-status.ready{color:#8fd2ad}.nova-tool-status.pending{color:#d9b878}.nova-tool-reason{grid-column:1/-1}
+.nova-evidence-item,.nova-assumption-item{display:grid;gap:4px}.nova-assumption-item p{font-size:10px;line-height:1.55;color:#c5cfdf;margin:0}
+.nova-metric-line{font-size:9px;color:#b8adff;margin:12px 0 5px}.nova-feedback-form{display:grid;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid #29364b}
+.nova-feedback-form>strong{font-size:10px}.nova-feedback-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.nova-feedback-label{display:flex;align-items:center;gap:7px;font-size:9px;color:#9eacc0}
+.nova-feedback-rating,.nova-feedback-note{border:1px solid #35435c;border-radius:8px;background:#0a1220;color:#eef1f8;padding:8px;font:inherit;font-size:10px}
+.nova-feedback-note{width:100%;resize:vertical}.nova-feedback-submit{min-height:34px;padding:7px 12px}
+.nova-feedback-status{font-size:9px;color:#91a0b6;line-height:1.5}
+.nova-feedback-form button:disabled,.nova-feedback-form select:disabled,.nova-feedback-form textarea:disabled{opacity:.55;cursor:not-allowed}
+.nova-evaluation-dashboard{margin:0 0 35px}.nova-dashboard-heading{align-items:flex-start}.nova-dashboard-heading h2{margin-bottom:5px}
+.nova-history-card{display:grid;gap:6px}.nova-history-top strong{font-size:10px}.nova-history-top time,.nova-history-metrics,.nova-history-rating{font-size:9px;color:#aebbd0}
+.nova-history-metrics{margin:0;line-height:1.5}.nova-history-rating{color:#c9baff}
+body.light .nova-response-insights,body.light .nova-evaluation-dashboard{background:#fff;border-color:#dce1ec;color:#1c2740}
+body.light .nova-insight-section{border-color:#e1e5ee}
+body.light .nova-insight-section summary,body.light .nova-task-item,body.light .nova-tool-name,body.light .nova-evidence-item strong,body.light .nova-assumption-item strong,body.light .nova-feedback-form>strong{color:#26334a}
+body.light .nova-tool-item,body.light .nova-evidence-item,body.light .nova-assumption-item,body.light .nova-history-card{background:#f7f8fc;border-color:#e0e5ef}
+body.light .nova-feedback-rating,body.light .nova-feedback-note{background:#fff;color:#1c2740;border-color:#cbd3e3}
+@media(max-width:760px){.nova-response-insights{margin-left:0;padding:12px}.nova-dashboard-heading{align-items:flex-start;flex-direction:column}.nova-history-top{align-items:flex-start;flex-direction:column;gap:3px}}
