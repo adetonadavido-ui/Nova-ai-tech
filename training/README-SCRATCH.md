@@ -646,3 +646,22 @@ python -m unittest discover -s training -p "test_learning_intelligence.py"
 The dataset manifest is optional when no approved SFT dataset is available. The central orchestrator automatically adds error analysis and learning-intelligence planning after held-out evaluation; when SFT data is part of the run, it also supplies the validated dataset coverage manifest. These stages only produce a review plan. They do not create examples, change model weights, or establish mastery. Evaluation phrase matching and small sample counts remain weak signals and must be checked by a human reviewer.
 
 The dataset validator also reports per-skill, per-difficulty example counts so the planner can identify coverage gaps. A coverage gap is not proof of poor model performance, and no recorded error is not proof of mastery.
+
+
+## NOVA Autonomous Research Cycle proposal v1.1
+
+After held-out evaluation, error analysis, and the Learning Intelligence Engine, the central controller now creates `research-cycle-proposal.json` with `training/research_cycle_planner.py`.
+
+The planner turns priority skills and difficulty coverage gaps into structured human authoring briefs. Each brief carries the source checkpoint and held-out test hashes, a stable proposal ID, suggested example count, held-out protection rules, and a pending approval field. The output includes required subject-matter, rights/consent, dataset-validation, approved-manifest, budget/compute, and post-training evaluation gates.
+
+Run it manually:
+
+```bash
+python training/research_cycle_planner.py \\
+  --learning-plan training/runs/current/learning-intelligence-plan.json \\
+  --output training/runs/current/research-cycle-proposal.json \\
+  --examples-per-gap 3
+python -m unittest discover -s training -p "test_research_cycle_planner.py"
+```
+
+The planner does not generate the examples, approve content, alter checkpoints, provision compute, or start training. The example count is a planning default, not an empirically optimised value. The central orchestrator includes this stage only when a held-out test evaluation is configured. A research proposal is not an approved dataset; reviewers must create original material separately and pass it through the dataset validation gates before any SFT run.
