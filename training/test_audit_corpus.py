@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from audit_corpus import load_documents, split_records, coverage
+from audit_corpus import (load_documents, split_records, coverage,\n                          near_duplicate_documents, review_status_summary)
 from nova_tokenizer import NOVATokenizer
 
 
@@ -44,6 +44,34 @@ class CorpusAuditTests(unittest.TestCase):
             self.assertEqual(result["token_count"], 2)
             self.assertEqual(result["unknown_tokens"], 1)
             self.assertEqual(result["unknown_rate"], 0.5)
+
+
+    def test_near_duplicate_detector_finds_high_overlap(self):
+        records = [
+            {"path": "a.md", "text": "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda"},
+            {"path": "b.md", "text": "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda extra"},
+            {"path": "c.md", "text": "completely unrelated orange bicycle mountain river cloud"},
+        ]
+        pairs = near_duplicate_documents(records, threshold=0.65, shingle_size=3)
+        self.assertEqual(len(pairs), 1)
+        self.assertEqual({pairs[0]["path_a"], pairs[0]["path_b"]}, {"a.md", "b.md"})
+        self.assertGreaterEqual(pairs[0]["jaccard_similarity"], 0.65)
+
+    def test_near_duplicate_threshold_is_validated(self):
+        with self.assertRaisesRegex(ValueError, "between 0.5 and 1.0"):
+            near_duplicate_documents([], threshold=0.4)
+
+    def test_review_status_summary_does_not_claim_independent_review(self):
+        records = [{"path": "a.md"}, {"path": "b.md"}]
+        manifest = {"documents": [
+            {"human_reviewed": True, "review_status": "reviewed"},
+            {"human_reviewed": False, "review_status": "pending"},
+        ]}
+        result = review_status_summary(records, manifest)
+        self.assertEqual(result["documents_marked_human_reviewed"], 1)
+        self.assertEqual(result["documents_not_marked_human_reviewed"], 1)
+        self.assertFalse(result["all_documents_human_reviewed"])
+        self.assertIn("not independent proof", result["note"])
 
 
 if __name__ == "__main__":
