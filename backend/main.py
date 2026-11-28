@@ -109,15 +109,6 @@ async def tools_catalogue():
     return {"tools": list_tools()}
 
 
-@app.get("/api/knowledge/status")
-async def knowledge_status():
-    return {
-        "status": "not_connected",
-        "upload_enabled": False,
-        "reason": "A dedicated NOVA database, private storage bucket and verified user authentication are required first.",
-    }
-
-
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(payload: ChatRequest, request: Request):
     client_key = request.client.host if request.client else "unknown"

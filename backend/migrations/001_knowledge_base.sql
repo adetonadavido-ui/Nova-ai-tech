@@ -30,7 +30,7 @@ create index if not exists nova_chunks_document_idx
 
 alter table public.nova_documents enable row level security;
 alter table public.nova_document_chunks enable row level security;
-grant select, insert, delete on public.nova_documents to authenticated;
+grant select, insert, update, delete on public.nova_documents to authenticated;
 grant select, insert, delete on public.nova_document_chunks to authenticated;
 
 create policy "Owners read their NOVA documents"
@@ -38,6 +38,10 @@ on public.nova_documents for select to authenticated
 using ((select auth.uid()) = owner_id);
 create policy "Owners create their NOVA documents"
 on public.nova_documents for insert to authenticated
+with check ((select auth.uid()) = owner_id);
+create policy "Owners update their NOVA documents"
+on public.nova_documents for update to authenticated
+using ((select auth.uid()) = owner_id)
 with check ((select auth.uid()) = owner_id);
 create policy "Owners delete their NOVA documents"
 on public.nova_documents for delete to authenticated
@@ -62,9 +66,11 @@ using (exists (
   where d.id = document_id and d.owner_id = (select auth.uid())
 ));
 
-insert into storage.buckets (id, name, public)
-values ('nova-knowledge', 'nova-knowledge', false)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('nova-knowledge', 'nova-knowledge', false, 5242880,
+  array['text/plain','text/markdown','application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
+on conflict (id) do update set public = false, file_size_limit = 5242880,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 create policy "Owners upload NOVA knowledge files"
 on storage.objects for insert to authenticated
