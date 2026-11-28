@@ -94,7 +94,16 @@ def load_manifest(path: Path, root: Path):
             "path": str(candidate.relative_to(root)),
             "source": str(item["source"]),
             "license": str(item["license"]),
+            "license_url": item.get("license_url"),
+            "rights_basis": item.get("rights_basis"),
             "consent": True,
+            "data_type": item.get("data_type"),
+            "review_status": item.get("review_status"),
+            "human_reviewed": item.get("human_reviewed") is True,
+            "reviewer": item.get("reviewer"),
+            "reviewed_at": item.get("reviewed_at"),
+            "review_notes": item.get("review_notes"),
+            "review_checks": item.get("review_checks"),
             "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
         })
     return files, provenance
@@ -111,8 +120,8 @@ def split_documents(files, provenance, validation_fraction, seed):
     # Hold out up to three complete dialogue documents so SFT validation
     # contains enough independent response pairs to detect overfitting.
     dialogue_indices = [
-        index for index, file_path in enumerate(files)
-        if file_path.name.startswith("dialogue-")
+        index for index, metadata in enumerate(provenance)
+        if metadata.get("data_type") == "synthetic_instruction_dialogue"
     ]
     target_dialogue_validation = min(3, max(0, len(dialogue_indices) - 1), validation_count)
     dialogue_validation = validation_set & set(dialogue_indices)
