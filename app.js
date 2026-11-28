@@ -42,7 +42,7 @@ async function sendMessage(text) {
     const response = await fetch(API_BASE_URL + "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: conversation })
+      body: JSON.stringify({ messages: conversation.slice(-20) })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
