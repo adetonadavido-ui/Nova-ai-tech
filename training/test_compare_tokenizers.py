@@ -71,14 +71,16 @@ class TokenizerBenchmarkTests(unittest.TestCase):
         self.assertEqual(report["schema"], "nova-tokenizer-benchmark-v2")
         self.assertEqual(report["split"]["train_documents"], 3)
         self.assertEqual(report["split"]["validation_documents"], 1)
-        self.assertEqual(
-            report["split"]["train_document_hash"],
-            report["split"]["train_document_hash"],
-        )
+        files, _ = load_corpus(self.manifest, self.corpus)
+        train_again, validation_again = split_documents(files, 0.25, 42)
+        self.assertEqual(len(train_again), 3)
+        self.assertEqual(len(validation_again), 1)
         for key in ("word_tokenizer", "byte_bpe_tokenizer"):
             self.assertGreater(report[key]["train"]["token_count_per_pass"], 0)
             self.assertGreater(report[key]["validation"]["tokens_per_second_median"], 0)
             self.assertEqual(len(report[key]["validation"]["timing_samples"]), 2)
+            self.assertGreaterEqual(report[key]["validation"]["vocabulary_utilisation_estimate"], 0)
+            self.assertLessEqual(report[key]["validation"]["vocabulary_utilisation_estimate"], 1)
         self.assertEqual(report["byte_bpe_tokenizer"]["validation"]["unknown_rate"], 0.0)
 
     def test_rejects_invalid_repeat_count(self):
