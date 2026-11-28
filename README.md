@@ -1,40 +1,48 @@
 # NOVA AI
 **Think. Learn. Create.** — an AI assistant product by NovaTech.
 
-## Project status
-NOVA now has a responsive chat frontend and the first secure backend foundation. The backend exposes a health endpoint and an OpenAI-compatible chat adapter. It can connect to a supported model when server-side credentials and a model name are configured.
+## Current product preview
+The repository contains a responsive NOVA workspace with:
+- Sign-in and create-account screens (visual preview only; authentication is not connected).
+- Overview dashboard with quick actions and workspace status.
+- AI assistant chat screen connected to the backend API when configured.
+- Projects screen with session-only demo project creation.
+- Knowledge library preview for planned document and retrieval features.
+- Settings screen with profile preview, theme switch and product information.
+- Responsive desktop/mobile navigation and accessible form labels.
 
-**Important:** The application is not live-connected to a model until the backend is deployed and its environment variables are configured. No API key is included in this repository.
+**Important:** Demo login does not authenticate anyone, create an account, or store a password. The project and chat screens are not persistent. Real AI responses require a deployed backend and configured provider credentials.
 
 ## Architecture
-- `index.html`, `styles.css`, `app.js`: mobile-first chat interface.
-- `config.js`: optional API base URL for separate frontend/backend hosting.
-- `backend/main.py`: FastAPI routes, request validation, provider adapter, safe error handling and starter rate limiting.
+- `index.html`, `styles.css`, `app.js`: complete responsive frontend workspace.
+- `config.js`: optional API base URL for separately hosted frontend/backend.
+- `backend/main.py`: FastAPI routes, validation, provider adapter, safe errors and starter rate limiting.
 - `backend/requirements.txt`: Python dependencies.
-- `backend/.env.example`: environment variable template with no real secrets.
+- `backend/.env.example`: environment variable template without secrets.
 - `backend/test_main.py`: initial API tests.
+- `.github/workflows/backend-tests.yml`: CI test workflow.
 
 ## Run locally
 1. Install Python 3.11+.
-2. Open a terminal in `backend`, create/activate a virtual environment, and run `pip install -r requirements.txt`.
-3. Copy `.env.example` to `.env` and set the AI provider key, base URL and model in that file.
+2. Open a terminal in `backend`, create and activate a virtual environment, then run `pip install -r requirements.txt`.
+3. Copy `.env.example` to `.env` and configure the AI provider key, base URL and model in that private file.
 4. Start the API with `uvicorn main:app --reload --port 8000`.
-5. Serve the repository root with a local static server on port 5500, then open that page. The frontend calls the API at the same origin by default; if the API is hosted separately, set `window.NOVA_API_BASE_URL` in `config.js` to its base URL.
+5. Serve the repository root using a static web server. Set `window.NOVA_API_BASE_URL` in `config.js` to `http://localhost:8000` while developing locally.
 
-## Security foundations
-- Provider credentials stay on the server; never put them in browser code or commit them.
-- Request bodies are validated and message sizes/history are bounded.
-- Basic in-memory rate limiting is included for development only.
-- Provider errors are sanitized before being returned to the browser.
-- CORS is configurable through an environment variable.
+## Security and production work still required
+- Implement real authentication (managed auth is recommended) and server-side authorization.
+- Store chat history and projects in a database with per-user access controls.
+- Replace in-memory rate limiting with shared Redis/Valkey limiting.
+- Add per-user quotas, monitoring, abuse detection, privacy disclosures and production deployment checks.
+- Configure CORS to exact trusted origins and use HTTPS.
+- Keep all provider keys in hosting-provider secrets; never place them in browser code or GitHub.
 
-Before public launch, add real user authentication, persistent per-user chat storage, shared Redis/Valkey rate limiting, quotas, monitoring, abuse detection, privacy disclosures and production deployment checks.
+## Roadmap
+1. Complete and deploy the backend.
+2. Connect an AI model through server-side credentials.
+3. Add real authentication and persistent conversations/projects.
+4. Add document upload, retrieval-augmented knowledge and source citations.
+5. Add image/file understanding, study and coding workflows.
+6. Add voice and carefully permissioned tools.
 
-## Long-term roadmap
-1. Harden and deploy the backend.
-2. Add authentication and persistent conversation history.
-3. Add a retrieval-augmented knowledge layer for documents and learning resources.
-4. Add file/image understanding and study/coding workflows.
-5. Add voice and carefully permissioned tools.
-
-NOVA will initially use existing AI models behind a modular adapter. Training a competitive foundation model from scratch requires substantial data, compute, research and funding; it is a later-stage research goal, not a shortcut to a reliable first product.
+NOVA initially uses existing AI models behind a modular adapter. Training a competitive foundation model from scratch requires substantial data, compute, research and funding; it is a later-stage research goal.

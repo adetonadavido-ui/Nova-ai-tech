@@ -1,37 +1,111 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090d18"><meta name="description" content="NOVA AI by NovaTech — Think. Learn. Create.">
-  <title>NOVA AI — Think. Learn. Create.</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><meta name="description" content="NOVA AI by NovaTech — Think. Learn. Create.">
+<title>NOVA AI — Think. Learn. Create.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="app-shell">
+<div class="auth-screen" id="authScreen">
+  <div class="auth-glow"></div>
+  <div class="auth-brand"><span class="brand-mark">✳</span><span><b>NOVA AI</b><small>by NovaTech</small></span></div>
+  <section class="auth-card">
+    <div class="auth-kicker">YOUR SPACE TO THINK BIG</div>
+    <h1 id="authTitle">Welcome to <span>NOVA</span></h1>
+    <p id="authSubtitle">Sign in to your workspace and continue creating.</p>
+    <form id="authForm">
+      <label id="nameField" class="field-wrap" hidden>Full name<input id="authName" autocomplete="name" placeholder="Your name"></label>
+      <label class="field-wrap">Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label class="field-wrap">Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+      <button class="primary-button full-button" type="submit" id="authSubmit">Sign in</button>
+      <p class="auth-notice" id="authNotice" role="status">Account sign-in is a preview until secure authentication is connected.</p>
+    </form>
+    <div class="auth-switch"><span id="authSwitchText">New to NOVA?</span> <button id="authSwitch" type="button">Create an account</button></div>
+    <div class="auth-divider"><span>OR</span></div>
+    <button class="secondary-button full-button" id="demoEnter" type="button">Explore the demo workspace <span>→</span></button>
+  </section>
+  <p class="auth-foot">Think. Learn. Create. <span>·</span> A NovaTech product</p>
+</div>
+
+<div class="workspace" id="workspace" hidden>
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#"><span class="brand-mark">✳</span><span><strong>NOVA AI</strong><small>by NovaTech</small></span></a>
-    <button class="new-chat" id="newChat" type="button"><span>＋</span> New chat</button>
-    <div class="side-label">YOUR SPACE</div><div class="history-empty" id="historyEmpty">Your conversations will appear here.</div>
-    <div class="sidebar-bottom"><div class="profile-chip"><span class="avatar">N</span><span><b>Nova user</b><small>Personal workspace</small></span></div><p class="build-note">Early access · Version 0.1</p></div>
+    <a class="brand" href="#" data-view="home"><span class="brand-mark">✳</span><span><strong>NOVA AI</strong><small>by NovaTech</small></span></a>
+    <button class="new-chat" id="newChat" type="button"><span>＋</span> New chat <kbd>⌘ K</kbd></button>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="home"><span>⌂</span> Overview</button>
+      <button class="nav-item" data-view="chat"><span>✳</span> AI Assistant</button>
+      <button class="nav-item" data-view="projects"><span>▦</span> Projects <span class="nav-count">0</span></button>
+      <button class="nav-item" data-view="library"><span>▤</span> Knowledge library</button>
+    </nav>
+    <div class="nav-label recent-label">RECENT CHATS <button id="clearChats" title="Clear recent chats">Clear</button></div>
+    <div class="history-list" id="historyList"><p class="history-empty">Your conversations will appear here.</p></div>
+    <div class="sidebar-bottom">
+      <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
+      <div class="profile-chip"><span class="avatar" id="profileAvatar">N</span><span class="profile-copy"><b id="profileName">Nova Guest</b><small id="profileEmail">Demo workspace</small></span><button id="signOut" class="signout" title="Exit workspace">↗</button></div>
+      <p class="build-note">NOVA Preview · v0.2</p>
+    </div>
   </aside>
+
   <main class="main">
-    <header class="topbar"><button class="icon-button menu-button" id="menuButton" type="button" aria-label="Open menu">☰</button><div class="mobile-brand"><span class="brand-mark">✳</span><b>NOVA AI</b></div><div class="model-label"><span class="status-dot"></span> NOVA · Preview</div><a class="top-link" href="https://github.com/adetonadavido-ui/Nova-ai-tech" target="_blank" rel="noreferrer">NovaTech ↗</a></header>
-    <section class="conversation">
-      <div class="welcome" id="welcome"><div class="orb-wrap"><div class="orb"><span>✳</span></div></div><div class="eyebrow">A NEW KIND OF THINKING SPACE</div><h1>What can we <span>create</span><br>today?</h1><p class="welcome-copy">Ask questions, explore ideas and turn what you imagine into something real.</p>
-        <div class="suggestions">
-          <button class="suggestion" data-prompt="Teach me a difficult topic in simple steps." type="button"><span>✧</span><b>Learn something</b><small>Clear explanations, step by step</small></button>
-          <button class="suggestion" data-prompt="Help me plan and build a useful app." type="button"><span>⌘</span><b>Build an app</b><small>Turn an idea into a project</small></button>
-          <button class="suggestion" data-prompt="Help me understand and improve some code." type="button"><span>⟨/⟩</span><b>Write code</b><small>Debug, explain and create</small></button>
-          <button class="suggestion" data-prompt="Help me think through a creative idea." type="button"><span>✳</span><b>Explore ideas</b><small>Brainstorm something new</small></button>
+    <header class="topbar">
+      <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Open menu">☰</button>
+      <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="pageTitle">Overview</strong></div>
+      <div class="top-actions"><span class="preview-pill"><i></i> Preview environment</span><button class="icon-button" id="helpButton" title="About NOVA">?</button><a class="top-link" href="https://github.com/adetonadavido-ui/Nova-ai-tech" target="_blank" rel="noreferrer">NovaTech ↗</a></div>
+    </header>
+
+    <section class="view active" id="view-home">
+      <div class="page-heading"><div><div class="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Good day, <span id="greetingName">there</span> <span class="wave">✦</span></h1><p>What would you like to make progress on today?</p></div><button class="primary-button" data-action="new-chat">＋ Start a conversation</button></div>
+      <div class="hero-panel"><div class="hero-copy"><span class="hero-tag">✳ NOVA AI ASSISTANT</span><h2>Big ideas start<br>with one <em>question.</em></h2><p>Your space to learn, build, solve problems and explore what's possible.</p><button class="hero-cta" data-action="new-chat">Chat with NOVA <span>→</span></button></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-core">✳</div><span class="float-chip chip-one">LEARN</span><span class="float-chip chip-two">CREATE</span><span class="float-chip chip-three">EXPLORE</span></div></div>
+      <div class="section-heading"><div><h2>Quick actions</h2><p>Choose a starting point for your next idea.</p></div><span class="subtle-label">BUILT FOR YOUR FLOW</span></div>
+      <div class="action-grid">
+        <button class="action-card" data-prompt="Teach me a difficult topic in simple steps."><span class="action-icon purple">✧</span><b>Learn something</b><small>Understand concepts with clear explanations.</small><span class="card-arrow">↗</span></button>
+        <button class="action-card" data-prompt="Help me plan and build a useful app."><span class="action-icon blue">⌘</span><b>Build a project</b><small>Turn an idea into a practical plan.</small><span class="card-arrow">↗</span></button>
+        <button class="action-card" data-prompt="Help me understand and improve some code."><span class="action-icon green">⟨/⟩</span><b>Write code</b><small>Explore code and solve programming problems.</small><span class="card-arrow">↗</span></button>
+        <button class="action-card" data-prompt="Help me think through a creative idea."><span class="action-icon orange">✳</span><b>Explore ideas</b><small>Brainstorm, organise and refine your thinking.</small><span class="card-arrow">↗</span></button>
+      </div>
+      <div class="section-heading lower-heading"><div><h2>Your workspace</h2><p>A quick look at what's available in this preview.</p></div></div>
+      <div class="stats-grid"><article class="stat-card"><span class="stat-symbol">✳</span><small>AI assistant</small><b>Ready to connect</b><span class="stat-note">Model setup required</span></article><article class="stat-card"><span class="stat-symbol">▦</span><small>Projects</small><b>Project space</b><span class="stat-note">Create your first project</span></article><article class="stat-card"><span class="stat-symbol">▤</span><small>Knowledge</small><b>Library space</b><span class="stat-note">Document tools coming next</span></article><article class="stat-card"><span class="stat-symbol">⌁</span><small>Account</small><b>Demo mode</b><span class="stat-note">Authentication not connected</span></article></div>
+    </section>
+
+    <section class="view" id="view-chat">
+      <div class="chat-layout"><div class="chat-main">
+        <div class="chat-welcome" id="welcome"><div class="mini-orb">✳</div><div class="eyebrow">NOVA AI · YOUR THINKING PARTNER</div><h1>What can we <span>work on?</span></h1><p>Ask a question, explore a topic or start building something.</p>
+          <div class="chat-suggestions"><button data-prompt="Explain a difficult topic in simple steps.">✧ <span><b>Teach me</b><small>Break down a topic</small></span></button><button data-prompt="Help me plan a new app idea.">⌘ <span><b>Build with me</b><small>Plan a project</small></span></button><button data-prompt="Review this code and explain how to improve it.">⟨/⟩ <span><b>Code with me</b><small>Understand code</small></span></button></div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <form class="composer" id="chatForm"><textarea id="messageInput" rows="1" placeholder="Message NOVA..." aria-label="Message NOVA"></textarea><div class="composer-tools"><span id="composerStatus">AI provider connection required for live answers</span><button class="send-button" type="submit" aria-label="Send message">↑</button></div></form><p class="chat-disclaimer">NOVA can make mistakes. Check important information. Preview workspace — chats are not saved.</p>
+      </div><aside class="chat-aside"><div class="aside-card"><span class="aside-icon">✳</span><h3>Meet NOVA</h3><p>A developing AI workspace for learning, creativity and building.</p><div class="capability"><i></i> Chat interface <span>Ready</span></div><div class="capability"><i class="pending"></i> AI model <span>Setup needed</span></div><div class="capability"><i class="pending"></i> Saved history <span>Coming next</span></div></div><div class="aside-card tip-card"><span class="tip-label">PROMPT TIP</span><h3>Give NOVA context</h3><p>Tell it your goal, what you've tried and the kind of answer you need.</p></div></aside></div>
+    </section>
+
+    <section class="view" id="view-projects">
+      <div class="page-heading"><div><div class="eyebrow">MAKE IDEAS REAL</div><h1>Projects</h1><p>Organise the things you're learning and building.</p></div><button class="primary-button" id="createProject">＋ New project</button></div>
+      <div class="empty-state"><div class="empty-art">▦</div><h2>Your next big idea belongs here.</h2><p>Create a project space to organise plans, notes and future work. Project saving will be enabled with the database connection.</p><button class="secondary-button" id="emptyCreateProject">Create a demo project</button><div class="project-list" id="projectList"></div></div>
+    </section>
+
+    <section class="view" id="view-library">
+      <div class="page-heading"><div><div class="eyebrow">YOUR KNOWLEDGE SPACE</div><h1>Knowledge library</h1><p>A future home for documents, notes and learning resources.</p></div><button class="primary-button" id="addResource">＋ Add resource</button></div>
+      <div class="library-banner"><div class="library-icon">▤</div><div><h2>Bring your knowledge together.</h2><p>We are preparing document upload, search and source-grounded answers. This preview does not upload or store files yet.</p></div></div>
+      <div class="library-grid"><article class="library-card"><span>01 / DOCUMENTS</span><h3>File collection</h3><p>Keep study notes and project documents in one organised place.</p><small>Planned capability</small></article><article class="library-card"><span>02 / SEARCH</span><h3>Find what matters</h3><p>Search across your own materials and locate useful information.</p><small>Planned capability</small></article><article class="library-card"><span>03 / AI KNOWLEDGE</span><h3>Ask your sources</h3><p>Get answers grounded in documents with references to their sources.</p><small>Planned capability</small></article></div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="page-heading"><div><div class="eyebrow">MAKE NOVA YOURS</div><h1>Settings</h1><p>Workspace preferences and product information.</p></div></div>
+      <div class="settings-layout"><div class="settings-menu"><button class="settings-tab active" data-settings="profile">Profile</button><button class="settings-tab" data-settings="appearance">Appearance</button><button class="settings-tab" data-settings="about">About NOVA</button></div>
+        <div class="settings-content">
+          <div class="settings-panel active" id="settings-profile"><h2>Profile</h2><p>Your current preview identity.</p><div class="profile-preview"><span class="avatar large-avatar" id="settingsAvatar">N</span><div><b id="settingsName">Nova Guest</b><small id="settingsEmail">Demo workspace</small></div></div><div class="setting-row"><div><b>Account status</b><small>Authentication service is not connected.</small></div><span class="status-chip">Demo mode</span></div></div>
+          <div class="settings-panel" id="settings-appearance"><h2>Appearance</h2><p>Choose how the workspace looks.</p><div class="setting-row"><div><b>Theme</b><small>Choose a workspace theme.</small></div><select id="themeSelect"><option value="dark">Dark (default)</option><option value="light">Light</option></select></div></div>
+          <div class="settings-panel" id="settings-about"><h2>About NOVA AI</h2><p>NOVA is an AI assistant product by NovaTech.</p><div class="about-logo">✳ <b>NOVA AI</b></div><div class="setting-row"><div><b>Version</b><small>Early product preview</small></div><span>0.2</span></div><div class="setting-row"><div><b>Tagline</b><small>Think. Learn. Create.</small></div><span>NovaTech</span></div><div class="setting-row"><div><b>AI connection</b><small>Provider credentials and deployment required.</small></div><span class="status-chip">Not connected</span></div><a class="repo-link" href="https://github.com/adetonadavido-ui/Nova-ai-tech" target="_blank" rel="noreferrer">View source repository ↗</a></div>
         </div>
       </div>
-      <div class="messages" id="messages" aria-live="polite"></div>
     </section>
-    <footer class="composer-area"><form class="composer" id="chatForm"><textarea id="messageInput" rows="1" placeholder="Message NOVA..." aria-label="Message NOVA"></textarea><div class="composer-tools"><span class="composer-hint">NOVA is in early development</span><button class="send-button" type="submit" aria-label="Send message">↑</button></div></form><p class="disclaimer">Interface preview only. Real AI responses will be enabled after secure backend integration.</p></footer>
+    <footer class="global-footer"><span>✳ NOVA AI <i>by NovaTech</i></span><span>Early preview · Think. Learn. Create.</span></footer>
   </main>
 </div>
-<script src="config.js"></script>
-<script src="app.js"></script>
+<div class="toast" id="toast" role="status"></div>
+<dialog class="project-dialog" id="projectDialog"><form method="dialog" id="projectForm"><button class="dialog-close" value="cancel" aria-label="Close">×</button><div class="eyebrow">NEW WORKSPACE</div><h2>Create a project</h2><p>Give your idea a name. This is a local preview and won't be saved to an account yet.</p><label class="field-wrap">Project name<input id="projectName" maxlength="60" placeholder="e.g. My learning plan" required></label><label class="field-wrap">Short description<input id="projectDescription" maxlength="140" placeholder="What are you working on?"></label><button class="primary-button full-button" id="saveProject" value="default">Create project</button></form></dialog>
+<script src="config.js"></script><script src="app.js"></script>
 </body></html>
