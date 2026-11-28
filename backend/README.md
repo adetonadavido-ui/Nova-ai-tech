@@ -80,3 +80,16 @@ Tests:
 python -m unittest discover -s backend -p "test_retrieval_intelligence.py"
 python -m unittest discover -s backend -p "test_evaluate_retrieval.py"
 ```
+
+
+## NOVA v1.5 — Citation and Evidence Verification
+
+Chat responses now include `research.evidence_verification`, an additional deterministic audit beside the existing `research.claim_verification`. It checks whether citation IDs exist, measures lexical alignment between each claim and cited passages, compares literal numerical values, and surfaces alternative retrieved passages that may better match a claim. It also flags possible numeric disagreements between sources for human inspection.
+
+Statuses include `strong_lexical_alignment`, `partial_lexical_alignment`, `weak_citation_alignment`, `numeric_support_incomplete`, `uncited_claim`, and `invalid_citation`. These are diagnostic labels, not semantic entailment or truth judgments. Numeric comparisons do not normalize units, dates, definitions or denominators. A candidate disagreement must be reviewed in the original source context.
+
+Run the focused tests:
+
+```bash
+python -m unittest discover -s backend -p "test_evidence_verification.py"
+```
