@@ -136,11 +136,9 @@ def recover_stale(registry: Path, older_than_seconds: int = 3600, now: float | N
         raise ValueError("older_than_seconds must be positive")
     now = time.time() if now is None else now
     events = load_events(registry)
-    latest = latest_by_run(events)
+    created = {event["run_id"]: event for event in events if event.get("event") == "created"}
     recovered = []
-    for run_id, event in latest.items():
-        if event.get("event") != "created":
-            continue
+    for run_id, event in created.items():
         if now - float(event.get("timestamp_unix", now)) < older_than_seconds:
             continue
         run_dir = Path(event["run_dir"])
