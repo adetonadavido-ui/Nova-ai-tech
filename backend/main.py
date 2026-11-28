@@ -25,6 +25,7 @@ from tool_executor import execute_selected_tools
 from research_synthesis import build_research_analysis, build_research_prompt, audit_answer_citations, attach_multi_stage_research
 from claim_verification import verify_claims
 from evidence_verification import build_evidence_verification
+from answer_quality import analyze_answer_quality
 from model_registry import list_open_models, default_open_model, get_open_model
 from builtin_knowledge import load_passages
 
@@ -447,6 +448,9 @@ async def chat(payload: ChatRequest, request: Request):
         research["claim_verification"] = verify_claims(final_reply, research, sources)
         research["evidence_verification"] = build_evidence_verification(
             final_reply, sources, research, research["claim_verification"]
+        )
+        research["answer_quality"] = analyze_answer_quality(
+            latest_question, final_reply, research["evidence_verification"]
         )
         evaluation = evaluation_record(plan, evidence, final_reply, chosen_model)
         evaluation_id = await persist_evaluation(request, evaluation)
