@@ -17,6 +17,7 @@ async def persist_evaluation(request: Request, record: dict) -> str | None:
             "complexity": record["complexity"],
             "planned_task_count": record["planned_task_count"],
             "planned_tool_count": record["planned_tool_count"],
+            "workstream_count": record["workstream_count"],
             "connected_tool_count": record["connected_tool_count"],
             "evidence_count": record["evidence_count"],
             "retrieved_evidence_count": record["retrieved_evidence_count"],
