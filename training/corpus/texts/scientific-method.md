@@ -10,4 +10,4 @@ Measurements have uncertainty. Instruments have limited precision, and samples m
 
 Reliable reasoning considers evidence quality. A direct measurement may be more relevant than an unsupported opinion, but even measurements can contain error. Independent replication increases confidence. A source should be evaluated for expertise, method, date, conflicts of interest, and whether the evidence actually supports the claim.
 
-When evidence is incomplete, the responsible conclusion is limited. Researchers should explain what is known, what remains uncertain, and what further observation could help. Changing a conclusion in response to stronger evidence is a strength of the scientific method, not a failure. Scientific knowledge improves through transparent methods, criticism, replication, and correction.
+When evidence is incomplete, the responsible conclusion is limited. Researchers should explain what is known, what remains uncertain, and what further observation could help. Changing a conclusion in response to stronger evidence is a strength of the scientific method, not a failure.
