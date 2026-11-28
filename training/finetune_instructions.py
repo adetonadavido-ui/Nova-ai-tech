@@ -136,6 +136,7 @@ def main():
       "train_sha256":sha256(a.train),"validation_sha256":sha256(a.validation),
       "train_examples":len(train),"validation_examples":len(valid),"train_ids":sorted(train_ids),
       "validation_ids":sorted(val_ids),"steps":a.steps,"seed":a.seed,"device":str(device),
+      "training_args":{"batch_size":a.batch_size,"learning_rate":a.learning_rate,"eval_interval":a.eval_interval,"seed":a.seed},
       "torch_version":torch.__version__,"python_version":platform.python_version(),
       "best_validation_loss":best,"history":history,"elapsed_seconds":round(time.time()-started,2),
       "limitations":["Small datasets do not establish general assistant capability.",
