@@ -80,7 +80,12 @@ class CorpusAuditTests(unittest.TestCase):
     def test_document_quality_profile_reports_structural_signals(self):
         rows = [
             {"path": "short.md", "text": "Only one short sentence."},
-            {"path": "structured.md", "text": "# Topic\n\nA useful sentence. Another sentence?\n\n- First item\n- Second item"},
+            {"path": "structured.md", "text": """# Topic
+
+A useful sentence. Another sentence?
+
+- First item
+- Second item"""},
         ]
         result = document_quality_profile(rows)
         self.assertEqual(len(result["documents"]), 2)
