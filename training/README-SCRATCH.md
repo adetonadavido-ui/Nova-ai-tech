@@ -219,3 +219,30 @@ parent, and training dependencies when model training is requested. It writes
 `preflight-report.json` and blocks later stages if a prerequisite is missing.
 Preflight is a readiness check, not a substitute for executing and validating
 each subsequent stage.
+
+
+## NOVA research runtime and experiment telemetry
+
+The scratch pretrainer and instruction fine-tuner append structured progress
+and checkpoint events to `events.jsonl` in their run directory. Events include
+evaluation losses, checkpoint-save events, best-effort CPU/resource snapshots,
+and SHA-256 fingerprints for available checkpoint/tokenizer files. The
+orchestrator also records stage start, completion, and failure events in its
+own run directory.
+
+Generate an offline HTML and JSON report for a run:
+
+```bash
+python training/runtime_dashboard.py --run-dir training/runs/orchestrated-v1/pretraining
+```
+
+The orchestrator adds this dashboard step automatically after the planned
+training/evaluation stages. Open the generated `dashboard.html` locally.
+Telemetry is append-only and dependency-free. Resource readings vary by
+operating system; hashes prove artifact identity, not model quality. The
+dashboard is an offline report, not a live hosted service or production
+approval. Test the telemetry and dashboard with:
+
+```bash
+python -m unittest discover -s training -p "test_runtime_*.py"
+```
