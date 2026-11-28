@@ -93,3 +93,14 @@ Run the focused tests:
 ```bash
 python -m unittest discover -s backend -p "test_evidence_verification.py"
 ```
+
+
+## NOVA v1.6 — Answer Quality and Self-Correction Diagnostics
+
+After generation, NOVA adds a deterministic diagnostic report at `research.answer_quality`. It flags empty or unusually short answers, repeated sentences, possible internal contradictions, uncited/weakly supported claims, and possible numeric disagreements inherited from evidence verification. It reports a transparent heuristic score and correction proposals for review; it never rewrites the answer or invents facts. Question-term coverage is lexical only and does not prove completeness. The score is not a probability of correctness.
+
+Run focused tests:
+
+```bash
+python -m unittest discover -s backend -p "test_answer_quality.py"
+```
