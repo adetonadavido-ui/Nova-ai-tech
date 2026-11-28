@@ -59,7 +59,7 @@ The hosted chat and embedding APIs use the hosted provider key. A chat model ID 
 - The provider API key and approved chat model still need to be configured privately before AI chat and embeddings can run.
 - Semantic indexing requires an embeddings model that returns exactly 1536 dimensions.
 - The re-index endpoint processes up to 500 missing sections per click; repeat until the remaining sections are indexed.
-- Projects and real background automations are not fully implemented. Public web research is best-effort through a fixed search provider; arbitrary page fetching and other external integrations remain unavailable.
+- Projects and real background automations are not fully implemented. Public research is best-effort through a fixed search provider and a bounded safe page reader; other external integrations remain unavailable.
 - The current backend rate limiter is in-memory and is not shared across multiple instances.
 - NOVA's orchestration and intelligence layer is NOVA-owned code, but this release does not contain NOVA-trained model weights.
 - Local mode only connects to an already-running compatible model server; it does not download or train a model automatically.
@@ -202,3 +202,15 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - NOVA compares source overlap and possible conflict candidates across batches, distinguishes repeated sources from independent corroboration, and asks the model for a consolidated report organised by research question.
 - The API returns question batches, follow-up attempts, unresolved questions, cross-batch comparisons and a qualitative confidence assessment with explicit limitations. Confidence is capped at moderate because the web integration currently supplies snippets rather than verified full-page content.
 - Question decomposition is deterministic, not a separate planner-model call. Search loops are bounded to at most five searches. No tests, CI, live search-provider verification or deployment were run for this milestone.
+
+
+## NOVA Source Reading and Verification Engine
+- `backend/source_reader.py` safely reads up to six URLs selected from NOVA's own public search results; it does not expose a general arbitrary-URL fetch endpoint.
+- Only HTTP/HTTPS pages on standard web ports are accepted. DNS resolution rejects any non-global address and returns validated IP addresses to the HTTP connector; redirects are followed manually only after the next URL is revalidated.
+- Requests are read-only, use no cookies or user credentials, disable environment proxy inheritance, and enforce a three-redirect limit, a 1.5 MB response cap, strict timeouts and a concurrency limit of three.
+- Only HTML, XHTML and plain text are parsed. Scripts, styles, frames, forms and navigation/footer content are skipped; no JavaScript is executed. Relevant paragraphs/headings/list items are selected against the research query.
+- NOVA records page title, extracted passages, fetch timestamp, content hash, content type, byte count, publication-date metadata (when found), and a cautious primary-domain signal. Publication date is never inferred when absent.
+- Failed or unsafe fetches fall back to the original search snippet and are explicitly labelled `snippet_fallback`; the model is instructed not to call these full-page reads.
+- Primary-source signals are heuristics, not proof that a page is an original record. The model is instructed to compare institutional/official evidence with secondary reporting and distinguish publication date from event date.
+- This is source reading and evidence traceability, not a guarantee of truth. The engine does not execute page scripts, bypass paywalls, log in, download arbitrary files, or independently certify factual claims.
+- `aiohttp` is installed as the bounded asynchronous HTTP client. No tests, GitHub Actions, live provider validation or deployment were run for this milestone.
