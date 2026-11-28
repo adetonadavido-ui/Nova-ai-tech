@@ -22,10 +22,13 @@ MODEL_ID = os.getenv("NOVA_MODEL_ID", "nova-scratch")
 EXPECTED_CHECKPOINT_SHA256 = os.getenv("NOVA_CHECKPOINT_SHA256", "").strip().lower()
 MAX_REQUEST_CHARS = int(os.getenv("NOVA_MAX_REQUEST_CHARS", "24000"))
 MAX_CONTEXT_MESSAGES = int(os.getenv("NOVA_MAX_CONTEXT_MESSAGES", "32"))
+MIN_GENERATION_TOKENS = int(os.getenv("NOVA_MIN_GENERATION_TOKENS", "4"))
 if MAX_REQUEST_CHARS < 1000 or MAX_REQUEST_CHARS > 200000:
     raise RuntimeError("NOVA_MAX_REQUEST_CHARS must be between 1000 and 200000.")
 if MAX_CONTEXT_MESSAGES < 1 or MAX_CONTEXT_MESSAGES > 64:
     raise RuntimeError("NOVA_MAX_CONTEXT_MESSAGES must be between 1 and 64.")
+if MIN_GENERATION_TOKENS < 0 or MIN_GENERATION_TOKENS > 32:
+    raise RuntimeError("NOVA_MIN_GENERATION_TOKENS must be between 0 and 32.")
 
 if torch.cuda.is_available():
     DEVICE = torch.device("cuda")
@@ -170,6 +173,11 @@ def generate(prompt: str, max_tokens: int, temperature: float, top_p: float) -> 
         logits = model(context)[:, -1, :].float()
         if blocked_ids:
             logits[:, blocked_ids] = float("-inf")
+        # Do not let an untrained checkpoint terminate before emitting any
+        # response tokens. This only prevents immediate EOS; it cannot make
+        # the generated text correct or coherent.
+        if len(output) < MIN_GENERATION_TOKENS and eos_id is not None:
+            logits[:, eos_id] = float("-inf")
         if temperature <= 0:
             next_id = torch.argmax(logits, dim=-1, keepdim=True)
         else:
