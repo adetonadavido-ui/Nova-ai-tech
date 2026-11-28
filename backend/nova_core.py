@@ -5,6 +5,7 @@ foundation model; it allows NOVA to run against a hosted or self-hosted model
 through an OpenAI-compatible chat-completions endpoint.
 """
 from dataclasses import dataclass
+import ipaddress
 from typing import Literal
 from urllib.parse import urlparse
 
@@ -28,15 +29,27 @@ def resolve_runtime(settings) -> ModelRuntime:
         model = (getattr(settings, "nova_local_model_name", "") or "").strip() or (getattr(settings, "nova_open_model_id", "") or "").strip()
         key = (getattr(settings, "nova_local_model_api_key", "") or "").strip()
         parsed = urlparse(base_url)
-        # Local endpoints must be explicitly configured. HTTPS is required for
-        # remote endpoints; HTTP is permitted only for loopback/private LAN hosts.
-        safe_host = parsed.hostname in {"localhost", "127.0.0.1", "::1"} or (
-            parsed.hostname and (parsed.hostname.endswith(".local") or parsed.hostname.startswith("192.168."))
+        hostname = (parsed.hostname or "").lower().rstrip(".")
+        loopback = hostname in {"localhost", "127.0.0.1", "::1"}
+        private_ip = False
+        try:
+            private_ip = ipaddress.ip_address(hostname).is_private
+        except ValueError:
+            pass
+        private_name = hostname.endswith(".local")
+        safe_host = bool(hostname and (loopback or private_ip or private_name))
+        # Reject URL user-info, query strings and fragments: credentials belong
+        # in the dedicated secret setting, never embedded in the endpoint URL.
+        clean_url = bool(
+            parsed.netloc and not parsed.username and not parsed.password
+            and not parsed.query and not parsed.fragment
         )
-        valid_url = parsed.scheme == "https" or (parsed.scheme == "http" and safe_host)
-        # Remote self-hosted endpoints must authenticate; unauthenticated HTTP is
-        # allowed only for local development on loopback/private LAN.
-        authenticated = bool(key) or bool(safe_host and parsed.scheme == "http")
+        valid_url = clean_url and (
+            parsed.scheme == "https" or (parsed.scheme == "http" and safe_host)
+        )
+        # Remote HTTPS endpoints must use a sufficiently long bearer secret.
+        # HTTP is allowed without a key only on loopback/private development hosts.
+        authenticated = len(key) >= 24 or bool(safe_host and parsed.scheme == "http")
         return ModelRuntime("local", base_url, key, model, bool(valid_url and model and authenticated))
 
     base_url = (getattr(settings, "nova_ai_base_url", "") or "").strip().rstrip("/")
