@@ -43,6 +43,14 @@ class RuntimeDashboardTests(unittest.TestCase):
                 "warnings": [{"code": "latest_validation_regression",
                     "message": "Latest validation loss rose beyond the configured threshold."}]
             }))
+            (root / "model-quality-intelligence.json").write_text(json.dumps({
+                "status": "history_available", "evaluation_report_count": 2,
+                "comparable_test_groups": [{"history": [{
+                    "path": "run-01/evaluation.json",
+                    "metrics": {"nonempty_rate": 0.9, "exact_match_rate": 0.4, "keyword_hit_rate": 0.7},
+                    "warnings": ["exact_match_rate_decreased"]
+                }]}]
+            }))
             report = build(root)
             self.assertEqual(len(report["evaluation_history"]), 1)
             self.assertEqual(len(report["lineage_records"]), 1)
@@ -57,6 +65,9 @@ class RuntimeDashboardTests(unittest.TestCase):
             self.assertEqual(report["training_regression"]["status"], "warning")
             self.assertIn("Training regression monitor", render(report))
             self.assertIn("latest_validation_regression", render(report))
+            self.assertEqual(report["model_quality_intelligence"]["status"], "history_available")
+            self.assertIn("Model quality intelligence", render(report))
+            self.assertIn("exact_match_rate_decreased", render(report))
 
 if __name__ == "__main__":
     unittest.main()
