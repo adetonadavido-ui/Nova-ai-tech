@@ -25,19 +25,24 @@ alter table public.nova_evaluation_records enable row level security;
 
 drop policy if exists "Users can read their own NOVA evaluations" on public.nova_evaluation_records;
 create policy "Users can read their own NOVA evaluations"
-    on public.nova_evaluation_records for select
-    using (auth.uid() = owner_id);
+    on public.nova_evaluation_records for select to authenticated
+    using ((select auth.uid()) = owner_id);
 
 drop policy if exists "Users can insert their own NOVA evaluations" on public.nova_evaluation_records;
 create policy "Users can insert their own NOVA evaluations"
-    on public.nova_evaluation_records for insert
-    with check (auth.uid() = owner_id);
+    on public.nova_evaluation_records for insert to authenticated
+    with check ((select auth.uid()) = owner_id);
 
 drop policy if exists "Users can update their own NOVA evaluation feedback" on public.nova_evaluation_records;
 create policy "Users can update their own NOVA evaluation feedback"
-    on public.nova_evaluation_records for update
-    using (auth.uid() = owner_id)
-    with check (auth.uid() = owner_id);
+    on public.nova_evaluation_records for update to authenticated
+    using ((select auth.uid()) = owner_id)
+    with check ((select auth.uid()) = owner_id);
+
+-- The Data API now requires explicit grants for newly created public tables.
+revoke all on table public.nova_evaluation_records from anon, public;
+grant select, insert on table public.nova_evaluation_records to authenticated;
+grant update (user_rating, user_feedback) on table public.nova_evaluation_records to authenticated;
 
 comment on table public.nova_evaluation_records is
     'Stores aggregate orchestration metrics and optional user feedback only; prompts and model answers are not stored.';
