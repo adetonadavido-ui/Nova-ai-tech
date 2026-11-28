@@ -110,16 +110,15 @@ The NOVA research verification workflow runs automatically when relevant backend
 - Dataset preparation is not model training. Actual fine-tuning requires selecting a compatible open-weight model, checking its licence, securing suitable GPU compute, and running a separately reviewed training job. A model endpoint is not the same thing as NOVA's own model weights.
 - NOVA's staged goal is to build its own orchestration and evaluation first, then run a licensed open-weight model, then fine-tune it on a carefully curated dataset. Training a foundation model from random initial weights is a later research milestone with substantially higher data and compute requirements.
 
-## Open-weight model layer — next hybrid milestone
-- The curated registry lives in `backend/model_registry.py` and is exposed through `GET /api/open-models`. It contains model metadata only; it does not download model weights or start a GPU server.
-- Primary candidate: `Qwen/Qwen3.8-27B` (Apache-2.0 model card, 27B parameters, native image/video understanding, 262,144-token context). Official card: https://huggingface.co/Qwen/Qwen3.8-27B
-- Lower-resource development candidate: `Qwen/Qwen3-4B-Instruct-2507` (Apache-2.0, 4B parameters, text instruction model). Official card: https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
-- Registry roles are recommendations, not benchmark guarantees. Re-evaluate model quality, safety, licence terms and hardware needs before production use.
-- `NOVA_OPEN_MODEL_ID` selects the default open-weight model. To activate self-hosted inference, an operator must separately provision a compatible model server, set `NOVA_MODEL_BACKEND=local`, configure `NOVA_LOCAL_MODEL_BASE_URL`, and ensure the selected model name matches the server's model ID. Optional endpoint credentials stay in the server's private environment.
-- The local runtime sends requests to an existing OpenAI-compatible `/chat/completions` endpoint. It does not fetch weights, launch vLLM/SGLang, create GPU infrastructure, or fine-tune weights.
-- The current Render free web service is not a suitable host for a 27B inference model. Qwen3.8-27B needs substantial GPU memory; a separate GPU inference host would be required. The 4B candidate is smaller but still needs suitable compute and memory for responsive serving.
-- The model registry and inference adapter are ready as software integration points. Model download, GPU provisioning, real inference, fine-tuning and evaluation have not been run. Any paid compute or provider billing must be reviewed and approved by the account owner/parent or guardian before activation.
-- Fine-tuning remains a separate future milestone: first curate permitted, consented, non-sensitive examples; then choose a compatible training stack and hardware; then run a small supervised LoRA experiment and evaluate it against a held-out set. Do not train on private conversations by default.
+## Open-weight model layer — Qwen3-0.6B local candidate
+- The curated registry lives in \`backend/model_registry.py\` and is exposed through \`GET /api/open-models\`. The default candidate is now the real \`Qwen/Qwen3-0.6B\` model, verified against its official Hugging Face model card. It is Apache-2.0 licensed and has 0.6B parameters: https://huggingface.co/Qwen/Qwen3-0.6B
+- The registry is metadata only. It does not download weights, start inference or activate a model endpoint.
+- The Ollama package \`qwen3:0.6b\` is available as a quantized package (about 523 MB for the listed Q4_K_M build): https://ollama.com/library/qwen3:0.6b
+- A NOVA local profile is now in \`inference/ollama/Modelfile\`; its local model alias is \`nova-local:0.6b\`. Setup instructions are in \`inference/ollama/README.md\`.
+- \`NOVA_OPEN_MODEL_ID\` selects the catalogue default; it does not switch the running service. The existing backend runtime remains hosted by default. Local activation requires a suitable computer running Ollama and NOVA backend together, with \`NOVA_MODEL_BACKEND=local\` and the matching endpoint settings.
+- Qwen3-0.6B is pretrained and post-trained by Qwen, not trained from scratch by NovaTech. NOVA may later fine-tune an adapter using permitted, consented and reviewed original training examples. No private conversations are used as training data by default.
+- The current free Render service and a typical entry-level Android phone are not suitable hosts for this model. The quantized file size is not the same as total RAM required; inference needs additional memory.
+- No model weights have been downloaded into this repository, no live inference has been run, and the Render service has not been switched or deployed to this model. Do not claim it is active until a real inference endpoint passes end-to-end and quality checks.
 
 ## Model evaluation lab
 - Starter evaluation prompts are in `backend/evaluation/sample.jsonl`.
@@ -131,8 +130,8 @@ The NOVA research verification workflow runs automatically when relevant backend
 
 ## Zero-provider-key local model
 - A local Ollama setup guide is available at `inference/ollama/README.md`.
-- It configures the open-weight `qwen3:4b` model as `nova-local:4b` using a Modelfile. This is a NOVA-configured variant, not a foundation model trained by NovaTech.
-- The local model and NOVA backend must run on the same suitable computer. The Android app can be used as a client, but a typical phone is not a suitable host for this 4B model.
+- It configures the open-weight `qwen3:0.6b` model as `nova-local:0.6b` using a Modelfile. This is a NOVA-configured variant, not a foundation model trained by NovaTech.
+- The local model and NOVA backend must run on the same suitable computer. The Android app can be used as a client, but a typical entry-level phone is not a suitable host for this model.
 - This path needs no external chat-provider API key and can work offline after the model is downloaded. It still requires suitable computer hardware and local disk space.
 - Keep the hosted Render service in hosted mode until a separate, secure, reachable inference server has actually been deployed. Never expose Ollama's unauthenticated local port to the public internet.
 
