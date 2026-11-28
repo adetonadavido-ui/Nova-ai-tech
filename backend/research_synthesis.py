@@ -182,6 +182,8 @@ def build_research_prompt(analysis: dict) -> str:
         "Use only evidence IDs supplied in the research analysis. Cite every externally sourced factual claim inline using [E1], [E2] and so on. "
         "Do not invent or renumber citations. If a claim has no supporting evidence, say it is unverified or answer from general knowledge without pretending it was researched.\n"
         "Compare sources before concluding. Separate agreement, disagreement and gaps. If two sources differ, describe the exact difference and possible date, definition, unit or scope reasons. Do not silently choose one.\n"
+        "Produce one consolidated report with: Executive summary; focused research questions; findings by question; cross-batch agreements and disagreements; unresolved questions; conclusion; citations; and confidence limitations.\n"
+        "Use the multi-stage coverage metadata to explain which questions received evidence, which needed follow-up, and which remain unresolved. Never claim a question was answered merely because search returned links.\n"
         "Use reliability tiers only as cautious source signals. Government/academic/news domain signals are not guarantees; unknown domains are unassessed, not automatically false. "
         "Do not treat repeated results from one domain as independent corroboration.\n"
         "A detected conflict is only a candidate requiring review. Do not state it as a proven contradiction unless the supplied passages clearly support that conclusion.\n"
@@ -204,3 +206,91 @@ def audit_answer_citations(answer: str, analysis: dict) -> dict:
         "available_ids": sorted(known),
         "note": "This checks citation-ID traceability only; it does not prove that a cited source supports the nearby sentence.",
     }
+
+
+
+def build_research_questions(query: str, limit: int = 3) -> list[dict]:
+    """Create a small, deterministic set of focused research questions."""
+    clean = " ".join((query or "").split()).strip()
+    if not clean:
+        return []
+    clauses = [part.strip(" \t\r\n-") for part in re.split(r"(?<=[?;])\s+|(?<=[.!])\s+", clean) if len(part.strip()) >= 18]
+    # Explicitly multi-part requests retain their own question/workstream boundaries.
+    if len(clauses) > 1:
+        candidates = clauses[:limit]
+    else:
+        candidates = [
+            f"What are the main facts and background about: {clean}",
+            f"What reliable evidence, data and primary sources address: {clean}",
+            f"What disagreements, limitations and unanswered questions concern: {clean}",
+        ]
+    output, seen = [], set()
+    for item in candidates[:limit]:
+        key = re.sub(r"\W+", " ", item.casefold()).strip()
+        if key and key not in seen:
+            seen.add(key)
+            output.append({"question_id": f"RQ{len(output) + 1}", "question": item})
+    return output
+
+
+def identify_unanswered_questions(
+    questions: list[dict], results_by_question: dict[str, list[dict]], original_query: str
+) -> list[dict]:
+    """Flag missing or thin search coverage; never infer that no result means false."""
+    topic_terms = {
+        token for token in re.findall(r"[a-z0-9]{3,}", original_query.casefold())
+        if token not in STOP_WORDS
+    }
+    gaps = []
+    for item in questions:
+        question_id = item["question_id"]
+        rows = results_by_question.get(question_id, [])
+        text = " ".join(str(row.get("chunk_content") or "") for row in rows).casefold()
+        overlap = len(topic_terms & set(re.findall(r"[a-z0-9]{3,}", text)))
+        if not rows:
+            reason = "The first search returned no usable results."
+        elif len(rows) < 2:
+            reason = "Only one result was found, so independent corroboration is thin."
+        elif topic_terms and overlap == 0:
+            reason = "The returned snippets contain little visible overlap with the main topic terms."
+        else:
+            continue
+        gaps.append({
+            "question_id": question_id,
+            "question": item["question"],
+            "reason": reason,
+            "initial_result_count": len(rows),
+        })
+    return gaps
+
+
+def attach_multi_stage_research(analysis: dict, multi_stage: dict) -> dict:
+    """Add batch coverage and a cautious qualitative confidence assessment."""
+    analysis["multi_stage"] = multi_stage or {}
+    batches = (multi_stage or {}).get("question_batches", [])
+    gaps = (multi_stage or {}).get("unanswered_questions", [])
+    unresolved = (multi_stage or {}).get("unresolved_questions", [])
+    source_count = int(analysis.get("citation_count") or 0)
+    domains = int(analysis.get("independent_web_domains") or 0)
+    if not source_count or not batches or len(unresolved) > 0:
+        level = "limited"
+    elif gaps or len(batches) < 3 or domains < 3:
+        level = "limited"
+    else:
+        level = "moderate"
+    analysis["confidence_assessment"] = {
+        "level": level,
+        "basis": [
+            f"{source_count} retrieved evidence items across {domains} distinct web domains.",
+            f"{len(batches)} research question batches were attempted.",
+            f"{len(unresolved)} question(s) remain unresolved after the bounded follow-up pass.",
+            "Confidence is qualitative, not a probability. Search snippets are not full-page verification, so this release never assigns a high-confidence label.",
+        ],
+        "limitations": [
+            "Search result snippets may omit context, publication dates, methods and important qualifications.",
+            "Domain reputation signals do not establish that a specific statement is correct.",
+            "A follow-up search can reduce gaps but cannot guarantee completeness.",
+            "A citation ID proves only that a result was retrieved; it does not prove that the source supports every sentence where it is cited.",
+        ],
+    }
+    return analysis
