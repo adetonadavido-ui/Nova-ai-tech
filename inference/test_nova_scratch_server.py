@@ -92,5 +92,51 @@ class ScratchServingContractTests(unittest.TestCase):
         finally:
             server.API_KEY, server.model, server.tokenizer = original
 
+
+class GenerationControlTokenTests(unittest.TestCase):
+    def test_server_generation_masks_control_tokens_and_keeps_eos(self):
+        class FakeTokenizer:
+            def token_to_id(self, token):
+                return {
+                    "<|pad|>": 0, "<|bos|>": 1, "<|eos|>": 2, "<|unk|>": 3,
+                    "<|system|>": 4, "<|user|>": 5, "<|assistant|>": 6,
+                }.get(token)
+
+            def encode(self, text):
+                return [9]
+
+            def decode(self, ids):
+                return "".join("OK" if token_id == 8 else "<control>" for token_id in ids)
+
+        class FakeModel:
+            def __init__(self):
+                self.calls = 0
+
+            def __call__(self, input_ids):
+                import torch
+                self.calls += 1
+                logits = torch.zeros((1, input_ids.shape[1], 10))
+                if self.calls == 1:
+                    logits[0, -1, 5] = 100.0
+                    logits[0, -1, 8] = 10.0
+                else:
+                    logits[0, -1, 2] = 100.0
+                return logits
+
+        original = (server.tokenizer, server.model, server.config, server.eos_id, server.DEVICE)
+        try:
+            import torch
+            server.tokenizer = FakeTokenizer()
+            server.model = FakeModel()
+            server.config = type("Config", (), {"context_length": 16})()
+            server.eos_id = 2
+            server.DEVICE = torch.device("cpu")
+            answer = server.generate("hello", 8, 0.0, 1.0)
+            self.assertEqual(answer, "OK")
+            self.assertEqual(server.model.calls, 2)
+        finally:
+            server.tokenizer, server.model, server.config, server.eos_id, server.DEVICE = original
+
+
 if __name__ == "__main__":
     unittest.main()
