@@ -10,7 +10,7 @@ from typing import Any
 import torch
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
-from tokenizers import Tokenizer
+from training.nova_tokenizer import NOVATokenizer
 from training.nova_transformer import NOVATransformer, NOVATransformerConfig
 
 CHECKPOINT_DIR = Path(os.getenv("NOVA_CHECKPOINT_DIR", "/models/nova-scratch"))
@@ -37,7 +37,7 @@ def load_checkpoint():
     model = NOVATransformer(config)
     model.load_state_dict(state["model_state_dict"])
     model.to(DEVICE).eval()
-    tokenizer = Tokenizer.from_file(str(tokenizer_path))
+    tokenizer = NOVATokenizer.from_file(tokenizer_path)
     eos_id = tokenizer.token_to_id("<|eos|>")
 
 def require_auth(authorization: str | None):
@@ -74,7 +74,7 @@ def make_prompt(messages: list[Message]) -> str:
 
 @torch.inference_mode()
 def generate(prompt: str, max_tokens: int, temperature: float, top_p: float) -> str:
-    ids = tokenizer.encode(prompt).ids
+    ids = tokenizer.encode(prompt)
     ids = ids[-max(1, config.context_length - max_tokens):]
     input_ids = torch.tensor([ids], dtype=torch.long, device=DEVICE)
     output = []
@@ -118,7 +118,7 @@ def chat(payload: ChatRequest, authorization: str | None = Header(default=None))
         "choices": [{"index": 0, "message": {"role": "assistant", "content": answer},
                      "finish_reason": "stop"}],
         "usage": {"prompt_tokens": len(tokenizer.encode(prompt).ids),
-                  "completion_tokens": len(tokenizer.encode(answer).ids),
+                  "completion_tokens": len(tokenizer.encode(answer)),
                   "total_tokens": len(tokenizer.encode(prompt).ids) + len(tokenizer.encode(answer).ids)},
         "x_nova_elapsed_seconds": round(time.time() - started, 3),
     }
