@@ -171,3 +171,26 @@ body.light .nova-feedback-rating,body.light .nova-feedback-note{background:#fff;
 .nova-source-link{font-size:10px;color:#a99bff;text-decoration:none;font-weight:700;width:max-content}.nova-source-link:hover{text-decoration:underline}body.light .nova-source-link{color:#5948bd}
 
 .nova-source-quality{display:inline-flex;width:max-content;padding:3px 7px;border-radius:6px;background:rgba(133,148,190,.13);color:var(--text);font-size:10px;font-weight:700}.nova-evidence-item{gap:5px}
+
+
+/* NOVA v3.3 multi-item memory library */
+.memory-item-form{display:grid;gap:7px;margin:16px 0 20px}
+.memory-item-form select,.memory-item-form input:not([type=checkbox]),.memory-item-form textarea{width:100%;border:1px solid #35435c;border-radius:9px;background:#0a1220;color:#f4f6fb;padding:10px;font:11px/1.5 "DM Sans",sans-serif}
+.memory-item-form textarea{resize:vertical;min-height:76px}
+.memory-item-consent{display:flex;align-items:center;gap:8px;color:#aeb9ca;font-size:10px;line-height:1.5;margin:7px 0}
+.memory-item-consent input{accent-color:#a99fff}
+.memory-item-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 9px;padding-top:12px;border-top:1px solid #29364b}
+.memory-item-heading b{font-size:11px}
+.memory-item-list{display:grid;gap:9px}
+.memory-item-entry{padding:12px;border:1px solid #2c3a52;border-radius:10px;background:#121e30}
+.memory-item-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.memory-item-top strong{font-size:11px;overflow-wrap:anywhere}
+.memory-item-top small{font-size:9px;color:#9a8fe0;white-space:nowrap}
+.memory-item-copy{font-size:10px;color:#aab6ca;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.memory-item-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.memory-item-controls .secondary-button{padding:7px 9px;font-size:9px}
+.learning-insights{display:flex;gap:8px;flex-wrap:wrap}
+.learning-insight-stat{border:1px solid #35435c;border-radius:8px;background:#121e30;padding:9px 11px;color:#dce3ef;font-size:10px}
+body.light .memory-item-entry,body.light .learning-insight-stat{background:#f7f8fc;border-color:#dce1ec;color:#1c2740}
+body.light .memory-item-form select,body.light .memory-item-form input:not([type=checkbox]),body.light .memory-item-form textarea{background:#fff;color:#1c2740;border-color:#cbd3e3}
+@media(max-width:760px){.memory-item-top{flex-direction:column;gap:4px}.memory-item-form select,.memory-item-form input:not([type=checkbox]),.memory-item-form textarea{font-size:16px}}
