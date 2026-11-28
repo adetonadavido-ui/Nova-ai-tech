@@ -45,7 +45,7 @@ jobs:
       - name: Run inference tests
         run: python -m unittest discover -s inference -p "test_*.py"
 
-      - name: Audit expanded 17-document corpus
+      - name: Audit expanded 21-document corpus
         run: |
           python training/audit_corpus.py \
             --output artifacts/corpus-audit.json \
