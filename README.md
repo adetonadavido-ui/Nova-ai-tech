@@ -126,3 +126,11 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Run from the repository root: `python backend/model_eval.py backend/evaluation/sample.jsonl backend/evaluation/report.json`.
 - The evaluator sends real model requests and may incur usage charges. Do not run it until the endpoint, model and budget have been reviewed.
 - Keyword coverage is only a basic screening signal. It does not establish factual accuracy, safety, reasoning ability or overall quality; human review and broader benchmark tasks are required before choosing a model.
+
+
+## Zero-provider-key local model
+- A local Ollama setup guide is available at `inference/ollama/README.md`.
+- It configures the open-weight `qwen3:4b` model as `nova-local:4b` using a Modelfile. This is a NOVA-configured variant, not a foundation model trained by NovaTech.
+- The local model and NOVA backend must run on the same suitable computer. The Android app can be used as a client, but a typical phone is not a suitable host for this 4B model.
+- This path needs no external chat-provider API key and can work offline after the model is downloaded. It still requires suitable computer hardware and local disk space.
+- Keep the hosted Render service in hosted mode until a separate, secure, reachable inference server has actually been deployed. Never expose Ollama's unauthenticated local port to the public internet.
