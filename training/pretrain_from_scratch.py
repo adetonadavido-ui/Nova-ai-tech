@@ -14,7 +14,6 @@ import random
 import tempfile
 import time
 import platform
-from datetime import datetime
 from pathlib import Path
 from contextlib import nullcontext
 
@@ -27,6 +26,7 @@ from nova_bpe_tokenizer import NOVABPETokenizer
 from compute_engine import select_device
 from runtime_telemetry import emit_event, verify_artifacts
 from checkpoint_artifact_registry import register_checkpoint
+from corpus_review_gate import validate_corpus_review
 
 
 
@@ -108,41 +108,6 @@ def load_manifest(path: Path, root: Path):
             "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
         })
     return files, provenance
-
-
-REQUIRED_CORPUS_REVIEW_CHECKS = (
-    "factual_accuracy",
-    "clarity",
-    "nonduplication",
-    "safety",
-    "rights_and_provenance",
-    "training_quality",
-)
-
-
-def validate_corpus_review(provenance):
-    """Block training until every included document has auditable human approval."""
-    if not isinstance(provenance, list) or not provenance:
-        raise ValueError("Corpus review gate requires a non-empty provenance list.")
-    for record in provenance:
-        if not isinstance(record, dict):
-            raise ValueError("Corpus review gate received an invalid provenance record.")
-        if record.get("consent") is not True:
-            raise ValueError(f"Training blocked: consent is not confirmed for {record.get('path', 'unknown document')}.")
-        if record.get("human_reviewed") is not True or record.get("review_status") != "independently_human_reviewed":
-            raise ValueError(f"Training blocked: {record.get('path', 'document')} has not passed independent human review.")
-        if not str(record.get("reviewer") or "").strip() or not str(record.get("review_notes") or "").strip():
-            raise ValueError(f"Training blocked: {record.get('path', 'document')} lacks reviewer identity or evidence notes.")
-        try:
-            reviewed_at = datetime.fromisoformat(str(record.get("reviewed_at", "")).replace("Z", "+00:00"))
-        except ValueError as exc:
-            raise ValueError(f"Training blocked: {record.get('path', 'document')} has an invalid review timestamp.") from exc
-        if reviewed_at.tzinfo is None or reviewed_at.utcoffset() is None:
-            raise ValueError(f"Training blocked: {record.get('path', 'document')} review timestamp must include a timezone.")
-        checks = record.get("review_checks")
-        if not isinstance(checks, dict) or any(checks.get(key) is not True for key in REQUIRED_CORPUS_REVIEW_CHECKS):
-            raise ValueError(f"Training blocked: {record.get('path', 'document')} has incomplete human-review checks.")
-    return {"status": "approved", "documents": len(provenance)}
 
 
 def split_documents(files, provenance, validation_fraction, seed):
