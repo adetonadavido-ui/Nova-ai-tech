@@ -122,3 +122,17 @@ body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{an
 .use-knowledge-label{display:flex;align-items:center;gap:5px;font-size:10px;color:#c8c1f3;white-space:nowrap}
 .use-knowledge-label input{accent-color:#9b8cff}
 @media(max-width:760px){.knowledge-toolbar{flex-wrap:wrap}.knowledge-toolbar form{flex-basis:100%}.knowledge-toolbar input{font-size:16px;min-height:42px}.knowledge-document{gap:8px}.knowledge-document b{font-size:10px}}
+
+
+/* Private user-controlled memory settings */
+.memory-card{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:#0f1929}
+.memory-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.memory-heading b{display:block;font-size:12px}
+.memory-heading small{display:block;max-width:540px;margin-top:5px;color:var(--muted);font-size:10px;line-height:1.55}
+.memory-label{display:block;margin:16px 0 7px;color:#cbd4e4;font-size:10px;font-weight:700}
+#memoryEditor{display:block;width:100%;min-height:150px;resize:vertical;padding:12px;border:1px solid #35435c;border-radius:9px;background:#0a1220;color:#f4f6fb;font:11px/1.6 "DM Sans",sans-serif}
+.memory-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.memory-actions .muted-note{flex-basis:100%}
+body.light .memory-card{background:#fff;border-color:#dce1ec}
+body.light #memoryEditor{background:#f8f9fd;color:#1c2740;border-color:#cbd3e3}
+@media(max-width:760px){.memory-heading{flex-direction:column}#memoryEditor{font-size:16px}}
