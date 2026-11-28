@@ -33,8 +33,9 @@ on the separate human-review and release-gate process.
 The GitHub source changes were committed and fetched back for source-level
 confirmation. The repository test suites have **not** been executed in this
 environment, and no new training run, benchmark evaluation, model comparison,
-or production deployment is claimed. The latest controller-ordering regression
-test source was updated but remains unexecuted. Run:
+or production deployment is claimed. The latest controller and checkpoint-
+validator regression test sources were committed and fetched back, but remain
+unexecuted. Run:
 
 ```bash
 python -m unittest discover -s training -p "test_*.py"
