@@ -32,8 +32,8 @@ class CrossTokenizerRunComparisonTests(unittest.TestCase):
                 "training_args": {"steps": 40},
                 "run_fingerprints": {
                     "schema": "nova-run-fingerprints-v1",
-                    "source_manifest_sha256": "manifest-hash",
-                    "corpus_split_sha256": "split-hash",
+                    "source_manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "corpus_split_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
                     "training_settings": settings,
                 },
                 "training_performance": {
