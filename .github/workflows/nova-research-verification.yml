@@ -49,7 +49,7 @@ jobs:
       - name: Run inference tests
         run: python -m unittest discover -s inference -p "test_*.py"
 
-      - name: Audit expanded 25-document corpus
+      - name: Validate corpus import registry (no unreviewed files admitted)\n        run: |\n          PYTHONPATH=training python training/register_corpus_documents.py \\\n            --output artifacts/corpus-manifest-candidate.json\n\n      - name: Audit expanded 25-document corpus
         run: |
           python training/audit_corpus.py \
             --output artifacts/corpus-audit.json \
