@@ -65,10 +65,15 @@ def _source_reliability(source: dict) -> dict:
         tier, score, basis = "established_publisher_signal", 70, "Recognised news publisher domain; individual reporting still needs checking."
     else:
         tier, score, basis = "unassessed", 40, "No trusted publisher classification is built into NOVA for this domain."
+    page = source.get("page_reading") or {}
     limitations = [
         "This is a domain-level heuristic, not a fact-check or endorsement.",
-        "The result is a search listing/snippet; the full page has not been fetched or independently reviewed.",
+        "A readable page and extracted passage do not prove that every claim is true or complete.",
     ]
+    if page.get("status") != "full_page_read":
+        limitations.append("The full page could not be read; this source is snippet-only.")
+    if page.get("status") == "full_page_read" and not page.get("published_date"):
+        limitations.append("No publication date was identified in the page metadata or structured data.")
     if not text_present:
         limitations.append("No usable snippet text was supplied.")
     return {"tier": tier, "score": score, "basis": basis, "limitations": limitations}
@@ -149,7 +154,9 @@ def build_research_analysis(sources: list[dict], ledger: list[dict]) -> dict:
             "source_type": str(source.get("match_type") or "reference"),
             "source_url": str(source.get("source_url") or ""),
             "domain": host,
-            "snippet": str(source.get("chunk_content") or "")[:1400],
+            "snippet": str(source.get("search_snippet") or source.get("chunk_content") or "")[:700],
+            "page_reading": source.get("page_reading") or {"status": "not_attempted"},
+            "page_passages": (source.get("page_reading") or {}).get("relevant_passages", []),
             "permission_scope": str(source.get("permission_scope") or "shared_reference"),
             "research_question_ids": list(source.get("research_question_ids") or []),
             "research_stages": list(source.get("research_stages") or []),
@@ -173,7 +180,7 @@ def build_research_analysis(sources: list[dict], ledger: list[dict]) -> dict:
             "Source tiers are domain-level signals only; they do not prove a claim.",
             "Multiple results from the same publisher/domain are not independent corroboration.",
             "Conflict alerts are candidates from matching numerical snippets, not final contradiction verdicts.",
-            "Search snippets are not full-page verification; dates, definitions, units and context may be missing.",
+            "Full-page passages are extracted from inert HTML/plain text with bounded retrieval; publication dates may be absent or ambiguous, and page reading is not independent fact verification.",
         ],
     }
 
@@ -191,7 +198,8 @@ def build_research_prompt(analysis: dict) -> str:
         "Use reliability tiers only as cautious source signals. Government/academic/news domain signals are not guarantees; unknown domains are unassessed, not automatically false. "
         "Do not treat repeated results from one domain as independent corroboration.\n"
         "A detected conflict is only a candidate requiring review. Do not state it as a proven contradiction unless the supplied passages clearly support that conclusion.\n"
-        "If evidence consists only of search snippets, explicitly say full source pages were not independently checked. Never fabricate publication dates, authors, facts or source contents.\n"
+        "Prefer full-page passages over search snippets when a page was successfully read. Compare primary-source domain signals and original records with secondary reporting; domain signals are clues, not proof. Distinguish a publication date from the date of an event or dataset. If no publication date was extracted, say it was not found; never infer one.\n"
+        "For every source, use its page_reading status. A snippet_fallback is not a full-page read. Quote or paraphrase only the supplied relevant passages, preserve exact citation IDs, and explain when passages do not support a claim. Never fabricate publication dates, authors, facts or source contents.\n"
         "Research analysis for this response:\n"
         + json.dumps(analysis, ensure_ascii=False)
     )
