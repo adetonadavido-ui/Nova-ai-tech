@@ -16,6 +16,8 @@
 - `backend/main.py`: FastAPI chat/model API and static frontend hosting.
 - `backend/nova_core.py`: NOVA-owned model-independent intelligence layer, runtime selection and system prompt policy.
 - `backend/training_lab.py`: offline JSONL dataset validation and deduplication for future training experiments.
+- `backend/model_eval.py`: optional OpenAI-compatible model evaluation runner with a JSON report.
+- `backend/evaluation/sample.jsonl`: starter evaluation prompts and simple expected-content checks.
 - `backend/knowledge_api.py`: Supabase Auth, private document storage, chunking orchestration, embedding creation, hybrid retrieval and re-indexing.
 - `backend/knowledge.py`: bounded text extraction and overlapping chunking.
 - `backend/migrations/001_knowledge_base.sql`: private documents, chunks, storage bucket and keyword search.
@@ -106,3 +108,10 @@ GitHub Actions tests are manual-dispatch only. They have not been run during thi
 - Training data must be owned or properly licensed, consented where required, and scrubbed of personal or confidential information. Do not use private chat histories as training data without explicit informed permission.
 - Dataset preparation is not model training. Actual fine-tuning requires selecting a compatible open-weight model, checking its licence, securing suitable GPU compute, and running a separately reviewed training job. A model endpoint is not the same thing as NOVA's own model weights.
 - NOVA's staged goal is to build its own orchestration and evaluation first, then run a licensed open-weight model, then fine-tune it on a carefully curated dataset. Training a foundation model from random initial weights is a later research milestone with substantially higher data and compute requirements.
+
+## Model evaluation lab
+- Starter evaluation prompts are in `backend/evaluation/sample.jsonl`.
+- Set `NOVA_EVAL_BASE_URL`, `NOVA_EVAL_MODEL`, and optionally `NOVA_EVAL_API_KEY` as environment variables in the shell that runs the evaluation. Never commit or share the key.
+- Run from the repository root: `python backend/model_eval.py backend/evaluation/sample.jsonl backend/evaluation/report.json`.
+- The evaluator sends real model requests and may incur usage charges. Do not run it until the endpoint, model and budget have been reviewed.
+- Keyword coverage is only a basic screening signal. It does not establish factual accuracy, safety, reasoning ability or overall quality; human review and broader benchmark tasks are required before choosing a model.
