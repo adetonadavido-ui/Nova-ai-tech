@@ -9,7 +9,9 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import random
+import tempfile
 import time
 import platform
 from pathlib import Path
@@ -222,6 +224,28 @@ def evaluate(model, data, batch_size, context, device, rounds=20):
     return sum(values) / len(values)
 
 
+def atomic_torch_save(state, path: Path):
+    """Write a checkpoint beside its destination, then atomically replace it."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=path.name + ".", suffix=".tmp", dir=path.parent
+    )
+    os.close(descriptor)
+    temporary_path = Path(temporary_name)
+    try:
+        torch.save(state, temporary_path)
+        with temporary_path.open("rb") as stream:
+            os.fsync(stream.fileno())
+        os.replace(temporary_path, path)
+    except Exception:
+        try:
+            temporary_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+
+
 def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step, best, args, corpus_fingerprint, run_fingerprints):
     state = {
         "model_state_dict": model.state_dict(),
@@ -240,7 +264,7 @@ def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step
         "torch_rng_state": torch.get_rng_state(),
         "cuda_rng_state_all": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
     }
-    torch.save(state, path)
+    atomic_torch_save(state, path)
 
 
 def main():
