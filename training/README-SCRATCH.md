@@ -342,3 +342,14 @@ gate and then prepares a hash-matched `serving-package`. If the gate blocks,
 the pipeline stops and no package is created. Without a real review file,
 packaging is skipped. This is still research-demo packaging, never production
 activation.
+
+After packaging, independently re-check the package before loading it:
+
+```bash
+python training/verify_serving_package.py --package-dir path/to/serving-package
+```
+
+The verifier checks the exact three-file layout, rejects symlinks, and verifies
+checkpoint/tokenizer hashes, sizes, and tokenizer-format agreement. It never
+deserializes model weights and cannot establish model quality or safety. Its
+unit tests are included in the full training test suite.
