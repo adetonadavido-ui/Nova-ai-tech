@@ -167,3 +167,45 @@ a production assistant. Keep training, evaluation, deployment, and activation
 as separate verified stages.
 
 \n## Central pipeline controller\n\n`orchestrate_nova.py` coordinates corpus auditing, word-vs-BPE comparison, random-initialized scratch pretraining, optional SFT dataset validation, instruction fine-tuning, held-out evaluation, and the optional human-reviewed research release gate. It runs stages in order, stops on the first failed command, captures stage output, and writes an `orchestrator_manifest.json` plus a controller log.\n\nThe default is a **plan-only preview** and does not train anything:\n\n```bash\npython training/orchestrate_nova.py\n```\n\nExecute the corpus, tokenizer, and scratch-training stages locally:\n\n```bash\npython training/orchestrate_nova.py --execute --tokenizer bpe --device cpu --steps 40\n```\n\nInclude supervised fine-tuning and an independent held-out test (requires all three approved SFT JSONL splits):\n\n```bash\npython training/orchestrate_nova.py --execute --with-sft --with-evaluation --tokenizer bpe --device cpu\n```\n\nTo include the research-demo release gate, also supply a human-completed review record with `--review path/to/release-review.json`. The controller never invents reviewer identity or approvals. SFT is opt-in because the repository's SFT data directory may not yet contain approved examples. The held-out test file is only passed to dataset validation and evaluation, never to the fine-tuning trainer. Each run uses a fresh, non-empty-protected versioned output directory.\n\nThe controller uses local Python subprocesses only; it does not create hardware, provision a GPU, use paid APIs, or deploy a model. Run unit tests with:\n\n```bash\npython -m unittest discover -s training -p "test_orchestrate_nova.py"\n```\n
+
+## Central pipeline controller
+
+`training/training_orchestrator.py` coordinates corpus auditing, word-vs-BPE
+comparison, optional scratch pretraining, optional SFT dataset validation,
+instruction fine-tuning, held-out evaluation, and the human-reviewed
+research-demo release gate. It runs each stage as a separate Python process,
+stops on the first failure, and records stage names and exit codes in its
+terminal output.
+
+The default is a **dry run**: it prints the complete plan and executes nothing.
+
+Preview corpus audit + tokenizer comparison:
+
+```bash
+python training/training_orchestrator.py
+```
+
+Run audit, comparison, and a fresh small CPU BPE pretraining experiment:
+
+```bash
+python training/training_orchestrator.py --execute --pretrain --tokenizer bpe --device cpu --pretrain-steps 40
+```
+
+Run the full pipeline when approved SFT train/validation/test JSONL files are
+available:
+
+```bash
+python training/training_orchestrator.py --execute --pretrain --tokenizer bpe --device cpu --train data/sft/train.jsonl --validation data/sft/validation.jsonl --test data/sft/test.jsonl
+```
+
+To adapt an existing checkpoint instead, omit `--pretrain` and supply
+`--base-checkpoint path/to/best.pt`. The three SFT split files must all be
+provided together. A human review JSON may be supplied with `--review` only
+after reviewing the generated evaluation report; the controller never
+fabricates human approval.
+
+The controller is local and does not run on GitHub's file-edit service or the
+Render API. A successful GitHub commit does not execute training. Do not pass
+`--execute` until dependencies are installed and the datasets/checkpoint are
+present on the machine running Python. No paid APIs or cloud GPU services are
+called.
