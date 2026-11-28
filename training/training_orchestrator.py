@@ -10,6 +10,7 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from runtime_telemetry import emit_event
+from experiment_manager import create_experiment, update_experiment
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -193,7 +194,27 @@ def main() -> int:
 
     args.output_dir.resolve().mkdir(parents=True, exist_ok=True)
     run_manifest = args.output_dir.resolve() / "pipeline-run-manifest.json"
+    experiment_config = {
+        "tokenizer": args.tokenizer, "seed": args.seed,
+        "validation_fraction": args.validation_fraction,
+        "model": {"vocab_size": args.bpe_vocab_size if args.tokenizer == "bpe" else args.vocab_size,
+                  "pretrain_steps": args.pretrain_steps, "sft_steps": args.sft_steps,
+                  "device": args.device, "eval_device": args.eval_device},
+        "pretrain": args.pretrain, "has_sft": bool(args.train and args.validation and args.test),
+        "has_evaluation": bool(args.test),
+    }
+    source_paths = {
+        "corpus_manifest": args.manifest.resolve(),
+        "sft_train": args.train.resolve() if args.train else None,
+        "sft_validation": args.validation.resolve() if args.validation else None,
+        "sft_test": args.test.resolve() if args.test else None,
+        "base_checkpoint": args.base_checkpoint.resolve() if args.base_checkpoint else None,
+    }
+    experiment = create_experiment(args.output_dir.resolve(),
+        args.output_dir.resolve().parent / "experiments.jsonl",
+        experiment_config, source_paths)
     run_record = {"controller": "nova-training-orchestrator-v1", "status": "running",
+                  "experiment_id": experiment["run_id"],
                   "started_at": datetime.now(timezone.utc).isoformat(),
                   "stages": [{"name": name, "command": cmd, "status": "pending"} for name, cmd in plan]}
     def save_manifest():
@@ -215,6 +236,8 @@ def main() -> int:
             run_record["finished_at"] = datetime.now(timezone.utc).isoformat()
             save_manifest()
             emit_event(args.output_dir.resolve(), "orchestrator", "stage_failed", stage_name=name, return_code=result.returncode)
+            update_experiment(args.output_dir.resolve(), "failed", stage=name,
+                              failure={"return_code": result.returncode, "stage": name})
             print(json.dumps({"status": "stopped", "failed_stage": name,
                               "return_code": result.returncode,
                               "completed_stages": [entry["name"] for entry in run_record["stages"] if entry["status"] == "completed"],
@@ -225,11 +248,13 @@ def main() -> int:
         run_record["stages"][index-1]["finished_at"] = datetime.now(timezone.utc).isoformat()
         save_manifest()
         emit_event(args.output_dir.resolve(), "orchestrator", "stage_completed", stage_name=name, return_code=0)
+        update_experiment(args.output_dir.resolve(), "running", stage=name)
         print(f"[{index}/{len(plan)}] PASS {name}", flush=True)
     run_record["status"] = "commands_completed"
     run_record["finished_at"] = datetime.now(timezone.utc).isoformat()
     save_manifest()
     emit_event(args.output_dir.resolve(), "orchestrator", "run_completed", completed_stage_count=len(plan))
+    update_experiment(args.output_dir.resolve(), "completed", stage="orchestrator_complete")
     print(json.dumps({"status": "pipeline_commands_completed",
                       "completed_stages": [name for name, _ in plan],
                       "manifest": str(run_manifest),
