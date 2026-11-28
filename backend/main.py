@@ -175,7 +175,49 @@ async def health():
 
 @app.get("/api/tools")
 async def tools_catalogue():
-    return {"tools": list_tools()}
+    tools = list_tools()
+    for tool in tools:
+        if tool["id"] == "knowledge_base":
+            tool["status"] = "available" if knowledge_configured() else "setup_required"
+            tool["status_note"] = "Private library and shared knowledge are connected." if knowledge_configured() else "Connect the dedicated NOVA Supabase project to enable private library operations."
+        elif tool["id"] == "file_tools":
+            tool["status"] = "partial" if knowledge_configured() else "planned"
+            tool["status_note"] = "Supported document uploads are handled inside the Knowledge Library; general-purpose file actions are not implemented."
+        elif tool["id"] == "web_search":
+            tool["status_note"] = "Public web search and bounded page reading are available; this is not authenticated browsing."
+        else:
+            tool["status_note"] = "Not connected or implemented in this deployment."
+    return {"tools": tools}
+
+
+@app.get("/api/readiness")
+async def readiness():
+    """Report what is implemented and what still blocks model activation."""
+    runtime = resolve_runtime(settings)
+    diagnostics = await inspect_runtime(runtime)
+    model_ready = diagnostics.get("status") == "ready"
+    blockers = []
+    if not runtime.configured:
+        blockers.append("No complete model runtime configuration is present.")
+    elif not model_ready:
+        blockers.append("The selected model endpoint has not passed its model-list validation.")
+    if not knowledge_configured():
+        blockers.append("The NOVA private knowledge database is not connected.")
+    return {
+        "application": {"status": "running", "build_commit": settings.nova_build_commit or None},
+        "claim_verification": {"status": "implemented", "version": "1.0", "method": "deterministic lexical and numeric evidence audit"},
+        "independent_training": {
+            "status": "pipeline_prepared_no_checkpoint",
+            "architecture": "NOVA-owned decoder-only Transformer initialised from random weights",
+            "training_runner": "training/pretrain_from_scratch.py",
+            "checkpoint_available": False,
+            "note": "A reviewed corpus and CUDA cloud GPU run are still required; no model weights are claimed as trained.",
+        },
+        "model_runtime": {"configured": runtime.configured, "validation": diagnostics},
+        "knowledge_base": {"configured": knowledge_configured(), "semantic_search": knowledge_configured() and embeddings_configured()},
+        "integrations": await tools_catalogue(),
+        "blockers": blockers,
+    }
 
 
 
