@@ -136,8 +136,8 @@ def main():
         raise SystemExit("Checkpoint/tokenizer vocabulary mismatch.")
 
     provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
-    train_paths = load_split(provenance, "train_documents", args.corpus)
-    validation_paths = load_split(provenance, "validation_documents", args.corpus)
+    train_paths = load_split(provenance, "train", args.corpus)
+    validation_paths = load_split(provenance, "validation", args.corpus)
     train_pairs = read_pairs(train_paths)
     validation_pairs = read_pairs(validation_paths)
     if len(train_pairs) < 2 or not validation_pairs:
