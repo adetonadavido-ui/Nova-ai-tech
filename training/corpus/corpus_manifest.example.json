@@ -1,0 +1,10 @@
+{
+  "documents": [
+    {
+      "path": "texts/your_owned_or_licensed_text.txt",
+      "source": "Describe the creator and origin of this material",
+      "license": "Exact licence or documented ownership basis",
+      "consent": true
+    }
+  ]
+}
