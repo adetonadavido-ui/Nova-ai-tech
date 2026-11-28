@@ -28,6 +28,12 @@ class ApiRouteContractTests(unittest.TestCase):
             ("GET", "/api/memory"),
             ("PUT", "/api/memory"),
             ("DELETE", "/api/memory"),
+            ("GET", "/api/memory/items"),
+            ("POST", "/api/memory/items"),
+            ("PATCH", "/api/memory/items/{item_id}"),
+            ("DELETE", "/api/memory/items/{item_id}"),
+            ("GET", "/api/learning/insights"),
+            ("GET", "/api/advanced/status"),
         }
         self.assertTrue(expected.issubset(routes))
 
