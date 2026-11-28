@@ -719,3 +719,42 @@ python -m unittest discover -s training -p "test_training_orchestrator.py"
 ## Final release status
 
 See [FINAL-RELEASE-STATUS.md](FINAL-RELEASE-STATUS.md) for the current evidence-based release gates and remaining human, CI, deployment and training requirements.
+
+## Scalable architecture presets
+
+NOVA now defines named architecture configurations in `training/model_presets.py`:
+
+| Preset | Width | Layers | Heads | Context | Intended use |
+|---|---:|---:|---:|---:|---|
+| tiny | 128 | 4 | 4 | 128 | CPU smoke tests |
+| small | 384 | 6 | 6 | 512 | Small research baseline |
+| medium | 1,024 | 16 | 16 | 2,048 | Multi-GPU research target |
+| large | 2,048 | 24 | 16 | 2,048 | Approximately 1.3B parameters |
+
+Inspect a preset without allocating model weights:
+
+```bash
+PYTHONPATH=training python -c "from model_presets import preset_summary; import json; print(json.dumps(preset_summary('large'), indent=2))"
+```
+
+The large preset is a configuration target, not a recommendation to train on
+Render free CPU, a phone, or an unverified GPU. The sizing report estimates
+parameters and a lower bound for FP32 parameters, gradients and Adam moments;
+it deliberately excludes activations, attention workspaces, framework
+overhead, communication buffers and storage. Actual peak memory is higher.
+
+## Distributed training foundations
+
+`training/distributed_support.py` adds torchrun environment validation,
+CUDA/NCCL and CPU/Gloo process-group setup, DDP wrapping, rank-aware random
+seeds, model unwrapping and process-group cleanup. It does not provision
+machines or launch a cloud cluster. The existing `pretrain_from_scratch.py`
+runner remains single-process until its checkpoint, evaluation, tokenizer
+preparation and rank-zero artifact-writing paths are integrated with DDP.
+Do not treat the presence of distributed primitives as proof that the
+pretraining runner is already multi-GPU capable.
+
+The first integration gate is a two-process CPU/Gloo test, followed by a
+small CUDA/NCCL smoke test on hardware that is already available. No paid
+compute is started automatically.
+
