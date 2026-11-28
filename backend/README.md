@@ -193,3 +193,16 @@ security certification.
 Focused tests:
 
     python -m unittest discover -s backend -p "test_system_reliability.py"
+
+
+### NOVA v2.0 API contract checks
+
+The offline API contract suite verifies that core routes are registered and that
+chat request schemas reject unsupported roles, modes, empty content, missing
+messages and oversized message lists. It does not call external providers or
+Supabase and is not a substitute for deployed end-to-end smoke tests.
+
+Run:
+
+    python -m unittest discover -s backend -p "test_api_contracts.py"
+    python -m unittest discover -s backend -p "test_system_reliability.py"
