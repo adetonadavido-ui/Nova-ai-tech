@@ -48,9 +48,13 @@ class OrchestratorPlanTests(unittest.TestCase):
     def test_pretraining_registers_checkpoint_before_registry_verification(self):
         plan = build_plan(self.args(pretrain=True))
         names = [name for name, _ in plan]
-        self.assertIn("scratch_checkpoint_register", names)
+        self.assertIn("scratch_checkpoint_compatibility", names)
+        self.assertLess(names.index("scratch_checkpoint_compatibility"),
+                        names.index("scratch_checkpoint_register"))
         self.assertLess(names.index("scratch_checkpoint_register"),
                         names.index("checkpoint_registry_verify"))
+        validate = dict(plan)["scratch_checkpoint_compatibility"]
+        self.assertIn("validate_checkpoint.py", validate)
         register = dict(plan)["scratch_checkpoint_register"]
         self.assertIn("register", register)
         self.assertIn("best.pt", register)
@@ -71,6 +75,22 @@ class OrchestratorPlanTests(unittest.TestCase):
         self.assertIn("base_checkpoint_register", names)
         self.assertLess(names.index("base_checkpoint_register"),
                         names.index("checkpoint_registry_verify"))
+
+    def test_sft_pipeline_validates_final_checkpoint_before_registration(self):
+        plan = build_plan(self.args(
+            pretrain=True, train=Path("train.jsonl"),
+            validation=Path("validation.jsonl"), test=Path("test.jsonl")))
+        names = [name for name, _ in plan]
+        self.assertLess(names.index("final_checkpoint_compatibility"),
+                        names.index("final_checkpoint_register"))
+        self.assertLess(names.index("final_checkpoint_register"),
+                        names.index("checkpoint_registry_verify"))
+
+    def test_existing_base_checkpoint_is_validated_before_registration(self):
+        plan = build_plan(self.args(base_checkpoint=Path("existing/best.pt")))
+        names = [name for name, _ in plan]
+        self.assertLess(names.index("base_checkpoint_compatibility"),
+                        names.index("base_checkpoint_register"))
 
     def test_partial_sft_inputs_are_rejected(self):
         with self.assertRaises(ValueError):
