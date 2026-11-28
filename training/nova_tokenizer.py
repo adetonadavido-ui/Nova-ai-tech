@@ -5,12 +5,12 @@ import re
 from pathlib import Path
 
 SPECIAL = ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>"]
-TOKEN_PATTERN = re.compile(r"<\\|[^|]+\\|>|[\\w]+|[^\\w\\s]", re.UNICODE)
+TOKEN_PATTERN = re.compile(r"<\|[^|]+\|>|[A-Za-z0-9_]+|[^\sA-Za-z0-9_]", re.UNICODE)
 
 
 class NOVATokenizer:
     def __init__(self, vocab):
-        self.vocab = dict(vocab)
+        self.vocab = {str(k): int(v) for k, v in vocab.items()}
         self.inverse = {value: key for key, value in self.vocab.items()}
         self.unk_id = self.vocab["<|unk|>"]
 
@@ -42,7 +42,7 @@ class NOVATokenizer:
             "format": "nova-word-v1",
             "tokenizer_type": "word-level research tokenizer",
             "vocab": self.vocab,
-        }, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     def encode(self, text):
         return [self.vocab.get(token, self.unk_id) for token in TOKEN_PATTERN.findall(text)]
@@ -50,8 +50,10 @@ class NOVATokenizer:
     def decode(self, ids):
         tokens = [self.inverse.get(int(index), "<|unk|>") for index in ids]
         text = " ".join(tokens)
-        text = re.sub(r"\\s+([,.;:!?%)\\]}}])", r"\\1", text)
-        text = re.sub(r"([(\\[{])\\s+", r"\\1", text)
+        for punctuation in [",", ".", ";", ":", "!", "?", ")", "]", "}"]:
+            text = text.replace(" " + punctuation, punctuation)
+        for opening in ["(", "[", "{"]:
+            text = text.replace(opening + " ", opening)
         return text
 
     def token_to_id(self, token):
