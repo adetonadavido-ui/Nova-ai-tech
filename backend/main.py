@@ -16,7 +16,7 @@ from knowledge_api import router as knowledge_router, configured as knowledge_co
 
 
 from tool_registry import list_tools
-from nova_core import resolve_runtime, build_system_prompt, runtime_public_status, runtime_route_url, runtime_route_url
+from nova_core import resolve_runtime, build_system_prompt, runtime_public_status, runtime_route_url
 from runtime_diagnostics import inspect_runtime
 from context_manager import select_recent_messages
 from research_orchestrator import build_plan, make_evidence_ledger, build_assumption_ledger, build_synthesis_instructions, evaluation_record
