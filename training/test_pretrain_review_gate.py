@@ -1,6 +1,11 @@
 import unittest
 
-from corpus_review_gate import (\n    validate_corpus_review, validate_reviewed_dialogue_record,\n    load_reviewed_dialogue_paths, REQUIRED_CORPUS_REVIEW_CHECKS,\n)
+from corpus_review_gate import (
+    validate_corpus_review,
+    validate_reviewed_dialogue_record,
+    load_reviewed_dialogue_paths,
+    REQUIRED_CORPUS_REVIEW_CHECKS,
+)
 
 
 class CorpusReviewGateTests(unittest.TestCase):
