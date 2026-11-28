@@ -268,6 +268,48 @@ async def upload(request: Request, file: UploadFile = File(...)):
             "chunks_created": len(chunks), "semantic_indexed": vectors is not None}
 
 
+@router.post("/knowledge/reindex")
+async def reindex(request: Request):
+    """Create missing vectors for this user's existing document chunks."""
+    if not embeddings_configured():
+        raise HTTPException(status_code=503, detail="Configure an embeddings-capable provider on the server before indexing.")
+    _, token = await current_user(request)
+    rows = await supabase(
+        "GET",
+        "/rest/v1/nova_document_chunks?select=id,document_id,chunk_index,content&embedding=is.null&order=id.asc&limit=500",
+        token,
+    )
+    if not rows:
+        return {"indexed": 0, "limit_reached": False}
+    batch_size = max(1, min(config.nova_embedding_batch_size, 32))
+    indexed = 0
+    for start in range(0, len(rows), batch_size):
+        batch = rows[start:start + batch_size]
+        vectors = await create_embeddings([row["content"] for row in batch])
+        if vectors is None:
+            raise HTTPException(status_code=502, detail="The embedding provider did not return compatible 1536-dimensional vectors.")
+        payload = [
+            {
+                "id": row["id"],
+                "document_id": row["document_id"],
+                "chunk_index": row["chunk_index"],
+                "content": row["content"],
+                "embedding": vector_literal(vectors[index]),
+                "embedding_model": config.nova_embedding_model,
+            }
+            for index, row in enumerate(batch)
+        ]
+        await supabase(
+            "POST",
+            "/rest/v1/nova_document_chunks?on_conflict=id",
+            token,
+            json=payload,
+            headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
+        )
+        indexed += len(batch)
+    return {"indexed": indexed, "limit_reached": len(rows) == 500}
+
+
 @router.post("/knowledge/search")
 async def search(payload: SearchPayload, request: Request):
     _, token = await current_user(request)

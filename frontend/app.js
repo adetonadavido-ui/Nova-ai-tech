@@ -389,6 +389,22 @@ $("#knowledgeSearchForm")?.addEventListener("submit", async event => {
     results.append(p);
   }
 });
+$("#reindexKnowledge")?.addEventListener("click", async () => {
+  const button = $("#reindexKnowledge");
+  if (!getAccessToken()) { knowledgeNotice("Sign in before indexing your private documents.", true); return; }
+  button.disabled = true;
+  knowledgeNotice("Creating meaning-based indexes for existing document sections…");
+  try {
+    const result = await knowledgeRequest("/api/knowledge/reindex", {method:"POST"});
+    knowledgeNotice(result.indexed
+      ? result.indexed + " sections indexed for meaning-based search." + (result.limit_reached ? " The 500-section batch limit was reached; press again to continue." : "")
+      : "All existing sections are already indexed.");
+  } catch (error) {
+    knowledgeNotice(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
 $("#refreshKnowledge")?.addEventListener("click", async () => {
   await refreshKnowledgeStatus();
   await refreshKnowledgeDocuments();
