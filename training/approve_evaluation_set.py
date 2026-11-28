@@ -9,6 +9,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -101,6 +102,8 @@ def validate_and_export(draft_path: Path, review_path: Path, output_path: Path,
         if not reviewer:
             raise ValueError(f"Item {item_id} has no reviewer identity.")
         try:
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", reviewed_date):
+                raise ValueError("date must use YYYY-MM-DD")
             date.fromisoformat(reviewed_date)
         except ValueError as exc:
             raise ValueError(f"Item {item_id} needs a valid YYYY-MM-DD review date.") from exc
