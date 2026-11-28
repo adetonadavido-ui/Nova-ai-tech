@@ -18,6 +18,8 @@ const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");
 let selectedModel = "";
 let selectedMode = "general";
 let installPromptEvent = null;
+let authConfig = {configured:false};
+let authSession = null;
 const scheduleDrafts = [];
 
 function toast(message) {
@@ -39,15 +41,73 @@ function setAuthMode(mode) {
   $("#authSubmit").textContent = signup ? "Create account" : "Sign in";
   $("#authSwitchText").textContent = signup ? "Already have an account?" : "New to NOVA?";
   $("#authSwitch").textContent = signup ? "Sign in" : "Create an account";
-  authNotice.textContent = "Account authentication is not connected yet. This form is a preview and does not create or verify accounts.";
+  authNotice.textContent = authConfig.configured ? "Sign in or create an account to access your private workspace." : "Secure accounts are waiting for NOVA’s separate database connection.";
   authNotice.hidden = false;
 }
 $("#authSwitch").addEventListener("click", () => setAuthMode(authMode === "signin" ? "signup" : "signin"));
-authForm.addEventListener("submit", event => {
+function getAccessToken() {
+  if (authSession?.access_token) return authSession.access_token;
+  try { return sessionStorage.getItem("nova.access_token"); } catch { return null; }
+}
+function saveAuthSession(data) {
+  authSession = data;
+  try {
+    sessionStorage.setItem("nova.access_token", data.access_token);
+    sessionStorage.setItem("nova.refresh_token", data.refresh_token || "");
+    sessionStorage.setItem("nova.user", JSON.stringify(data.user || {}));
+  } catch {}
+}
+function clearAuthSession() {
+  authSession = null;
+  try { ["nova.access_token","nova.refresh_token","nova.user"].forEach(key => sessionStorage.removeItem(key)); } catch {}
+}
+async function authCall(path, body) {
+  const response = await fetch(API_BASE_URL + path, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.detail || data.msg || data.message || "Account request failed.");
+  return data;
+}
+async function loadAuthConfiguration() {
+  try {
+    const response = await fetch(API_BASE_URL + "/api/auth/config");
+    authConfig = await response.json();
+    authNotice.textContent = authConfig.configured ? "Sign in or create an account to access your private workspace." : "NOVA accounts activate after its separate database is connected.";
+  } catch {
+    authConfig = {configured:false};
+    authNotice.textContent = "NOVA backend is not connected.";
+  }
+}
+authForm.addEventListener("submit", async event => {
   event.preventDefault();
-  authNotice.textContent = "Secure sign-in is not enabled yet. Use the demo workspace to explore the dashboard. No password has been sent or stored.";
-  authNotice.hidden = false;
+  if (!authConfig.configured) {
+    authNotice.textContent = "NOVA accounts are not active yet. Connect a separate NOVA database first.";
+    return;
+  }
+  const signup = authMode === "signup";
+  const email = $("#authEmail").value.trim();
+  const password = $("#authPassword").value;
+  const name = $("#authName").value.trim();
+  $("#authSubmit").disabled = true;
+  try {
+    const data = await authCall(signup ? "/api/auth/signup" : "/api/auth/signin", {email,password,...(signup ? {name} : {})});
+    if (signup && !data.access_token) {
+      authNotice.textContent = "Account request received. Check your email for a confirmation link, then sign in.";
+      return;
+    }
+    if (!data.access_token) throw new Error("No active session returned. Confirm your email and sign in.");
+    saveAuthSession(data);
+    const user = data.user || {};
+    const displayName = user.user_metadata?.display_name || user.email?.split("@")[0] || name || "NOVA user";
+    enterWorkspace(displayName, user.email || email);
+    await refreshKnowledgeDocuments();
+    await refreshKnowledgeStatus();
+  } catch (error) {
+    authNotice.textContent = error.message;
+  } finally {
+    $("#authSubmit").disabled = false;
+  }
 });
+loadAuthConfiguration();
 
 function enterWorkspace(name = "Nova Guest", email = "Demo workspace") {
   authScreen.hidden = true;
@@ -157,7 +217,9 @@ $("#newChat").addEventListener("click", () => startNewChat());
 $$("[data-action='new-chat']").forEach(button => button.addEventListener("click", () => startNewChat()));
 $$("[data-prompt]").forEach(button => button.addEventListener("click", () => startNewChat(button.dataset.prompt)));
 $("#clearChats").addEventListener("click", () => toast("There are no saved chats in this preview."));
-$("#signOut").addEventListener("click", () => {
+$("#signOut").addEventListener("click", async () => {
+  if (getAccessToken()) { try { await fetch(API_BASE_URL + "/api/auth/logout", {method:"POST",headers:{Authorization:"Bearer " + getAccessToken()}}); } catch {} }
+  clearAuthSession();
   workspace.hidden = true;
   authScreen.hidden = false;
   authForm.reset();
