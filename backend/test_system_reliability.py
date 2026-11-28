@@ -67,6 +67,11 @@ class SystemReliabilityTests(unittest.TestCase):
         self.assertFalse(report["chat_available"])
         self.assertEqual(report["status"], "degraded")
 
+    def test_fallback_setting_is_reported_without_secrets(self):
+        report = base(fallback_enabled=True)
+        self.assertTrue(report["model_fallback"]["enabled"])
+        self.assertNotIn("api_key", repr(report["model_fallback"]))
+
     def test_build_commit_is_optional(self):
         report = base(build_commit="")
         self.assertIsNone(report["build_commit"])
