@@ -28,12 +28,19 @@ def build_scorecard(report: dict, required_categories=DEFAULT_CATEGORIES,
         raise ValueError("Evaluation report must contain a predictions list.")
     if min_examples_per_category < 1:
         raise ValueError("min_examples_per_category must be positive.")
+    if not isinstance(required_categories, (list, tuple)):
+        raise ValueError("required_categories must be a list or tuple.")
+    normalized_required = [str(value).strip().lower() for value in required_categories]
+    if any(not value for value in normalized_required):
+        raise ValueError("required_categories cannot contain blank values.")
+    if len(set(normalized_required)) != len(normalized_required):
+        raise ValueError("required_categories must be unique.")
 
     groups = defaultdict(list)
     seen = set()
     for row in report["predictions"]:
-        if not isinstance(row, dict) or not row.get("id"):
-            raise ValueError("Every prediction must be an object with an id.")
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"]:
+            raise ValueError("Every prediction must be an object with a non-empty string id.")
         if row["id"] in seen:
             raise ValueError(f"Duplicate prediction id: {row['id']}")
         seen.add(row["id"])
@@ -41,7 +48,7 @@ def build_scorecard(report: dict, required_categories=DEFAULT_CATEGORIES,
         groups[category].append(row)
 
     categories = {}
-    for category in sorted(set(groups) | set(required_categories)):
+    for category in sorted(set(groups) | set(normalized_required)):
         rows = groups.get(category, [])
         checks = sum(len(row.get("expected_contains", [])) for row in rows)
         hits = sum(len(row.get("expected_contains_found", [])) for row in rows)
@@ -59,7 +66,7 @@ def build_scorecard(report: dict, required_categories=DEFAULT_CATEGORIES,
             "coverage_pass": len(rows) >= min_examples_per_category,
         }
 
-    missing = [category for category in required_categories
+    missing = [category for category in normalized_required
                if len(groups.get(category, [])) < min_examples_per_category]
     total = len(report["predictions"])
     return {
@@ -68,7 +75,7 @@ def build_scorecard(report: dict, required_categories=DEFAULT_CATEGORIES,
         "checkpoint_sha256": report.get("checkpoint_sha256"),
         "test_sha256": report.get("test_sha256"),
         "total_examples": total,
-        "required_categories": list(required_categories),
+        "required_categories": normalized_required,
         "min_examples_per_category": min_examples_per_category,
         "missing_or_underrepresented_categories": missing,
         "categories": categories,
