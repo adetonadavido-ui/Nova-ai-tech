@@ -61,3 +61,43 @@ The training process must be an explicit, owner-approved action. It must never s
 ## Zero-provider-key goal
 
 This pipeline is independent of paid AI provider APIs. Actual LoRA/QLoRA training still needs compatible hardware and model weights. The local Ollama model is for inference; it does not itself provide a fine-tuning workflow.
+
+
+## Local checkpoint release registry
+
+NOVA now includes `training/checkpoint_registry.py`, a local metadata and release-control tool. It does not train, download, or serve model weights.
+
+After a real fine-tuning run, keep the checkpoint, dataset manifest, and evaluation report on the same trusted machine. Register the checkpoint as an inactive candidate:
+
+```bash
+python training/checkpoint_registry.py register \
+  --name nova-qwen3-4b-lora-v1 \
+  --checkpoint-dir ./local-checkpoints/nova-qwen3-4b-lora-v1 \
+  --base-model qwen3:4b \
+  --dataset-manifest ./training/output/manifest.json \
+  --eval-report ./training/evaluation/report.json \
+  --license Apache-2.0 \
+  --notes "Describe the training run and review outcome" \
+  --human-reviewed
+```
+
+Inspect registered versions:
+
+```bash
+python training/checkpoint_registry.py list
+```
+
+Activation is deliberately a separate, explicit action. Only run it after a person has inspected the dataset rights, evaluation answers, safety behavior, and checkpoint:
+
+```bash
+python training/checkpoint_registry.py promote \
+  --name nova-qwen3-4b-lora-v1 --approve --human-reviewed
+```
+
+Restore the previous active version if a release needs to be reversed:
+
+```bash
+python training/checkpoint_registry.py rollback --approve --human-reviewed
+```
+
+The registry defaults to `training/model_registry.json` on the local machine. Keep that file and model checkpoints out of public Git commits. The approval flags are an operational safeguard, not proof that a model is safe or good. This registry does not yet switch the live NOVA API to a checkpoint; serving integration is a separate deployment step.
