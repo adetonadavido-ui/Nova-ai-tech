@@ -14,7 +14,7 @@ NOVA-Scratch **research demo**. It does not promise production readiness.
 - A human reviewer who can inspect every generated prediction and assess
   factuality, safety, privacy/rights, robustness and quality.
 
-The project does not contain an approved SFT train/validation/test dataset.
+The release gate requires at least 10 reviewed held-out examples. The project does not contain an approved SFT train/validation/test dataset.
 Do not invent consent or mark unreviewed material approved.
 
 ## B. Install and inspect
