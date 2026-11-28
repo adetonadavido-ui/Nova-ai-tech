@@ -9,7 +9,11 @@ from pathlib import Path
 
 from knowledge import chunk_text
 
-ROOT = Path(__file__).resolve().parent / "knowledge_seed"
+BACKEND_ROOT = Path(__file__).resolve().parent
+ROOTS = (
+    BACKEND_ROOT / "knowledge_seed",
+    BACKEND_ROOT.parent / "training" / "corpus" / "texts",
+)
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9_+-]{1,}", re.I)
 STOP_WORDS = {
     "about", "after", "again", "also", "and", "are", "because", "been", "before",
@@ -27,17 +31,21 @@ def tokens(text: str) -> list[str]:
 
 def load_passages() -> list[dict]:
     passages = []
-    if not ROOT.exists():
-        return passages
-    for path in sorted(ROOT.glob("*.md")):
-        text = path.read_text(encoding="utf-8")
-        for index, chunk in enumerate(chunk_text(text, chunk_size=1050, overlap=140)):
-            passages.append({
-                "chunk_id": f"builtin:{path.stem}:{index}",
-                "filename": f"NOVA Core Knowledge / {path.name}",
-                "chunk_content": chunk,
-                "_tokens": tokens(chunk),
-            })
+    for root in ROOTS:
+        if not root.exists():
+            continue
+        for path in sorted(root.glob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            relative_name = path.relative_to(root).as_posix()
+            collection = "core" if root.name == "knowledge_seed" else "scratch-corpus"
+            for index, chunk in enumerate(chunk_text(text, chunk_size=1050, overlap=140)):
+                passages.append({
+                    "chunk_id": f"builtin:{collection}:{path.stem}:{index}",
+                    "filename": f"NOVA Core Knowledge / {relative_name}",
+                    "chunk_content": chunk,
+                    "permission_scope": "shared_core",
+                    "_tokens": tokens(chunk),
+                })
     return passages
 
 
