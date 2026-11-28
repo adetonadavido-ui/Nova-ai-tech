@@ -242,13 +242,14 @@ def build_advanced_intelligence_report(
 def build_advanced_capability_status() -> dict:
     """Report implementation maturity without implying missing infrastructure exists."""
     return {
-        "platform_version": "3.3",
+        "platform_version": "3.4",
         "capabilities": {
             "bounded_reasoning_plans": "implemented",
             "knowledge_discovery": "lexical_diagnostics_only",
             "private_knowledge_graph_api": "implemented_schema_migration_required",
-            "specialist_review_pipeline": "implemented_deterministic_single_model",
-            "independent_parallel_model_agents": "not_implemented",
+            "specialist_review_pipeline": "implemented_deterministic_diagnostics",
+            "multi_call_specialist_research": "implemented_opt_in_three_calls_same_model"
+            ,"independent_model_diversity": "not_implemented",
             "entity_identity_resolution": "not_implemented",
             "semantic_knowledge_graph_reasoning": "not_implemented",
             "persistent_user_memory_crud": "implemented_multi_item_user_controlled",
