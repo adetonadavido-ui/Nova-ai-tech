@@ -18,15 +18,22 @@ def sha256(path):
             digest.update(chunk)
     return digest.hexdigest()
 
+@torch.inference_mode()
 def generate(model,tokenizer,config,messages,max_new_tokens,device):
     prompt="".join(f"<|{m['role']}|>\n{m['content'].strip()}\n" for m in messages)+"<|assistant|>\n"
     ids=([tokenizer.token_to_id("<|bos|>")] + tokenizer.encode(prompt))[-config.context_length:]
     x=torch.tensor([ids],dtype=torch.long,device=device)
+    eos_id=tokenizer.token_to_id("<|eos|>")
+    blocked_ids=[tokenizer.token_to_id(token) for token in
+                 ("<|pad|>","<|bos|>","<|unk|>","<|system|>","<|user|>","<|assistant|>")]
+    blocked_ids=[token_id for token_id in blocked_ids if token_id is not None and token_id != eos_id]
     out=[]
     for _ in range(max_new_tokens):
-        logits=model(x[:,-config.context_length:])[:,-1,:]
+        logits=model(x[:,-config.context_length:])[:,-1,:].float()
+        if blocked_ids:
+            logits[:,blocked_ids]=float("-inf")
         nxt=int(torch.argmax(logits,dim=-1).item())
-        if nxt==tokenizer.token_to_id("<|eos|>"): break
+        if nxt==eos_id: break
         out.append(nxt); x=torch.cat([x,torch.tensor([[nxt]],device=device)],dim=1)
     return tokenizer.decode(out).strip()
 
