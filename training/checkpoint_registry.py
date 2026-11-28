@@ -120,6 +120,32 @@ def rollback(args) -> None:
     print(f"Rolled back to {target}.")
 
 
+def export_serving(args) -> None:
+    """Export a minimal serving manifest for the currently approved active adapter."""
+    registry = load_registry(args.registry)
+    active_name = registry.get("active")
+    item = registry["models"].get(active_name) if active_name else None
+    if not item or item.get("status") != "active" or item.get("promotion_human_reviewed") is not True:
+        raise ValueError("No human-reviewed active adapter is available to export.")
+    checkpoint = Path(item["checkpoint_dir"]).resolve()
+    if not checkpoint.is_dir() or not (checkpoint / "adapter_config.json").is_file():
+        raise ValueError("The active adapter checkpoint or adapter_config.json is missing.")
+    manifest = {
+        "schema_version": 1,
+        "name": item["name"],
+        "base_model": item["base_model"],
+        "adapter_path": str(checkpoint),
+        "status": "active",
+        "human_reviewed": True,
+        "exported_at": now(),
+    }
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = args.output.with_name(args.output.name + ".tmp")
+    temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    os.replace(temporary, args.output)
+    print(f"Exported approved serving manifest for {item['name']} to {args.output}")
+
+
 def show(args) -> None:
     registry = load_registry(args.registry)
     print(json.dumps({
@@ -155,6 +181,10 @@ def main() -> None:
     undo.add_argument("--approve", action="store_true")
     undo.add_argument("--human-reviewed", action="store_true")
     undo.set_defaults(func=rollback)
+
+    export = commands.add_parser("export-serving", help="Export the approved active adapter for a GPU inference host.")
+    export.add_argument("--output", type=Path, required=True)
+    export.set_defaults(func=export_serving)
 
     listing = commands.add_parser("list", help="Show registered model versions.")
     listing.set_defaults(func=show)
