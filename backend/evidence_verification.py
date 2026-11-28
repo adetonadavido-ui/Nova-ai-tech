@@ -45,7 +45,7 @@ def _sentences(answer: str) -> list[str]:
         line = line.strip()
         if not line or line.startswith("#") or line.startswith("|"):
             continue
-        for sentence in re.split(r"(?<=[.!?])\\s+(?!\\[E\\d+\\])(?=[A-Z0-9])|(?<=\\])\\s+(?=[A-Z0-9])", line):
+        for sentence in re.split(r"(?<=[.!?])\s+(?!\[E\d+\])(?=[A-Z0-9])|(?<=\])\s+(?=[A-Z0-9])", line):
             sentence = sentence.strip(" •-*\t")
             if len(_terms(CITATION.sub("", sentence))) >= 4:
                 output.append(sentence[:1200])
