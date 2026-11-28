@@ -8,6 +8,7 @@ import argparse
 import json
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,17 +128,42 @@ def main() -> int:
         return 0
 
     args.output_dir.resolve().mkdir(parents=True, exist_ok=True)
+    run_manifest = args.output_dir.resolve() / "pipeline-run-manifest.json"
+    run_record = {"controller": "nova-training-orchestrator-v1", "status": "running",
+                  "started_at": datetime.now(timezone.utc).isoformat(),
+                  "stages": [{"name": name, "command": cmd, "status": "pending"} for name, cmd in plan]}
+    def save_manifest():
+        run_manifest.write_text(json.dumps(run_record, indent=2) + "\\n", encoding="utf-8")
+    save_manifest()
     for index, (name, cmd) in enumerate(plan, 1):
+        run_record["stages"][index-1]["status"] = "running"
+        run_record["stages"][index-1]["started_at"] = datetime.now(timezone.utc).isoformat()
+        save_manifest()
         print(f"\n[{index}/{len(plan)}] START {name}", flush=True)
         result = subprocess.run(cmd, cwd=ROOT, check=False)
         if result.returncode != 0:
+            run_record["stages"][index-1]["status"] = "failed"
+            run_record["stages"][index-1]["return_code"] = result.returncode
+            run_record["status"] = "failed"
+            run_record["failed_stage"] = name
+            run_record["finished_at"] = datetime.now(timezone.utc).isoformat()
+            save_manifest()
             print(json.dumps({"status": "stopped", "failed_stage": name,
                               "return_code": result.returncode,
-                              "completed_stages": [entry[0] for entry in plan[:index-1]]}, indent=2))
+                              "completed_stages": [entry["name"] for entry in run_record["stages"] if entry["status"] == "completed"],
+                              "manifest": str(run_manifest)}, indent=2))
             return result.returncode or 1
+        run_record["stages"][index-1]["status"] = "completed"
+        run_record["stages"][index-1]["return_code"] = 0
+        run_record["stages"][index-1]["finished_at"] = datetime.now(timezone.utc).isoformat()
+        save_manifest()
         print(f"[{index}/{len(plan)}] PASS {name}", flush=True)
+    run_record["status"] = "commands_completed"
+    run_record["finished_at"] = datetime.now(timezone.utc).isoformat()
+    save_manifest()
     print(json.dumps({"status": "pipeline_commands_completed",
                       "completed_stages": [name for name, _ in plan],
+                      "manifest": str(run_manifest),
                       "note": "This records successful process exit codes, not model quality or production readiness."}, indent=2))
     return 0
 
