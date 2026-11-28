@@ -171,3 +171,25 @@ contradictions or determine which entry is current.
 Focused tests:
 
     python -m unittest discover -s backend -p "test_memory_intelligence.py"
+
+
+## NOVA v2.0 — Unified Reliability and Diagnostics
+
+NOVA exposes `GET /api/system/diagnostics`, a safe aggregate of the chat runtime,
+shared retrieval, optional private knowledge, semantic search, and NOVA-Scratch
+checkpoint availability. The response separates required chat dependencies from
+optional capabilities. Missing private-library or scratch-checkpoint components
+do not falsely mark hosted chat unavailable.
+
+The endpoint reports only component statuses, bounded descriptions, build
+identifier and explicit security disclosure flags. It does not return provider
+URLs, credentials, provider response bodies, or private user records. The
+`/api/health` response also reports the NOVA platform milestone version 2.0.
+
+A `ready` model-list probe is still not an end-to-end chat guarantee. This
+diagnostic is an operational snapshot, not a model-quality or production
+security certification.
+
+Focused tests:
+
+    python -m unittest discover -s backend -p "test_system_reliability.py"
