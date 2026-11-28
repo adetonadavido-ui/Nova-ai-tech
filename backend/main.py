@@ -22,7 +22,7 @@ from context_manager import select_recent_messages
 from research_orchestrator import build_plan, make_evidence_ledger, build_assumption_ledger, build_synthesis_instructions, evaluation_record
 from evaluation_store import persist_evaluation, list_evaluations, save_evaluation_feedback
 from tool_executor import execute_selected_tools
-from research_synthesis import build_research_analysis, build_research_prompt, audit_answer_citations
+from research_synthesis import build_research_analysis, build_research_prompt, audit_answer_citations, attach_multi_stage_research
 from model_registry import list_open_models, default_open_model, get_open_model
 
 
@@ -300,6 +300,13 @@ async def chat(payload: ChatRequest, request: Request):
             memory_context = memory_rows[0]["summary"].strip()
     evidence = make_evidence_ledger(sources)
     research = build_research_analysis(sources, evidence)
+    multi_stage = next(
+        (item.get("research_batches") for item in tool_audit if item.get("tool_id") == "web_search"),
+        {},
+    )
+    research = attach_multi_stage_research(research, multi_stage)
+    if multi_stage:
+        plan["research_batches"] = multi_stage
     plan["assumption_ledger"] = build_assumption_ledger(latest_question, plan, evidence)
     system_prompt = build_system_prompt(payload.mode, MODES[payload.mode])
     system_prompt += "\n\n" + build_synthesis_instructions(plan, evidence)
