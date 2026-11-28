@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from checkpoint_registry import register_checkpoint, load_registry, verify_record, recover_latest
+from checkpoint_artifact_registry import register_checkpoint, load_registry, verify_record, recover_latest
 
 class CheckpointRegistryTests(unittest.TestCase):
     def test_register_verify_and_recover_latest(self):
