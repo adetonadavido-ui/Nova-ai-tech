@@ -50,8 +50,8 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--max-new-tokens",type=int,default=48)
     p.add_argument("--device",choices=["cpu","cuda","mps"],default="cpu")
-    a=p.parse_args()
     p.add_argument("--min-new-tokens",type=int,default=4)
+    a=p.parse_args()
     if a.max_new_tokens<1 or a.min_new_tokens<0 or a.min_new_tokens>a.max_new_tokens:
         raise SystemExit("Require 0 <= min-new-tokens <= max-new-tokens and max-new-tokens positive.")
     device=torch.device(a.device)
