@@ -61,3 +61,21 @@ A complete scorecard is not a model release approval. Release still requires
 the separate human review, privacy/memorisation checks, model card, rollback
 plan, and release gate. No benchmark data is generated or approved by this
 tool.
+
+## Compare two model versions
+
+To compare two checkpoints, evaluate both against the exact same held-out
+JSONL file (the evaluator records its SHA-256 in each report), then run:
+
+```bash
+python training/compare_evaluations.py \
+  --baseline training/runs/baseline/evaluation.json \
+  --candidate training/runs/candidate/evaluation.json \
+  --output training/runs/model-evaluation-comparison.json
+```
+
+The comparison refuses different test-file hashes, missing/extra case IDs, or
+category mismatches. It reports per-category descriptive metric changes and
+exact-match improvements/regressions. This is not a statistical significance
+test; review the actual prediction changes and use multiple independently
+authored test sets before drawing conclusions.
