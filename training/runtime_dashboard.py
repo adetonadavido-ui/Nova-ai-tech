@@ -40,6 +40,8 @@ def build(run_dir: Path) -> dict:
     cross_comparison = json.loads(cross_path.read_text(encoding="utf-8")) if cross_path.is_file() else None
     regression_path = root / "training-regression-report.json"
     regression_report = json.loads(regression_path.read_text(encoding="utf-8")) if regression_path.is_file() else None
+    quality_path = root / "model-quality-intelligence.json"
+    quality_report = json.loads(quality_path.read_text(encoding="utf-8")) if quality_path.is_file() else None
     metrics = [event for event in events if event.get("event") == "evaluation"]
     return {
         "dashboard": "nova-local-run-dashboard-v2",
@@ -53,6 +55,7 @@ def build(run_dir: Path) -> dict:
         "tokenizer_comparison": tokenizer_comparison,
         "cross_tokenizer_comparison": cross_comparison,
         "training_regression": regression_report,
+        "model_quality_intelligence": quality_report,
         "status": "telemetry_found" if events else "no_telemetry_found",
         "limitations": [
             "The report contains recorded data only; missing events do not prove a stage did not run.",
@@ -111,6 +114,16 @@ def render(report: dict) -> str:
                 item.get("fit_seconds"))) + "</tr>")
     if not tokenizer_rows:
         tokenizer_rows.append('<tr><td colspan="6">No tokenizer benchmark recorded yet.</td></tr>')
+    quality = report.get("model_quality_intelligence") or {}
+    quality_rows = []
+    for group in quality.get("comparable_test_groups", []):
+        for item in group.get("history", []):
+            metrics = item.get("metrics", {})
+            quality_rows.append("<tr>" + "".join(f"<td>{html.escape(str(value))}</td>" for value in (
+                item.get("path"), metrics.get("nonempty_rate"), metrics.get("exact_match_rate"),
+                metrics.get("keyword_hit_rate"), ", ".join(item.get("warnings", [])) or "none")) + "</tr>")
+    if not quality_rows:
+        quality_rows.append('<tr><td colspan="5">No comparable evaluation history recorded.</td></tr>')
     regression = report.get("training_regression") or {}
     warning_rows = []
     for warning in regression.get("warnings", []):
@@ -143,6 +156,7 @@ code{font-size:12px;overflow-wrap:anywhere}li{margin:12px 0}.muted{color:#596579
 <tbody>""" + "".join(rows) + """</tbody></table>
 <h2>Training regression monitor</h2><p>Status: """ + html.escape(str(regression.get("status", "not_run"))) + """</p>
 <p>Evaluations analysed: """ + html.escape(str(regression.get("evaluation_count", 0))) + """</p><ul>""" + "".join(warning_rows) + """</ul>
+<h2>Model quality intelligence</h2><p>Status: """ + html.escape(str(quality.get("status", "not_run"))) + """ · reports: """ + html.escape(str(quality.get("evaluation_report_count", 0))) + """</p><table><thead><tr><th>Evaluation report</th><th>Non-empty rate</th><th>Exact-match rate</th><th>Keyword-hit rate</th><th>Regression signals</th></tr></thead><tbody>""" + "".join(quality_rows) + """</tbody></table>
 <h2>Model lineage</h2><table><thead><tr><th>Stage</th><th>Version</th><th>Tokenizer</th><th>Validation loss</th><th>Release status</th></tr></thead>
 <tbody>""" + "".join(lineage_rows) + """</tbody></table>
 <h2>Comparable version groups</h2><ul>""" + "".join(groups) + """</ul>
