@@ -1,0 +1,73 @@
+# NOVA-Scratch reproducible training and assistant adaptation
+
+## Pipeline stages
+
+1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on the approved corpus.
+2. **Dataset validation:** `prepare_sft_dataset.py` validates SFT JSONL structure, provenance fields, approvals, unique IDs, and split isolation.
+3. **Instruction tuning:** `finetune_instructions.py` starts from a NOVA-Scratch checkpoint and trains only assistant answer tokens. It reads train and validation files only.
+4. **Held-out evaluation:** `evaluate_nova.py` reads the test split after training and writes predictions plus simple diagnostic metrics.
+
+## Reproducibility rules
+
+- Keep immutable, versioned corpus and dataset files.
+- Preserve the exact base checkpoint, tokenizer, command-line arguments, seed, software versions and dataset SHA-256 hashes.
+- Use the same PyTorch version and device type when reproducing a run. Some GPU kernels can still differ across hardware/software.
+- Keep train, validation and test records in separate files. Never pass the test file to the SFT trainer.
+- The trainer rejects unapproved records and overlapping record IDs.
+- Keep run output directories empty and versioned; do not overwrite old checkpoints.
+
+## Dataset record for SFT
+
+One JSON object per line:
+
+```json
+{"id":"example-0001","messages":[{"role":"user","content":"Explain a prime number."},{"role":"assistant","content":"A prime number is an integer greater than 1 with exactly two positive factors: 1 and itself."}],"source":"Original NOVA project-authored example","license":"Original project content; permission for NOVA research use recorded","consent":true,"review_status":"approved"}
+```
+
+Only use `review_status: approved` after a human has checked the answer, rights, safety and quality. Do not train on the template or on unreviewed generated answers. The assistant must have at least one answer in each training example. The model's current tokenizer is word-level; unknown words become the unknown token, so monitor vocabulary coverage.
+
+## Test record
+
+Test messages contain prompts only, never the expected assistant answer:
+
+```json
+{"id":"test-0001","category":"basic-knowledge","messages":[{"role":"user","content":"What is a prime number?"}],"reference_answer":"A prime number is an integer greater than 1 with exactly two positive factors, 1 and itself.","expected_contains":["integer","two","factors"],"source":"Original NOVA evaluation prompt","license":"Original project content; permission for NOVA evaluation use recorded","consent":true,"review_status":"approved"}
+```
+
+Test references are only for comparison after generation. They are never input to the trainer.
+
+## Commands
+
+Install the research dependencies:
+
+```bash
+pip install -r training/requirements-scratch.txt
+```
+
+Run pretraining with explicit settings and a fresh output directory:
+
+```bash
+python training/pretrain_from_scratch.py --device cpu --context 64 --width 32 --layers 1 --heads 2 --batch-size 2 --steps 40 --seed 42 --output training/runs/pretrain-v0.0.4
+```
+
+Validate the three SFT splits:
+
+```bash
+python training/prepare_sft_dataset.py --train data/sft/train.jsonl --validation data/sft/validation.jsonl --test data/sft/test.jsonl --output data/sft/dataset-manifest.json
+```
+
+Run instruction tuning:
+
+```bash
+python training/finetune_instructions.py --base-checkpoint training/runs/pretrain-v0.0.4/best.pt --train data/sft/train.jsonl --validation data/sft/validation.jsonl --output training/runs/sft-v0.0.1 --device cpu --steps 100 --seed 42
+```
+
+Evaluate only after training:
+
+```bash
+python training/evaluate_nova.py --checkpoint training/runs/sft-v0.0.1/best.pt --test data/sft/test.jsonl --output training/runs/sft-v0.0.1/evaluation.json --device cpu
+```
+
+## Interpretation and release gates
+
+The current model is a tiny research Transformer. SFT cannot compensate for an extremely small pretraining corpus or vocabulary. A lower validation loss does not establish helpfulness, truthfulness, safety, robustness, or general intelligence. Keyword and exact-match rates are diagnostic only; manually review generated answers and use a broader independently authored benchmark before any deployment. Do not connect this research checkpoint to production until evaluation, security, privacy, safety and rollback reviews pass.
