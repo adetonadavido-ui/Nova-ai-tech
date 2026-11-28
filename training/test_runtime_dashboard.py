@@ -25,11 +25,20 @@ class RuntimeDashboardTests(unittest.TestCase):
                 '{"stage":"scratch_pretraining","model_version":"0.1","tokenizer_type":"bpe","best_validation_loss":1.2,"release_status":"research"}\n',
                 encoding="utf-8")
             (root / "model-comparison.json").write_text(json.dumps({"groups": []}))
+            (root / "tokenizer-comparison.json").write_text(json.dumps({
+                "word_tokenizer": {"vocab_size": 500, "fit_seconds": 0.2,
+                    "validation": {"token_count_per_pass": 90, "tokens_per_second_median": 120.0, "unknown_rate": 0.01}},
+                "byte_bpe_tokenizer": {"vocab_size": 500, "fit_seconds": 0.3,
+                    "validation": {"token_count_per_pass": 75, "tokens_per_second_median": 100.0, "unknown_rate": 0.0}}
+            }))
             report = build(root)
             self.assertEqual(len(report["evaluation_history"]), 1)
             self.assertEqual(len(report["lineage_records"]), 1)
             self.assertEqual(len(report["artifacts"]["best.pt"]), 1)
             self.assertIn("Model lineage", render(report))
+            self.assertIsNotNone(report["tokenizer_comparison"])
+            self.assertIn("Tokenizer benchmark", render(report))
+            self.assertIn("120.0", render(report))
 
 if __name__ == "__main__":
     unittest.main()
