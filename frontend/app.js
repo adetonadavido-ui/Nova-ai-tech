@@ -970,6 +970,32 @@ function renderResponseInsights(messageElement, data) {
   const multi=research.multi_stage||{}, batches=Array.isArray(multi.question_batches)?multi.question_batches:[], unresolved=Array.isArray(multi.unresolved_questions)?multi.unresolved_questions:[];
   if(batches.length){const detail=makeElement("details","nova-insight-section");detail.append(makeElement("summary","","Research rounds and question coverage ("+batches.length+" searches)"));const list=makeElement("div","nova-assumption-list");batches.forEach(batch=>{const item=makeElement("article","nova-assumption-item");item.append(makeElement("strong","",(batch.stage==="follow_up"?"Follow-up · ":"Question · ")+(batch.question_id||"Research question")),makeElement("p","",batch.question||batch.search_query||"Research query"),makeElement("small","",(batch.result_count||0)+" results · "+(batch.status||"completed")));list.append(item);});detail.append(list);if(multi.follow_up_attempts&&multi.follow_up_attempts.length)detail.append(makeElement("p","nova-muted",multi.follow_up_attempts.length+" targeted follow-up search(es) attempted."));if(unresolved.length){const gaps=makeElement("div","nova-assumption-list");unresolved.forEach(gap=>{const item=makeElement("article","nova-assumption-item");item.append(makeElement("strong","","Unresolved · "+(gap.question_id||"Question")),makeElement("p","",gap.question||""),makeElement("small","",gap.note||""));gaps.append(item);});detail.append(gaps);}if(multi.search_budget)detail.append(makeElement("small","nova-muted","Bounded search budget: "+multi.search_budget.actual_searches+" / "+(multi.search_budget.max_initial_questions+(multi.search_budget.max_primary_source_searches||0)+multi.search_budget.max_follow_up_searches)+" maximum searches."));panel.append(detail);}
   if(research.cross_batch_comparison){const comparison=research.cross_batch_comparison,detail=makeElement("details","nova-insight-section");detail.append(makeElement("summary","","Cross-batch comparison"));const list=makeElement("div","nova-assumption-list");(comparison.batches||[]).forEach(batch=>{const item=makeElement("article","nova-assumption-item");item.append(makeElement("strong","",batch.question_id||"Research question"),makeElement("small","",(batch.evidence_count||0)+" evidence items · "+((batch.domains||[]).length)+" distinct domains"));list.append(item);});detail.append(list);if(comparison.shared_sources&&comparison.shared_sources.length)detail.append(makeElement("p","nova-muted",comparison.shared_sources.length+" source overlap(s) appeared in more than one batch; repeated sources are not independent corroboration."));if(comparison.note)detail.append(makeElement("small","nova-muted",comparison.note));panel.append(detail);}
+  if(research.multi_agent_research){
+    const review=research.multi_agent_research;
+    const detail=makeElement("details","nova-insight-section");
+    const state=review.status==="completed"?"3 specialist calls completed":review.status==="disabled_by_default"?"Disabled by default":review.status==="partial"?"Partial specialist results":review.status==="unavailable"?"Specialist service unavailable":"Not run";
+    detail.append(makeElement("summary","","Specialist research · "+state));
+    if(review.status==="disabled_by_default"){
+      detail.append(makeElement("p","nova-muted","Optional extra model calls are disabled. No additional provider requests were made."));
+    } else {
+      detail.append(makeElement("p","nova-metric-line",(review.specialist_count||0)+" / "+(review.requested_specialist_count||3)+" completed · "+(review.additional_provider_calls||0)+" additional requests"));
+      if(review.disagreement_detected)detail.append(makeElement("p","nova-metric-line","Disagreement detected — human review required."));
+      if(review.unanimous_verdict)detail.append(makeElement("p","nova-metric-line","Unanimous preliminary verdict: "+review.unanimous_verdict));
+      const list=makeElement("div","nova-assumption-list");
+      (Array.isArray(review.specialists)?review.specialists:[]).forEach(specialist=>{
+        const item=makeElement("article","nova-assumption-item");
+        item.append(makeElement("strong","",(specialist.role||"Specialist").replaceAll("_"," ")));
+        if(specialist.verdict)item.append(makeElement("small","", "Verdict: "+specialist.verdict));
+        if(specialist.review)item.append(makeElement("p","",specialist.review));
+        if(specialist.failure)item.append(makeElement("small","nova-muted","Review unavailable: "+specialist.failure));
+        list.append(item);
+      });
+      detail.append(list);
+      detail.append(makeElement("small","nova-muted","Separate calls to the same configured model; not independent model diversity or proof of truth. The answer is not automatically rewritten."));
+      if(review.human_review_required)detail.append(makeElement("p","nova-metric-line","Check the evidence and resolve disagreements before relying on this review."));
+    }
+    panel.append(detail);
+  }
   if(research.confidence_assessment){const confidence=research.confidence_assessment;const detail=makeElement("details","nova-insight-section");detail.append(makeElement("summary","","Research confidence: "+(confidence.level||"limited")));const list=makeElement("ul","nova-task-list");(confidence.basis||[]).forEach(note=>list.append(makeElement("li","nova-task-item",note)));(confidence.limitations||[]).forEach(note=>list.append(makeElement("li","nova-task-item",note)));detail.append(list);panel.append(detail);}
   if(assumptions.length){const detail=makeElement("details","nova-insight-section");detail.append(makeElement("summary","","Assumptions & limits ("+assumptions.length+")"));const list=makeElement("div","nova-assumption-list");assumptions.forEach(row=>{const item=makeElement("article","nova-assumption-item");item.append(makeElement("strong","",row.status||"Note"),makeElement("p","",row.statement||""));if(row.basis)item.append(makeElement("small","",row.basis));list.append(item);});detail.append(list);panel.append(detail);}
   panel.append(makeElement("p","nova-metric-line",[(evaluation.planned_task_count||tasks.length)+" tasks",(evaluation.workstream_count||0)+" roles",(evaluation.evidence_count||evidence.length)+" evidence items",(evaluation.assumption_count||assumptions.length)+" limits"].join(" · ")));
