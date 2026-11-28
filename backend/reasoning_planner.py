@@ -106,7 +106,7 @@ def audit_visible_result(question: str, answer: str, plan: dict) -> dict:
         "check_count": len(checks),
         "failed_check_count": sum(row["status"] == "failed" for row in checks),
         "limitations": [
-            "These checks inspect visible structure, not private reasoning or semantic correctness.",
+            "These checks inspect visible structure only; they are not proof of relevance, completeness, private reasoning, or semantic correctness.",
             "Question-term overlap and numeric-character checks are weak diagnostics.",
             "A generated response does not prove that every planned step was completed.",
         ],
