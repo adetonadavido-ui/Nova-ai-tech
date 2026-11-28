@@ -74,6 +74,16 @@ class DatasetValidationTests(unittest.TestCase):
                                 [self.record("va1", prompt="Explain inertia.")],
                                 [self.record("te1", False, prompt="What is gravity?")])
 
+    def test_flags_near_duplicate_prompts_for_human_review(self):
+        result = self.run_validation(
+            [self.record("tr1", prompt="Explain the basic principles of gravity.")],
+            [self.record("va1", prompt="Explain the basic principles of gravity clearly.")],
+            [self.record("te1", False, prompt="What is inertia?")],
+        )
+        self.assertTrue(result["near_duplicate_prompt_candidates"])
+        self.assertEqual(result["near_duplicate_prompt_candidates"][0]["review_status"],
+                         "pending_human_review")
+
     def test_flags_identical_answers_across_splits(self):
         result = self.run_validation(
             [self.record("tr1", answer="It is a force.")],
