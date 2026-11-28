@@ -29,7 +29,7 @@ if [[ -n "${NOVA_LORA_RELEASE_MANIFEST:-}" ]]; then
   fi
   ADAPTER_INFO="$(python /opt/nova/validate_adapter_release.py "${NOVA_LORA_RELEASE_MANIFEST}" "${NOVA_OPEN_MODEL_ID}")"
   IFS='|' read -r ADAPTER_NAME ADAPTER_PATH <<< "${ADAPTER_INFO}"
-  VLLM_ARGS+=(--enable-lora --lora-modules "${ADAPTER_NAME}=${ADAPTER_PATH}")
+  VLLM_ARGS+=(--enable-lora --max-lora-rank 16 --lora-modules "${ADAPTER_NAME}=${ADAPTER_PATH}")
 fi
 
 exec vllm serve "${VLLM_ARGS[@]}"
