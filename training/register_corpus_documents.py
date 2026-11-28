@@ -66,7 +66,7 @@ def main():
     args = parser.parse_args()
     updated, added = load_and_validate(args.import_dir, args.manifest)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"candidate_manifest": str(args.output),
                       "existing_documents": updated["document_count"] - len(added),
                       "new_documents": len(added), "total_documents": updated["document_count"],
