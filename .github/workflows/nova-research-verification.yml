@@ -148,6 +148,8 @@ jobs:
               "results": results,
           }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           print(out.read_text(encoding="utf-8"))
+          if sum(item["suspected_collapse"] for item in results):
+              raise SystemExit("Inference collapse gate failed: one or more outputs are highly repetitive or degenerate.")
           PY
 
       - name: Upload audit, training, checkpoint and inference artifacts
