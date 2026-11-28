@@ -77,6 +77,16 @@ def build_plan(query: str, use_knowledge: bool = False) -> dict:
             ),
         })
 
+    assignments = [
+        {"role": "planner", "task_ids": ["task-1"], "responsibility": "Clarify the goal and constraints."},
+        {"role": "decomposer", "task_ids": ["task-2"], "responsibility": "Organise the request into manageable work packages."},
+        {"role": "source_selector", "task_ids": ["task-3"], "responsibility": "Choose relevant connected sources and flag unavailable tools."},
+        {"role": "evidence_auditor", "task_ids": ["task-4"], "responsibility": "Track retrieved evidence and mark unsupported claims."},
+        {"role": "synthesizer", "task_ids": ["task-5"], "responsibility": "Combine findings into one answer."},
+        {"role": "reviewer", "task_ids": ["task-6"], "responsibility": "Check completeness, uncertainty and safety."},
+    ] if complex_request else [
+        {"role": "answerer", "task_ids": ["task-1"], "responsibility": "Answer directly and check accuracy."}
+    ]
     assumptions = [
         "Only sources and tools marked as executed may be presented as consulted.",
         "Any missing dates, constraints or evidence must be stated as uncertainty rather than silently guessed.",
@@ -85,6 +95,8 @@ def build_plan(query: str, use_knowledge: bool = False) -> dict:
         "plan_id": str(uuid4()),
         "complexity": "multi_step" if complex_request else "direct",
         "tasks": tasks[:TASK_LIMIT],
+        "assignments": assignments,
+        "execution_mode": "single_model_sequential_roles",
         "tool_plan": selected,
         "assumptions_and_limits": assumptions,
         "execution_policy": "Plan tools first; record evidence only after a successful retrieval; never invent tool results.",
@@ -130,6 +142,7 @@ def evaluation_record(plan: dict, ledger: list[dict], answer: str, model: str) -
         "complexity": plan["complexity"],
         "planned_task_count": len(plan["tasks"]),
         "planned_tool_count": len(plan["tool_plan"]),
+        "workstream_count": len(plan["assignments"]),
         "connected_tool_count": sum(item["execution"] == "available" for item in plan["tool_plan"]),
         "evidence_count": len(ledger),
         "retrieved_evidence_count": sum(item["status"] == "retrieved" for item in ledger),
