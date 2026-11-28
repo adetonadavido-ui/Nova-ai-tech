@@ -22,6 +22,7 @@ from nova_transformer import NOVATransformer, NOVATransformerConfig
 from nova_tokenizer import NOVATokenizer
 from nova_bpe_tokenizer import NOVABPETokenizer
 from compute_engine import select_device
+from runtime_telemetry import emit_event, verify_artifacts
 
 
 def load_manifest(path: Path, root: Path):
@@ -350,6 +351,7 @@ def main():
                    "validation_loss": round(val, 5)}
             history.append(row)
             print(json.dumps(row), flush=True)
+            emit_event(args.output, "scratch_pretraining", "evaluation", **row)
             improved = val < best
             if improved:
                 best = val
@@ -362,6 +364,8 @@ def main():
                     args.output / "best.pt", model, optimizer, scaler, config,
                     "tokenizer.json", step, best, args, corpus_fingerprint,
                 )
+            emit_event(args.output, "scratch_pretraining", "checkpoint_saved", step=step,
+                       best_validation_loss=best, artifacts=verify_artifacts(args.output))
 
     manifest = {
         "model_name": "NOVA-Scratch",
@@ -405,6 +409,9 @@ def main():
     (args.output / "training_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
+    manifest["artifacts"] = verify_artifacts(args.output)
+    emit_event(args.output, "scratch_pretraining", "run_completed", step=args.steps,
+               best_validation_loss=best, artifacts=manifest["artifacts"])
     (args.output / "corpus_provenance.json").write_text(
         json.dumps({"train": train_meta, "validation": validation_meta}, indent=2) + "\n",
         encoding="utf-8",
