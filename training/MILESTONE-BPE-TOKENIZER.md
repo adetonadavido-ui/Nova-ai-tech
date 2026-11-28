@@ -24,3 +24,11 @@ Byte fallback prevents unknown-token loss for valid UTF-8 text. It does not make
 a small randomly initialised model knowledgeable, instruction-following, safe,
 or production-ready. The existing expanded corpus is still a small research
 seed. No new checkpoint, SFT run, or live model activation is claimed here.
+
+
+## Pipeline compatibility extension
+
+The instruction fine-tuner and held-out evaluator now load either supported
+tokenizer format. SFT checkpoints record the tokenizer type so the local
+inference server can reject a mismatched tokenizer/checkpoint pair. This is
+source-level integration; execution and model training remain pending.
