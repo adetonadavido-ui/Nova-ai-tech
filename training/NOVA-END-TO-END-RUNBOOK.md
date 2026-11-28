@@ -17,7 +17,21 @@ NOVA-Scratch **research demo**. It does not promise production readiness.
 The release gate requires at least 10 reviewed held-out examples. The project does not contain an approved SFT train/validation/test dataset.
 Do not invent consent or mark unreviewed material approved.
 
-## B. Install and inspect
+## B. Verify the source before training
+
+From the repository root, run the training and inference unit-test suites:
+
+```bash
+python -m unittest discover -s training -p "test_*.py"
+python -m unittest discover -s inference -p "test_*.py"
+```
+
+A passing test suite checks the implemented software paths; it does not prove
+that a model has learned useful behaviour or is safe to deploy. Record the
+Python version and test output with the run notes. If a test fails, stop and
+fix it before starting a training run.
+
+## C. Install and inspect
 
 From the repository root:
 
@@ -32,7 +46,7 @@ python training/training_orchestrator.py
 The last command is a dry run. Review the printed stages and paths. It does not
 train until \`--execute\` is supplied.
 
-## C. Run a small CPU research experiment
+## D. Run a small CPU research experiment
 
 Use a reviewed held-out test file at the path shown below:
 
@@ -51,7 +65,7 @@ python training/training_orchestrator.py \\
 This creates a random-initialized, small research model. It is not equivalent
 to a pretrained general-purpose assistant. CPU runtime may be slow.
 
-## D. Human review and research-demo gate
+## E. Human review and research-demo gate
 
 After the run completes, inspect every row in
 \`training/runs/nova-first-research/evaluation.json\`. Copy
@@ -81,7 +95,7 @@ python training/package_for_serving.py \\
 A failed gate blocks packaging. The gate is research-demo-only and cannot
 approve production.
 
-## E. Build and start the local CPU inference service
+## F. Build and start the local CPU inference service
 
 \`\`\`bash
 docker build -f inference/Dockerfile.scratch -t nova-scratch-inference .
@@ -97,7 +111,7 @@ committing a real key. Check \`GET /ready\`, then authenticate to
 \`GET /v1/models\` and send a small chat request to
 \`POST /v1/chat/completions\`. Check the generated output manually.
 
-## F. Connect NOVA-Core only after the checks above
+## G. Connect NOVA-Core only after the checks above
 
 Only after the local inference service is reachable and has passed your
 review, configure NOVA-Core's server-side settings:
@@ -113,7 +127,7 @@ without HTTPS, authentication and network controls. Keep the existing hosted
 backend selection until the local service has passed these checks. Do not
 paste secrets into source code, GitHub files, or chat.
 
-## G. Explicitly not completed by source commits
+## H. Explicitly not completed by source commits
 
 The GitHub contents integration can commit source files but cannot execute
 Python, train weights, run Docker, generate a real human review, or prove the
