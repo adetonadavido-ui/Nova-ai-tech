@@ -157,3 +157,19 @@ The shared knowledge seed now also includes:
 The public `POST /api/knowledge/core/search` endpoint searches only the shared reference collection and does not require a user login. The authenticated `POST /api/knowledge/search` endpoint continues to search the signed-in user's private library plus shared core knowledge. Chat retrieval can use the shared collection without a login; private documents are included only after authentication.
 
 The `GET /api/knowledge/status` response now reports whether the shared collection is ready and how many passages it contains. The count is computed from the Markdown seed files at runtime.
+
+
+## Serving an approved adapter
+
+The inference template now supports one approval-gated PEFT LoRA adapter. After a real training run and human evaluation, register and promote the adapter as described above. Then export the currently active release:
+
+```bash
+python training/checkpoint_registry.py export-serving \
+  --output ./release/active-adapter.json
+```
+
+Mount both the exported JSON manifest and adapter checkpoint into the separate GPU inference container. Set `NOVA_LORA_RELEASE_MANIFEST` to the manifest path and set `NOVA_OPEN_MODEL_ID` to the exact base model used during training. The startup validator checks the explicit active/reviewed state, exact base model, checkpoint files, PEFT LoRA type and rank limit. Invalid or mismatched releases prevent startup.
+
+For the current training defaults, use `Qwen/Qwen3-4B-Instruct-2507` as the inference base model, not the unrelated 27B default. vLLM exposes the adapter using its registered name; configure `NOVA_LOCAL_MODEL_NAME` in the NOVA API service to that exact name. Keep the hosted model selected until the GPU endpoint is deployed, authenticated, reachable and verified.
+
+This is integration code only. No adapter exists yet, no GPU service has been provisioned, and no live model has been switched. The vLLM serving syntax is documented in its [LoRA guide](https://docs.vllm.ai/en/stable/features/lora/) and [serve CLI reference](https://docs.vllm.ai/en/stable/cli/serve/).
