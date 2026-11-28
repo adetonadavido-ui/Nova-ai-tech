@@ -7,5 +7,25 @@
   "background_color": "#090d18",
   "theme_color": "#090d18",
   "orientation": "any",
-  "icons": []
+  "icons": [
+    {
+      "src": "assets/nova-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "scope": "./",
+  "shortcuts": [
+    {
+      "name": "New chat",
+      "short_name": "New chat",
+      "url": "./?view=chat"
+    },
+    {
+      "name": "Knowledge library",
+      "short_name": "Library",
+      "url": "./?view=library"
+    }
+  ]
 }

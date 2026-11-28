@@ -17,6 +17,8 @@ let toastTimer;
 const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");
 let selectedModel = "";
 let selectedMode = "general";
+let installPromptEvent = null;
+const scheduleDrafts = [];
 
 function toast(message) {
   const el = $("#toast");
@@ -283,3 +285,105 @@ async function refreshKnowledgeStatus() {
   }
 }
 refreshKnowledgeStatus();
+
+
+/* Integration catalogue: detail-only until the secure provider is configured. */
+const integrationDescriptions = {
+  "Web research": "Would let NOVA search public websites and return source links. It will not access private accounts or browse as you without separate permission.",
+  "Knowledge base": "Would let you upload documents into your own private library. Each user's files must be protected by account authentication and row-level security.",
+  "Code workspace": "Would let NOVA read selected repositories and help with code. Repository access must be limited to the repositories you approve.",
+  "File tools": "Would let NOVA extract text from supported files you choose to upload. Files are not uploaded in this preview.",
+  "Calendar": "Would let NOVA create or read calendar events only after you authorise the calendar provider and choose the permissions.",
+  "Voice & vision": "Would enable supported speech and image workflows. Microphone, camera and image access must always be initiated by you."
+};
+$$("[data-integration]").forEach(button => button.addEventListener("click", () => {
+  const name = button.dataset.integration;
+  $("#integrationTitle").textContent = name;
+  $("#integrationDescription").textContent = integrationDescriptions[name] || "This integration is planned.";
+  $("#integrationDialog").showModal();
+}));
+
+/* Schedule builder saves local drafts only; it does not run background jobs. */
+const scheduleForm = $("#scheduleForm");
+if (scheduleForm) {
+  $("#scheduleTimezone").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "Device time zone";
+  const dateField = $("#scheduleAt");
+  const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+  dateField.min = localNow.toISOString().slice(0,16);
+  scheduleForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const title = $("#scheduleTitle").value.trim();
+    const at = $("#scheduleAt").value;
+    const repeat = $("#scheduleRepeat").value;
+    if (!title || !at) return;
+    scheduleDrafts.push({title, at, repeat});
+    renderScheduleDrafts();
+    scheduleForm.reset();
+    dateField.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    toast("Schedule draft saved on this device. It will not run automatically yet.");
+  });
+}
+function renderScheduleDrafts() {
+  const target = $("#scheduleDrafts");
+  if (!target) return;
+  target.replaceChildren();
+  if (!scheduleDrafts.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted-note";
+    empty.textContent = "No schedule drafts yet. Drafts are local previews and will not run automatically.";
+    target.append(empty);
+    return;
+  }
+  scheduleDrafts.forEach((draft, index) => {
+    const card = document.createElement("article");
+    card.className = "schedule-draft";
+    const copy = document.createElement("div");
+    const title = document.createElement("b");
+    title.textContent = draft.title;
+    const details = document.createElement("small");
+    details.textContent = new Date(draft.at).toLocaleString() + " · " + draft.repeat + " · draft only";
+    copy.append(title, details);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.setAttribute("aria-label", "Remove schedule draft");
+    remove.addEventListener("click", () => {
+      scheduleDrafts.splice(index, 1);
+      renderScheduleDrafts();
+    });
+    card.append(copy, remove);
+    target.append(card);
+  });
+}
+
+/* Android / desktop PWA install prompt. */
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPromptEvent = event;
+  const button = $("#installApp");
+  if (button) button.hidden = false;
+});
+$("#installApp")?.addEventListener("click", async () => {
+  if (!installPromptEvent) {
+    toast("Open your browser menu and choose Add to Home screen when available.");
+    return;
+  }
+  installPromptEvent.prompt();
+  await installPromptEvent.userChoice;
+  installPromptEvent = null;
+  $("#installApp").hidden = true;
+});
+window.addEventListener("appinstalled", () => {
+  $("#installApp").hidden = true;
+  toast("NOVA has been installed on this device.");
+});
+$("#clearSessionData")?.addEventListener("click", () => {
+  conversation.length = 0;
+  projects.length = 0;
+  scheduleDrafts.length = 0;
+  messages.replaceChildren();
+  $("#projectList")?.replaceChildren();
+  renderScheduleDrafts();
+  welcome.hidden = false;
+  toast("Current demo session cleared.");
+});
