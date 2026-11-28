@@ -70,6 +70,9 @@ def analyze_report(report: dict) -> dict:
                 issues.append("missing_reasoning_steps")
             if missing_final:
                 issues.append("missing_final_answer")
+        difficulty = row.get("difficulty", "unclassified")
+        if difficulty not in {"introductory", "intermediate", "advanced", "unclassified"}:
+            raise ValueError(f"Invalid difficulty for {item_id}.")
         cat = category.strip().lower()
         category_stats[cat]["examples"] += 1
         category_stats[cat]["nonempty"] += int(bool(prediction.strip()))
@@ -89,6 +92,7 @@ def analyze_report(report: dict) -> dict:
                 "id": item_id,
                 "category": cat,
                 "skill_tags": tags,
+                "difficulty": difficulty,
                 "issues": issues,
                 "missing_expected_terms": missing_terms,
                 "missing_reasoning_steps": missing_steps,
