@@ -40,7 +40,7 @@ create policy "Users can update their own NOVA evaluation feedback"
     with check ((select auth.uid()) = owner_id);
 
 -- The Data API now requires explicit grants for newly created public tables.
-revoke all on table public.nova_evaluation_records from anon, public;
+revoke all on table public.nova_evaluation_records from anon, authenticated, public;
 grant select, insert on table public.nova_evaluation_records to authenticated;
 grant update (user_rating, user_feedback) on table public.nova_evaluation_records to authenticated;
 
