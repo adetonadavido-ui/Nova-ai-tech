@@ -263,6 +263,7 @@ def atomic_torch_save(state, path: Path):
 def save_checkpoint(path, model, optimizer, scaler, config, tokenizer_name, step, best, args, corpus_fingerprint, run_fingerprints):
     model = unwrap_model(model)
     state = {
+        "architecture_version": "nova-decoder-v1",
         "model_state_dict": model.state_dict(),
         "optimizer_state_dict": optimizer.state_dict(),
         "scaler_state_dict": scaler.state_dict(),
@@ -581,10 +582,11 @@ def main():
     }
     manifest = {
         "model_name": "NOVA-Scratch",
-        "version": "0.0.5-research",
+        "version": "0.1.0-research",
+        "architecture_version": "nova-decoder-v1",
         "initialisation": "random",
         "tokenizer": {"type": args.tokenizer, "format": "nova-byte-bpe-v1" if args.tokenizer == "bpe" else "nova-word-v1"},
-        "architecture": "decoder-only Transformer",
+        "architecture": "NOVA decoder-only Transformer v1 (causal SDPA, pre-norm residual blocks, GELU MLP, tied embeddings)",
         "parameters": unwrap_model(model).parameter_count(),
         "config": config.to_dict(),
         "token_count": train_count + validation_count,
