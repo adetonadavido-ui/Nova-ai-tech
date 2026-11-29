@@ -23,29 +23,24 @@ Use held-out tests, error analysis and human review.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is model evaluation?
+Teach the basic idea of Model evaluation.
 <|assistant|>
-Evaluation measures performance against defined tasks and populations. Metrics should fit the use case; subgroup analysis can reveal uneven errors. The key is to state the conditions under which the idea applies.
+Evaluation measures performance against defined tasks and populations. Metrics should fit the use case; subgroup analysis can reveal uneven errors.
 
 <|user|>
-Give a simple example of model evaluation.
+Give an everyday example.
 <|assistant|>
-For example, A classifier may have high overall accuracy but miss one category more often than others. This shows how the definition works in a concrete case.
+A classifier may have high overall accuracy but miss one category more often than others.
 
 <|user|>
-What common mistake should I avoid about model evaluation?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: One score cannot capture correctness, safety, fairness and usefulness together. Check the assumptions before applying a rule.
+One score cannot capture correctness, safety, fairness and usefulness together.
 
 <|user|>
-Where is model evaluation useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Use held-out tests, error analysis and human review. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of model evaluation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Use held-out tests, error analysis and human review.
 
 ## Provenance and limitations
 
