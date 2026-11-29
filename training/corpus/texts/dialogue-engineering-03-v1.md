@@ -23,29 +23,24 @@ Draw the sensor-controller-process loop and identify disturbances.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is feedback control?
+Introduce Feedback control to a beginner.
 <|assistant|>
-A control system compares measured output with a desired reference and adjusts an input. Delay or excessive gain can cause oscillation. The key is to state the conditions under which the idea applies.
+A control system compares measured output with a desired reference and adjusts an input. Delay or excessive gain can cause oscillation.
 
 <|user|>
-Give a simple example of feedback control.
+Can you illustrate it?
 <|assistant|>
-For example, A thermostat measures room temperature and switches heating to keep it near a set point. This shows how the definition works in a concrete case.
+A thermostat measures room temperature and switches heating to keep it near a set point.
 
 <|user|>
-What common mistake should I avoid about feedback control?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: A controller cannot correct a fault if its sensor is inaccurate or actuator too weak. Check the assumptions before applying a rule.
+A controller cannot correct a fault if its sensor is inaccurate or actuator too weak.
 
 <|user|>
-Where is feedback control useful?
+Describe a practical use.
 <|assistant|>
-In practice, Draw the sensor-controller-process loop and identify disturbances. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of feedback control?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Draw the sensor-controller-process loop and identify disturbances.
 
 ## Provenance and limitations
 
