@@ -9,8 +9,8 @@ are separate milestones. Never report one as proof of another.
 ## Repository and verified CI
 
 - Repository: `adetonadavido-ui/Nova-ai-tech`, branch `main`.
-- Latest source commit checked: `85aaa5cf58a3929158dcfb863964b2477126b5c7`.
-- Latest recorded GitHub Actions run: `46202774929`, completed successfully.
+- Latest source commit checked: `b6e109860f94ff21fa9c88d7e684ede2ffd17176`.
+- Latest recorded GitHub Actions run: `46204377269`, completed successfully. This CI workflow compiles backend/training/inference source, runs frontend syntax checks, backend tests, and corpus-governance tests; it does not run the full training suite or DDP smoke test.
 - The verified pipeline includes Python compilation for `backend`,
   `training` and `inference`; frontend JavaScript syntax checks for
   `frontend/app.js` and `frontend/monitoring.js`; backend tests
@@ -123,3 +123,13 @@ repetitive output; it is not a viable assistant checkpoint.
 - A research-demo release is not production approval.
 - When a gate depends on a human decision, external account, service plan or
   physical compute resource, record the blocker rather than bypassing it.
+
+## Independent architecture and distributed-training update (2026-11-29)
+
+- Added named NOVA architecture presets. The large preset is approximately 1.28B parameters (32,000-token vocabulary, width 2,048, 24 layers, 16 attention heads, context 2,048). It is randomly initialized; it is not a pretrained model.
+- Added a parameter-count and lower-bound memory estimator. The large preset's FP32 parameter/gradient/Adam-state lower bound is approximately 19 GiB per full model replica, excluding activations and runtime overhead.
+- The pretraining CLI accepts named presets. Large allocation requires an explicit `--allow-large-model` acknowledgement and prints the estimate.
+- Integrated torchrun DistributedDataParallel into scratch pretraining: rank-zero tokenizer/token artifact preparation and checkpoint writes, rank-specific random streams, gradient synchronization, averaged validation loss, and checkpoint resume checks bound to the worker count.
+- DDP is data parallel, not model parallel. Every rank retains a full model replica. FSDP/ZeRO model sharding and multi-node orchestration are not implemented. A large-model run therefore still requires each GPU to hold the complete model plus activations and overhead.
+- Added a two-worker CPU/Gloo gradient synchronization smoke script and wired it into the manual research-verification workflow. The manual workflow has not yet been run on GitHub. A local two-process Gloo smoke check of the same helper logic passed; this is not a full pretraining run.
+- No NOVA large-model weights have been trained. No paid GPU, hosted model provider, or other paid service was enabled. The corpus review, approved instruction-tuning data, held-out evaluation and release gates remain unchanged and unpassed.
