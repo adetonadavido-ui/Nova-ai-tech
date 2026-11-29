@@ -23,29 +23,24 @@ Use failure records and risk-based maintenance.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is reliability?
+Summarise Reliability clearly.
 <|assistant|>
-Reliability is the probability that a system performs its function for a stated time under stated conditions. Maintenance can prevent, detect or correct failures. The key is to state the conditions under which the idea applies.
+Reliability is the probability that a system performs its function for a stated time under stated conditions. Maintenance can prevent, detect or correct failures.
 
 <|user|>
-Give a simple example of reliability.
+Work through an example.
 <|assistant|>
-For example, Inspection may reveal wear before a pump stops working. This shows how the definition works in a concrete case.
+Inspection may reveal wear before a pump stops working.
 
 <|user|>
-What common mistake should I avoid about reliability?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: An average lifetime does not guarantee one component will last that long. Check the assumptions before applying a rule.
+An average lifetime does not guarantee one component will last that long.
 
 <|user|>
-Where is reliability useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Use failure records and risk-based maintenance. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of reliability?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Use failure records and risk-based maintenance.
 
 ## Provenance and limitations
 
