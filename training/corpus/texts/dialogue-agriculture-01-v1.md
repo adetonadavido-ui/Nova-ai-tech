@@ -23,29 +23,24 @@ Use soil tests before choosing amendments.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is soil fertility?
+Explain Soil fertility in your own words.
 <|assistant|>
-Soil contains mineral particles, organic matter, water, air and organisms. Texture affects drainage and retention; structure affects roots and aeration. The key is to state the conditions under which the idea applies.
+Soil contains mineral particles, organic matter, water, air and organisms. Texture affects drainage and retention; structure affects roots and aeration.
 
 <|user|>
-Give a simple example of soil fertility.
+Give a simple example.
 <|assistant|>
-For example, Sandy soil drains quickly but often retains fewer nutrients than well-structured loam. This shows how the definition works in a concrete case.
+Sandy soil drains quickly but often retains fewer nutrients than well-structured loam.
 
 <|user|>
-What common mistake should I avoid about soil fertility?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: Fertility is not determined by colour alone; pH and nutrients matter. Check the assumptions before applying a rule.
+Fertility is not determined by colour alone; pH and nutrients matter.
 
 <|user|>
-Where is soil fertility useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Use soil tests before choosing amendments. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of soil fertility?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Use soil tests before choosing amendments.
 
 ## Provenance and limitations
 
