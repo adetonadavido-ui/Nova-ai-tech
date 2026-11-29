@@ -23,29 +23,24 @@ Describe uncertainty in experiments, games and surveys.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is probability?
+Teach the basic idea of Probability.
 <|assistant|>
-Probability measures uncertainty from 0 to 1 under a stated model. For equally likely outcomes it is favourable outcomes divided by all outcomes. The key is to state the conditions under which the idea applies.
+Probability measures uncertainty from 0 to 1 under a stated model. For equally likely outcomes it is favourable outcomes divided by all outcomes.
 
 <|user|>
-Give a simple example of probability.
+Give an everyday example.
 <|assistant|>
-For example, A fair six-sided die has three even outcomes, so P(even)=3/6=1/2. This shows how the definition works in a concrete case.
+A fair six-sided die has three even outcomes, so P(even)=3/6=1/2.
 
 <|user|>
-What common mistake should I avoid about probability?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: Outcomes are not equally likely merely because they are listed separately. Check the assumptions before applying a rule.
+Outcomes are not equally likely merely because they are listed separately.
 
 <|user|>
-Where is probability useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Describe uncertainty in experiments, games and surveys. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of probability?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Describe uncertainty in experiments, games and surveys.
 
 ## Provenance and limitations
 
