@@ -40,6 +40,9 @@ jobs:
       - name: Run training tests
         run: python -m unittest discover -s training -p "test_*.py"
 
+      - name: Verify two-worker CPU/Gloo distributed gradient synchronization
+        run: torchrun --standalone --nnodes=1 --nproc_per_node=2 training/distributed_smoke.py
+
       - name: Run inference tests
         run: python -m unittest discover -s inference -p "test_*.py"
 
