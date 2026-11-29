@@ -23,29 +23,24 @@ Explain limiting factors and interpret simple experiments.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is photosynthesis?
+What does Photosynthesis mean?
 <|assistant|>
-Photosynthesis converts light energy into chemical energy stored in organic molecules. Plants use carbon dioxide and water to make sugars, releasing oxygen. The key is to state the conditions under which the idea applies.
+Photosynthesis converts light energy into chemical energy stored in organic molecules. Plants use carbon dioxide and water to make sugars, releasing oxygen.
 
 <|user|>
-Give a simple example of photosynthesis.
+Show how it works with an example.
 <|assistant|>
-For example, Increasing light can raise the rate until another factor such as carbon dioxide becomes limiting. This shows how the definition works in a concrete case.
+Increasing light can raise the rate until another factor such as carbon dioxide becomes limiting.
 
 <|user|>
-What common mistake should I avoid about photosynthesis?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: Plants also respire; photosynthesis does not mean a plant only takes in carbon dioxide. Check the assumptions before applying a rule.
+Plants also respire; photosynthesis does not mean a plant only takes in carbon dioxide.
 
 <|user|>
-Where is photosynthesis useful?
+How could someone apply it?
 <|assistant|>
-In practice, Explain limiting factors and interpret simple experiments. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of photosynthesis?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Explain limiting factors and interpret simple experiments.
 
 ## Provenance and limitations
 
