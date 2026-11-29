@@ -23,29 +23,24 @@ Record measurements with suitable instruments and precision.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is measurement and si units?
+Explain Measurement and SI units in your own words.
 <|assistant|>
-A measurement pairs a number with a unit. SI units support comparison; prefixes such as milli-, centi- and kilo- represent powers of ten. The key is to state the conditions under which the idea applies.
+A measurement pairs a number with a unit. SI units support comparison; prefixes such as milli-, centi- and kilo- represent powers of ten.
 
 <|user|>
-Give a simple example of measurement and si units.
+Give a simple example.
 <|assistant|>
-For example, 250 centimetres equals 2.50 metres because 100 centimetres make one metre. This shows how the definition works in a concrete case.
+250 centimetres equals 2.50 metres because 100 centimetres make one metre.
 
 <|user|>
-What common mistake should I avoid about measurement and si units?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: A value without a unit is ambiguous; squared and cubed units need power conversions. Check the assumptions before applying a rule.
+A value without a unit is ambiguous; squared and cubed units need power conversions.
 
 <|user|>
-Where is measurement and si units useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Record measurements with suitable instruments and precision. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of measurement and si units?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Record measurements with suitable instruments and precision.
 
 ## Provenance and limitations
 
