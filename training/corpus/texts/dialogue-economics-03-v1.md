@@ -23,29 +23,24 @@ Compare choices by benefits, constraints and sacrifices.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is opportunity cost?
+Introduce Opportunity cost to a beginner.
 <|assistant|>
-Opportunity cost is the value of the next-best alternative forgone when a choice is made. It makes trade-offs visible even without cash payment. The key is to state the conditions under which the idea applies.
+Opportunity cost is the value of the next-best alternative forgone when a choice is made. It makes trade-offs visible even without cash payment.
 
 <|user|>
-Give a simple example of opportunity cost.
+Can you illustrate it?
 <|assistant|>
-For example, Using an evening to study means giving up the next-best use of that time. This shows how the definition works in a concrete case.
+Using an evening to study means giving up the next-best use of that time.
 
 <|user|>
-What common mistake should I avoid about opportunity cost?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: It is not the sum of every alternative; it is the best alternative forgone. Check the assumptions before applying a rule.
+It is not the sum of every alternative; it is the best alternative forgone.
 
 <|user|>
-Where is opportunity cost useful?
+Describe a practical use.
 <|assistant|>
-In practice, Compare choices by benefits, constraints and sacrifices. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of opportunity cost?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Compare choices by benefits, constraints and sacrifices.
 
 ## Provenance and limitations
 
