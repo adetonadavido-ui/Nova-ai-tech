@@ -23,29 +23,24 @@ Track provenance, relevance, freshness and evidence.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is retrieval-augmented generation?
+Summarise Retrieval-augmented generation clearly.
 <|assistant|>
-Retrieval-augmented generation searches an external knowledge collection and supplies relevant passages to a language model. The key is to state the conditions under which the idea applies.
+Retrieval-augmented generation searches an external knowledge collection and supplies relevant passages to a language model.
 
 <|user|>
-Give a simple example of retrieval-augmented generation.
+Work through an example.
 <|assistant|>
-For example, A question about a project rule can retrieve the current policy before an answer is drafted. This shows how the definition works in a concrete case.
+A question about a project rule can retrieve the current policy before an answer is drafted.
 
 <|user|>
-What common mistake should I avoid about retrieval-augmented generation?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: Retrieval does not guarantee correctness; irrelevant or stale passages can mislead. Check the assumptions before applying a rule.
+Retrieval does not guarantee correctness; irrelevant or stale passages can mislead.
 
 <|user|>
-Where is retrieval-augmented generation useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Track provenance, relevance, freshness and evidence. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of retrieval-augmented generation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Track provenance, relevance, freshness and evidence.
 
 ## Provenance and limitations
 
