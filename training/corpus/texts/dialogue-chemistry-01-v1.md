@@ -23,29 +23,24 @@ Use atomic number and electron arrangement to explain chemical behaviour.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is atomic structure?
+Explain Atomic structure in your own words.
 <|assistant|>
-Atoms contain protons and neutrons in a nucleus and electrons in surrounding regions. Atomic number counts protons; mass number counts protons plus neutrons. The key is to state the conditions under which the idea applies.
+Atoms contain protons and neutrons in a nucleus and electrons in surrounding regions. Atomic number counts protons; mass number counts protons plus neutrons.
 
 <|user|>
-Give a simple example of atomic structure.
+Give a simple example.
 <|assistant|>
-For example, An atom with 11 protons has atomic number 11 and is sodium. This shows how the definition works in a concrete case.
+An atom with 11 protons has atomic number 11 and is sodium.
 
 <|user|>
-What common mistake should I avoid about atomic structure?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: Changing electron number forms an ion; changing proton number changes the element. Check the assumptions before applying a rule.
+Changing electron number forms an ion; changing proton number changes the element.
 
 <|user|>
-Where is atomic structure useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Use atomic number and electron arrangement to explain chemical behaviour. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of atomic structure?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Use atomic number and electron arrangement to explain chemical behaviour.
 
 ## Provenance and limitations
 
