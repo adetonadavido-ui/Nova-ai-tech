@@ -23,29 +23,24 @@ Compare maps of earthquakes, volcanoes and seafloor age.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is plate tectonics?
+What does Plate tectonics mean?
 <|assistant|>
-Lithospheric plates move over the underlying mantle system. Divergent, convergent and transform boundaries produce characteristic geological patterns. The key is to state the conditions under which the idea applies.
+Lithospheric plates move over the underlying mantle system. Divergent, convergent and transform boundaries produce characteristic geological patterns.
 
 <|user|>
-Give a simple example of plate tectonics.
+Show how it works with an example.
 <|assistant|>
-For example, At a divergent boundary, plates move apart and new oceanic crust can form. This shows how the definition works in a concrete case.
+At a divergent boundary, plates move apart and new oceanic crust can form.
 
 <|user|>
-What common mistake should I avoid about plate tectonics?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: Not all earthquakes occur at boundaries; volcanoes have different settings. Check the assumptions before applying a rule.
+Not all earthquakes occur at boundaries; volcanoes have different settings.
 
 <|user|>
-Where is plate tectonics useful?
+How could someone apply it?
 <|assistant|>
-In practice, Compare maps of earthquakes, volcanoes and seafloor age. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of plate tectonics?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Compare maps of earthquakes, volcanoes and seafloor age.
 
 ## Provenance and limitations
 
