@@ -102,6 +102,14 @@ The corpus is educational and technical. Defensive cybersecurity material is fra
 6. Have a qualified human reviewer inspect each file and record their own findings, reviewer identity, timestamp, and checklist results.
 7. Re-run the existing corpus gate only after genuine review evidence is entered.
 
+## Remediation status
+
+- Rewrote the instruction-tuning dialogue sections in all 75 numbered topic-dialogue files to remove stock filler and vary the prompts.
+- Retained each file's core explanation, example, misconception and practical-application content.
+- Corrected the climate-adaptation definition in `dialogue-geography-04-v1.md`.
+- Clarified the lithosphere/asthenosphere relationship in `dialogue-earth-02-v1.md`.
+- These are AI-assisted edits and still require human verification. The original AI pre-audit included several mismatched path-specific examples; the corrected notes above supersede those examples.
+
 ## Review status
 
 **AI pre-audit: completed for all 100 listed documents.**  
