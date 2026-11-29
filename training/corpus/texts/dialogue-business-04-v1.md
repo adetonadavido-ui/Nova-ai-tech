@@ -23,29 +23,24 @@ Measure qualified enquiries, conversion and repeat use.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is marketing positioning?
+Summarise Marketing positioning clearly.
 <|assistant|>
-Positioning describes how a product differs for a chosen audience. Marketing communicates value through suitable channels and measurable experiments. The key is to state the conditions under which the idea applies.
+Positioning describes how a product differs for a chosen audience. Marketing communicates value through suitable channels and measurable experiments.
 
 <|user|>
-Give a simple example of marketing positioning.
+Work through an example.
 <|assistant|>
-For example, A tutoring service may focus on clear exam explanations for a defined learner group. This shows how the definition works in a concrete case.
+A tutoring service may focus on clear exam explanations for a defined learner group.
 
 <|user|>
-What common mistake should I avoid about marketing positioning?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: Broad claims and vanity metrics can hide weak conversion or retention. Check the assumptions before applying a rule.
+Broad claims and vanity metrics can hide weak conversion or retention.
 
 <|user|>
-Where is marketing positioning useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Measure qualified enquiries, conversion and repeat use. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of marketing positioning?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Measure qualified enquiries, conversion and repeat use.
 
 ## Provenance and limitations
 
