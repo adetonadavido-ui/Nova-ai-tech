@@ -27,7 +27,7 @@ from compute_engine import select_device
 from runtime_telemetry import emit_event, verify_artifacts
 from checkpoint_artifact_registry import register_checkpoint
 from corpus_review_gate import validate_corpus_review
-from model_presets import get_preset, estimate_training_memory
+from model_presets import ModelPreset, get_preset, estimate_training_memory
 from distributed_support import (initialize_distributed, wrap_distributed_model,
                                   unwrap_model, rank_seed, barrier, cleanup_distributed)
 
@@ -325,7 +325,16 @@ def main():
     if args.preset == "large":
         if not args.allow_large_model:
             raise SystemExit("The large preset is approximately 1.3B parameters. Review the memory estimate and pass --allow-large-model only on suitable hardware.")
-        print(json.dumps({"large_model_memory_estimate": estimate_training_memory(get_preset("large"))}), flush=True)
+        effective_large = ModelPreset(
+            name="large",
+            description="Effective large preset after explicit CLI overrides",
+            vocab_size=args.vocab_size,
+            context_length=args.context,
+            width=args.width,
+            layers=args.layers,
+            heads=args.heads,
+        )
+        print(json.dumps({"large_model_memory_estimate": estimate_training_memory(effective_large)}), flush=True)
 
     if min(args.vocab_size, args.context, args.width, args.layers, args.heads,
            args.batch_size, args.steps, args.eval_interval) < 1:
