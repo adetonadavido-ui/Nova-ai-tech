@@ -23,29 +23,24 @@ Explain adaptation using variation, inheritance and reproduction.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is natural selection?
+Teach the basic idea of Natural selection.
 <|assistant|>
-Natural selection changes populations over generations when heritable variation affects survival or reproduction in an environment. The key is to state the conditions under which the idea applies.
+Natural selection changes populations over generations when heritable variation affects survival or reproduction in an environment.
 
 <|user|>
-Give a simple example of natural selection.
+Give an everyday example.
 <|assistant|>
-For example, If some insects inherit pesticide resistance, they may leave more offspring and resistance may become more common. This shows how the definition works in a concrete case.
+If some insects inherit pesticide resistance, they may leave more offspring and resistance may become more common.
 
 <|user|>
-What common mistake should I avoid about natural selection?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: Individuals do not evolve because they need to; populations change across generations. Check the assumptions before applying a rule.
+Individuals do not evolve because they need to; populations change across generations.
 
 <|user|>
-Where is natural selection useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Explain adaptation using variation, inheritance and reproduction. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of natural selection?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Explain adaptation using variation, inheritance and reproduction.
 
 ## Provenance and limitations
 
