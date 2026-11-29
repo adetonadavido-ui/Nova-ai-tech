@@ -23,29 +23,24 @@ Connect cell structures to tissue and organ functions.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is cell structure?
+Explain Cell structure in your own words.
 <|assistant|>
-Cells are basic units of living organisms. Membranes regulate exchange, cytoplasm hosts reactions and genetic material stores instructions. The key is to state the conditions under which the idea applies.
+Cells are basic units of living organisms. Membranes regulate exchange, cytoplasm hosts reactions and genetic material stores instructions.
 
 <|user|>
-Give a simple example of cell structure.
+Give a simple example.
 <|assistant|>
-For example, A typical plant cell has a cellulose wall, a large vacuole and chloroplasts in photosynthetic tissues. This shows how the definition works in a concrete case.
+A typical plant cell has a cellulose wall, a large vacuole and chloroplasts in photosynthetic tissues.
 
 <|user|>
-What common mistake should I avoid about cell structure?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: Not every plant cell has chloroplasts; root cells generally do not photosynthesise. Check the assumptions before applying a rule.
+Not every plant cell has chloroplasts; root cells generally do not photosynthesise.
 
 <|user|>
-Where is cell structure useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Connect cell structures to tissue and organ functions. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of cell structure?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Connect cell structures to tissue and organ functions.
 
 ## Provenance and limitations
 
