@@ -23,29 +23,24 @@ Read full terms and calculate total repayment.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is borrowing costs?
+Summarise Borrowing costs clearly.
 <|assistant|>
-Borrowing creates an obligation to repay principal and agreed costs. Rates, fees, penalties and schedules affect total cost. The key is to state the conditions under which the idea applies.
+Borrowing creates an obligation to repay principal and agreed costs. Rates, fees, penalties and schedules affect total cost.
 
 <|user|>
-Give a simple example of borrowing costs.
+Work through an example.
 <|assistant|>
-For example, A loan with a lower advertised rate may cost more if fees are large or repayment lasts longer. This shows how the definition works in a concrete case.
+A loan with a lower advertised rate may cost more if fees are large or repayment lasts longer.
 
 <|user|>
-What common mistake should I avoid about borrowing costs?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: A monthly payment alone does not show total repayment. Check the assumptions before applying a rule.
+A monthly payment alone does not show total repayment.
 
 <|user|>
-Where is borrowing costs useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Read full terms and calculate total repayment. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of borrowing costs?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Read full terms and calculate total repayment.
 
 ## Provenance and limitations
 
