@@ -23,29 +23,24 @@ Interpret circuit diagrams and meter connections.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is electric circuits?
+Teach the basic idea of Electric circuits.
 <|assistant|>
-Current is rate of charge flow, voltage is energy transferred per unit charge and resistance relates voltage to current. For an ohmic resistor V=IR. The key is to state the conditions under which the idea applies.
+Current is rate of charge flow, voltage is energy transferred per unit charge and resistance relates voltage to current. For an ohmic resistor V=IR.
 
 <|user|>
-Give a simple example of electric circuits.
+Give an everyday example.
 <|assistant|>
-For example, A 6 volt supply across a 3 ohm resistor produces 2 amperes. This shows how the definition works in a concrete case.
+A 6 volt supply across a 3 ohm resistor produces 2 amperes.
 
 <|user|>
-What common mistake should I avoid about electric circuits?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: Current is not used up by a resistor; charge continues around a closed circuit. Check the assumptions before applying a rule.
+Current is not used up by a resistor; charge continues around a closed circuit.
 
 <|user|>
-Where is electric circuits useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Interpret circuit diagrams and meter connections. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of electric circuits?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Interpret circuit diagrams and meter connections.
 
 ## Provenance and limitations
 
