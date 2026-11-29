@@ -23,29 +23,24 @@ Identify pests and choose the least disruptive effective control.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is integrated pest management?
+Summarise Integrated pest management clearly.
 <|assistant|>
-Integrated pest management combines monitoring, prevention, biological and cultural methods, and selected chemical controls when justified. The key is to state the conditions under which the idea applies.
+Integrated pest management combines monitoring, prevention, biological and cultural methods, and selected chemical controls when justified.
 
 <|user|>
-Give a simple example of integrated pest management.
+Work through an example.
 <|assistant|>
-For example, A farmer may monitor pest thresholds and conserve natural predators before considering pesticide use. This shows how the definition works in a concrete case.
+A farmer may monitor pest thresholds and conserve natural predators before considering pesticide use.
 
 <|user|>
-What common mistake should I avoid about integrated pest management?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: Routine spraying can harm beneficial organisms and promote resistance. Check the assumptions before applying a rule.
+Routine spraying can harm beneficial organisms and promote resistance.
 
 <|user|>
-Where is integrated pest management useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Identify pests and choose the least disruptive effective control. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of integrated pest management?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Identify pests and choose the least disruptive effective control.
 
 ## Provenance and limitations
 
