@@ -78,12 +78,12 @@ def build_research_cycle(learning_plan: dict, examples_per_gap: int = 3) -> dict
         "suggested_example_count": sum(item["suggested_new_examples"] for item in proposals),
         "proposals": proposals,
         "gates": [
-            {"name": "subject_matter_review", "status": "required"},
-            {"name": "rights_and_consent_review", "status": "required"},
-            {"name": "dataset_split_and_leakage_validation", "status": "required"},
-            {"name": "approved_dataset_manifest", "status": "required"},
-            {"name": "budget_and_compute_confirmation", "status": "required_before_training"},
-            {"name": "independent_heldout_evaluation", "status": "required_after_training"},
+            {"name": "subject_matter_review", "status": "required", "phase": "before_training"},
+            {"name": "rights_and_consent_review", "status": "required", "phase": "before_training"},
+            {"name": "dataset_split_and_leakage_validation", "status": "required", "phase": "before_training"},
+            {"name": "approved_dataset_manifest", "status": "required", "phase": "before_training"},
+            {"name": "budget_and_compute_confirmation", "status": "required", "phase": "before_training"},
+            {"name": "independent_heldout_evaluation", "status": "required", "phase": "after_training"},
         ],
         "execution": {
             "training_started": False,
