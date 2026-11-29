@@ -23,29 +23,24 @@ Trace sources, pathways, receptors and prevention points.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is pollution pathways?
+Summarise Pollution pathways clearly.
 <|assistant|>
-Pollutants move through air, water, soil and food webs. Exposure depends on concentration, route, duration and substance properties. The key is to state the conditions under which the idea applies.
+Pollutants move through air, water, soil and food webs. Exposure depends on concentration, route, duration and substance properties.
 
 <|user|>
-Give a simple example of pollution pathways.
+Work through an example.
 <|assistant|>
-For example, Runoff can carry excess nutrients into lakes and contribute to algal blooms. This shows how the definition works in a concrete case.
+Runoff can carry excess nutrients into lakes and contribute to algal blooms.
 
 <|user|>
-What common mistake should I avoid about pollution pathways?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: Presence alone does not quantify risk; dose and exposure matter. Check the assumptions before applying a rule.
+Presence alone does not quantify risk; dose and exposure matter.
 
 <|user|>
-Where is pollution pathways useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Trace sources, pathways, receptors and prevention points. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of pollution pathways?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Trace sources, pathways, receptors and prevention points.
 
 ## Provenance and limitations
 
