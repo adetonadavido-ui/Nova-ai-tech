@@ -23,29 +23,24 @@ Plan rotations using soil, pest, market and water constraints.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is crop rotation?
+Introduce Crop rotation to a beginner.
 <|assistant|>
-Crop rotation changes crops across seasons. It can interrupt pest cycles, diversify rooting patterns and support soil management. The key is to state the conditions under which the idea applies.
+Crop rotation changes crops across seasons. It can interrupt pest cycles, diversify rooting patterns and support soil management.
 
 <|user|>
-Give a simple example of crop rotation.
+Can you illustrate it?
 <|assistant|>
-For example, Alternating cereals with a suitable legume may add biologically fixed nitrogen. This shows how the definition works in a concrete case.
+Alternating cereals with a suitable legume may add biologically fixed nitrogen.
 
 <|user|>
-What common mistake should I avoid about crop rotation?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: Benefits depend on crop choice, disease hosts and local climate. Check the assumptions before applying a rule.
+Benefits depend on crop choice, disease hosts and local climate.
 
 <|user|>
-Where is crop rotation useful?
+Describe a practical use.
 <|assistant|>
-In practice, Plan rotations using soil, pest, market and water constraints. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of crop rotation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Plan rotations using soil, pest, market and water constraints.
 
 ## Provenance and limitations
 
