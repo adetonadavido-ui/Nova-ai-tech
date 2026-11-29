@@ -23,29 +23,24 @@ Relate bonding to melting point, conductivity and solubility.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is chemical bonding?
+What does Chemical bonding mean?
 <|assistant|>
-Ionic bonding is attraction between oppositely charged ions. Covalent bonding involves shared electron pairs; metallic bonding involves delocalised electrons. The key is to state the conditions under which the idea applies.
+Ionic bonding is attraction between oppositely charged ions. Covalent bonding involves shared electron pairs; metallic bonding involves delocalised electrons.
 
 <|user|>
-Give a simple example of chemical bonding.
+Show how it works with an example.
 <|assistant|>
-For example, Sodium can transfer an electron to chlorine, producing Na+ and Cl- ions. This shows how the definition works in a concrete case.
+Sodium can transfer an electron to chlorine, producing Na+ and Cl- ions.
 
 <|user|>
-What common mistake should I avoid about chemical bonding?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: A dot-and-cross diagram tracks electrons, not their physical paths. Check the assumptions before applying a rule.
+A dot-and-cross diagram tracks electrons, not their physical paths.
 
 <|user|>
-Where is chemical bonding useful?
+How could someone apply it?
 <|assistant|>
-In practice, Relate bonding to melting point, conductivity and solubility. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of chemical bonding?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Relate bonding to melting point, conductivity and solubility.
 
 ## Provenance and limitations
 
