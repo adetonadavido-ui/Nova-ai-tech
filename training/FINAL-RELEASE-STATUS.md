@@ -9,8 +9,8 @@ are separate milestones. Never report one as proof of another.
 ## Repository and verified CI
 
 - Repository: `adetonadavido-ui/Nova-ai-tech`, branch `main`.
-- Latest source commit checked: `2028e4b41fee68e04d7efa8e78baed69d1dd62a3`.
-- Latest recorded GitHub Actions run: `46205061577`, completed successfully for source commit `2028e4b41fee68e04d7efa8e78baed69d1dd62a3`. This CI workflow compiles backend/training/inference source, runs frontend syntax checks, backend tests, and corpus-governance tests; it does not run the full training suite or DDP smoke test.
+- Latest source commit checked: `aaa41ece0e8fc1145e19d9cc41754afe4fad5286`.
+- Latest recorded GitHub Actions run: `46205150013`, completed successfully for source commit `aaa41ece0e8fc1145e19d9cc41754afe4fad5286`. This CI workflow compiles backend/training/inference source, runs frontend syntax checks, backend tests, and corpus-governance tests; it does not run the full training suite or DDP smoke test.
 - The verified pipeline includes Python compilation for `backend`,
   `training` and `inference`; frontend JavaScript syntax checks for
   `frontend/app.js` and `frontend/monitoring.js`; backend tests
@@ -148,3 +148,12 @@ repetitive output; it is not a viable assistant checkpoint.
   6 distributed-helper tests, and a two-worker CPU/Gloo gradient-sync and
   optimizer-step smoke test. These targeted local checks are separate from
   the GitHub CI workflow and do not constitute a full pretraining run.
+
+## Architecture completion snapshot (2026-11-29)
+
+- NOVA decoder-only architecture v1 is implemented in `training/nova_transformer.py`: NOVA-owned causal multi-head attention, pre-normalized residual blocks, GELU MLP, learned positional embeddings, tied token/output weights and initialization. New checkpoints carry the `nova-decoder-v1` lineage tag.
+- Named tiny/small/medium/large configurations and parameter/memory estimates are implemented. The large target is approximately 1.28B parameters. The trainer requires explicit acknowledgement and CUDA memory checks before allocating this configuration.
+- Scratch pretraining includes corpus-level splits, tokenizer fitting on training documents, checkpoint/resume fingerprints, deterministic options, and torchrun DDP. DDP synchronizes gradients but replicates the full model on every worker; it is not FSDP/ZeRO model sharding. Large-model distributed training is therefore not yet practical without GPUs that each fit a full replica.
+- Instruction fine-tuning, assistant-only loss masking, evaluation, checkpoint comparison, inference loading and release-gate utilities exist in source. The instruction-tuning data guide now accurately describes these implemented tools.
+- Automated architecture checks cover shapes, causal non-leakage, tied embeddings, gradients, invalid inputs/configs and parameter estimates. Local targeted test counts and CPU/Gloo smoke checks are documented in the scratch README; the full manual research workflow has not been executed.
+- No approved SFT dataset, independently reviewed corpus, large-model weights, or approved held-out evaluation exists. Therefore no useful general-purpose NOVA model has been trained or released. No paid services were enabled.
