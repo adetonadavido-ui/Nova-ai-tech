@@ -36,7 +36,7 @@ class DatasetValidationTests(unittest.TestCase):
             [self.record("tr1")], [self.record("va1", prompt="Explain inertia.")],
             [self.record("te1", False, prompt="What is gravity?")],
         )
-        self.assertEqual(result["schema_version"], "2.0")
+        self.assertEqual(result["schema_version"], "2.1")
         self.assertEqual(result["training_skill_coverage"]["physics"], 2)
         self.assertEqual(result["training_difficulty_coverage"]["introductory"], 2)
         self.assertEqual(result["training_skill_difficulty_coverage"]["physics"]["introductory"], 2)
