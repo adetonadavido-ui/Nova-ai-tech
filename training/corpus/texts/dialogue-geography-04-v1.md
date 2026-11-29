@@ -6,7 +6,7 @@
 
 ## Core explanation
 
-Climate zones summarise long-term temperature and precipitation. Adaptation adjusts systems to reduce harm from expected climate effects.
+Climate adaptation means adjusting human or natural systems to reduce harm from actual or expected climate impacts. Actions include heat-health plans, flood protection, drought-resilient farming and early-warning systems. Climate zones describe long-term temperature and precipitation patterns and provide context, but local risk data is needed to plan adaptation.
 
 ## Worked example
 
@@ -23,29 +23,24 @@ Match adaptation to local hazards, exposure and capacity.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is climate adaptation?
+Summarise Climate adaptation clearly.
 <|assistant|>
-Climate zones summarise long-term temperature and precipitation. Adaptation adjusts systems to reduce harm from expected climate effects. The key is to state the conditions under which the idea applies.
+Climate zones summarise long-term temperature and precipitation. Adaptation adjusts systems to reduce harm from expected climate effects.
 
 <|user|>
-Give a simple example of climate adaptation.
+Work through an example.
 <|assistant|>
-For example, A heat plan may combine shade, cooling access, early warnings and support for vulnerable residents. This shows how the definition works in a concrete case.
+A heat plan may combine shade, cooling access, early warnings and support for vulnerable residents.
 
 <|user|>
-What common mistake should I avoid about climate adaptation?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: A broad climate classification does not replace local data. Check the assumptions before applying a rule.
+A broad climate classification does not replace local data.
 
 <|user|>
-Where is climate adaptation useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Match adaptation to local hazards, exposure and capacity. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of climate adaptation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Match adaptation to local hazards, exposure and capacity.
 
 ## Provenance and limitations
 
