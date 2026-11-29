@@ -50,8 +50,15 @@ def initialize_distributed(device_preference: str = "auto") -> DistributedContex
             if not (hasattr(torch.backends, "mps") and torch.backends.mps.is_available()):
                 raise RuntimeError("MPS was requested but is unavailable.")
             device = torch.device("mps")
-        elif device_preference in ("auto", "cpu"):
-            device = torch.device("cuda" if device_preference == "auto" and torch.cuda.is_available() else "cpu")
+        elif device_preference == "auto":
+            if torch.cuda.is_available():
+                device = torch.device("cuda")
+            elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+                device = torch.device("mps")
+            else:
+                device = torch.device("cpu")
+        elif device_preference == "cpu":
+            device = torch.device("cpu")
         else:
             raise RuntimeError(f"Unsupported device preference: {device_preference}")
         return DistributedContext(0, 1, 0, device, False)
