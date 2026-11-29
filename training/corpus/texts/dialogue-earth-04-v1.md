@@ -23,29 +23,24 @@ Assess how soil and land cover affect water movement.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is water cycle?
+Summarise Water cycle clearly.
 <|assistant|>
-Water moves among atmosphere, land, oceans and living systems through evaporation, transpiration, condensation, precipitation, infiltration and runoff. The key is to state the conditions under which the idea applies.
+Water moves among atmosphere, land, oceans and living systems through evaporation, transpiration, condensation, precipitation, infiltration and runoff.
 
 <|user|>
-Give a simple example of water cycle.
+Work through an example.
 <|assistant|>
-For example, After rain, some water infiltrates soil while some flows over the surface into streams. This shows how the definition works in a concrete case.
+After rain, some water infiltrates soil while some flows over the surface into streams.
 
 <|user|>
-What common mistake should I avoid about water cycle?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: The cycle is not one-way; water can remain stored in glaciers and groundwater. Check the assumptions before applying a rule.
+The cycle is not one-way; water can remain stored in glaciers and groundwater.
 
 <|user|>
-Where is water cycle useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Assess how soil and land cover affect water movement. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of water cycle?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Assess how soil and land cover affect water movement.
 
 ## Provenance and limitations
 
