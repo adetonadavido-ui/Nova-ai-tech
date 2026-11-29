@@ -23,29 +23,24 @@ Identify what shifts supply or demand before predicting effects.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is supply and demand?
+Explain Supply and demand in your own words.
 <|assistant|>
-Demand describes quantities buyers are willing and able to purchase; supply describes quantities sellers offer. Both influence market equilibrium. The key is to state the conditions under which the idea applies.
+Demand describes quantities buyers are willing and able to purchase; supply describes quantities sellers offer. Both influence market equilibrium.
 
 <|user|>
-Give a simple example of supply and demand.
+Give a simple example.
 <|assistant|>
-For example, If demand rises while supply is unchanged, equilibrium price tends to rise in a standard model. This shows how the definition works in a concrete case.
+If demand rises while supply is unchanged, equilibrium price tends to rise in a standard model.
 
 <|user|>
-What common mistake should I avoid about supply and demand?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: A curve shift differs from movement along a curve caused by a price change. Check the assumptions before applying a rule.
+A curve shift differs from movement along a curve caused by a price change.
 
 <|user|>
-Where is supply and demand useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Identify what shifts supply or demand before predicting effects. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of supply and demand?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Identify what shifts supply or demand before predicting effects.
 
 ## Provenance and limitations
 
