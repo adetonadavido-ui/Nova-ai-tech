@@ -23,29 +23,24 @@ Scale recipes, maps, drawings and rates.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is ratios and proportions?
+Introduce Ratios and proportions to a beginner.
 <|assistant|>
-A ratio compares quantities by division. Equivalent ratios describe the same relationship, while a proportion states that two ratios are equal. The key is to state the conditions under which the idea applies.
+A ratio compares quantities by division. Equivalent ratios describe the same relationship, while a proportion states that two ratios are equal.
 
 <|user|>
-Give a simple example of ratios and proportions.
+Can you illustrate it?
 <|assistant|>
-For example, If 3 notebooks cost 600 units, 5 cost 1,000 units at the same unit price. This shows how the definition works in a concrete case.
+If 3 notebooks cost 600 units, 5 cost 1,000 units at the same unit price.
 
 <|user|>
-What common mistake should I avoid about ratios and proportions?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: A ratio is not automatically a percentage; keep units and comparison order clear. Check the assumptions before applying a rule.
+A ratio is not automatically a percentage; keep units and comparison order clear.
 
 <|user|>
-Where is ratios and proportions useful?
+Describe a practical use.
 <|assistant|>
-In practice, Scale recipes, maps, drawings and rates. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of ratios and proportions?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Scale recipes, maps, drawings and rates.
 
 ## Provenance and limitations
 
