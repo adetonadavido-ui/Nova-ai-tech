@@ -23,29 +23,24 @@ Record trials, instrument limits and likely error sources.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is measurement uncertainty?
+Teach the basic idea of Measurement uncertainty.
 <|assistant|>
-Measurements contain uncertainty from resolution, calibration, environment and method. Reported precision should reflect measurement quality. The key is to state the conditions under which the idea applies.
+Measurements contain uncertainty from resolution, calibration, environment and method. Reported precision should reflect measurement quality.
 
 <|user|>
-Give a simple example of measurement uncertainty.
+Give an everyday example.
 <|assistant|>
-For example, A ruler marked in millimetres cannot justify six-decimal-place length reporting. This shows how the definition works in a concrete case.
+A ruler marked in millimetres cannot justify six-decimal-place length reporting.
 
 <|user|>
-What common mistake should I avoid about measurement uncertainty?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: Repeating a measurement reduces some random uncertainty but not systematic bias. Check the assumptions before applying a rule.
+Repeating a measurement reduces some random uncertainty but not systematic bias.
 
 <|user|>
-Where is measurement uncertainty useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Record trials, instrument limits and likely error sources. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of measurement uncertainty?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Record trials, instrument limits and likely error sources.
 
 ## Provenance and limitations
 
