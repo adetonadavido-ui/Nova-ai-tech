@@ -23,29 +23,24 @@ Understand how resource management affects reliability and performance.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is operating systems?
+Teach the basic idea of Operating systems.
 <|assistant|>
-An operating system manages processes, memory, files and devices. Scheduling shares CPU time and permissions isolate resources. The key is to state the conditions under which the idea applies.
+An operating system manages processes, memory, files and devices. Scheduling shares CPU time and permissions isolate resources.
 
 <|user|>
-Give a simple example of operating systems.
+Give an everyday example.
 <|assistant|>
-For example, A multitasking system switches among runnable processes to provide responsive sharing. This shows how the definition works in a concrete case.
+A multitasking system switches among runnable processes to provide responsive sharing.
 
 <|user|>
-What common mistake should I avoid about operating systems?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: A process is a running instance with state and resources, not merely a program file. Check the assumptions before applying a rule.
+A process is a running instance with state and resources, not merely a program file.
 
 <|user|>
-Where is operating systems useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Understand how resource management affects reliability and performance. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of operating systems?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Understand how resource management affects reliability and performance.
 
 ## Provenance and limitations
 
