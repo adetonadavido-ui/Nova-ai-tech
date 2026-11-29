@@ -23,29 +23,24 @@ Compare materials using load, temperature, environment and service life.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is materials properties?
+What does Materials properties mean?
 <|assistant|>
-Materials are selected using strength, stiffness, toughness, density, conductivity and corrosion resistance. Environment affects performance. The key is to state the conditions under which the idea applies.
+Materials are selected using strength, stiffness, toughness, density, conductivity and corrosion resistance. Environment affects performance.
 
 <|user|>
-Give a simple example of materials properties.
+Show how it works with an example.
 <|assistant|>
-For example, A bridge component may need high strength and fatigue resistance while keeping mass low. This shows how the definition works in a concrete case.
+A bridge component may need high strength and fatigue resistance while keeping mass low.
 
 <|user|>
-What common mistake should I avoid about materials properties?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: Hardness, strength and toughness describe different behaviours. Check the assumptions before applying a rule.
+Hardness, strength and toughness describe different behaviours.
 
 <|user|>
-Where is materials properties useful?
+How could someone apply it?
 <|assistant|>
-In practice, Compare materials using load, temperature, environment and service life. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of materials properties?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Compare materials using load, temperature, environment and service life.
 
 ## Provenance and limitations
 
