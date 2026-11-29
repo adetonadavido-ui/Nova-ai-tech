@@ -23,29 +23,24 @@ Use demographic rates and historical context.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is population structure?
+What does Population structure mean?
 <|assistant|>
-Population structure describes how people are distributed by age, sex and other characteristics. Births, deaths and migration shape population change. The key is to state the conditions under which the idea applies.
+Population structure describes how people are distributed by age, sex and other characteristics. Births, deaths and migration shape population change.
 
 <|user|>
-Give a simple example of population structure.
+Show how it works with an example.
 <|assistant|>
-For example, A population pyramid with a broad base often indicates a relatively young population. This shows how the definition works in a concrete case.
+A population pyramid with a broad base often indicates a relatively young population.
 
 <|user|>
-What common mistake should I avoid about population structure?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: A pyramid alone does not explain why the population has that shape. Check the assumptions before applying a rule.
+A pyramid alone does not explain why the population has that shape.
 
 <|user|>
-Where is population structure useful?
+How could someone apply it?
 <|assistant|>
-In practice, Use demographic rates and historical context. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of population structure?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Use demographic rates and historical context.
 
 ## Provenance and limitations
 
