@@ -6,7 +6,7 @@
 
 ## Core explanation
 
-Lithospheric plates move over the underlying mantle system. Divergent, convergent and transform boundaries produce characteristic geological patterns.
+Tectonic plates are rigid pieces of the lithosphere that move slowly over the weaker, slowly deforming asthenosphere. The mantle is mostly solid over geological timescales, not a global ocean of liquid rock. Divergent, convergent and transform boundaries produce characteristic geological patterns.
 
 ## Worked example
 
