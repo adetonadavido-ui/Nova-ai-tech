@@ -23,29 +23,24 @@ Distinguish observations, averages and variability.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is weather and climate?
+Introduce Weather and climate to a beginner.
 <|assistant|>
-Weather describes short-term atmospheric conditions; climate summarises patterns over longer periods. Temperature, pressure, humidity and wind interact. The key is to state the conditions under which the idea applies.
+Weather describes short-term atmospheric conditions; climate summarises patterns over longer periods. Temperature, pressure, humidity and wind interact.
 
 <|user|>
-Give a simple example of weather and climate.
+Can you illustrate it?
 <|assistant|>
-For example, A hot afternoon is weather; a multi-decade rainfall pattern is climate evidence. This shows how the definition works in a concrete case.
+A hot afternoon is weather; a multi-decade rainfall pattern is climate evidence.
 
 <|user|>
-What common mistake should I avoid about weather and climate?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: One unusual day cannot establish or disprove a long-term trend. Check the assumptions before applying a rule.
+One unusual day cannot establish or disprove a long-term trend.
 
 <|user|>
-Where is weather and climate useful?
+Describe a practical use.
 <|assistant|>
-In practice, Distinguish observations, averages and variability. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of weather and climate?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Distinguish observations, averages and variability.
 
 ## Provenance and limitations
 
