@@ -23,29 +23,24 @@ Measure soil moisture and consider watershed effects.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is farm water management?
+Teach the basic idea of Farm water management.
 <|assistant|>
-Farm water management supplies crops while limiting waste, erosion, salinity and waterlogging. Scheduling depends on crop stage, soil and weather. The key is to state the conditions under which the idea applies.
+Farm water management supplies crops while limiting waste, erosion, salinity and waterlogging. Scheduling depends on crop stage, soil and weather.
 
 <|user|>
-Give a simple example of farm water management.
+Give an everyday example.
 <|assistant|>
-For example, Drip irrigation delivers water near roots and can reduce some evaporation losses. This shows how the definition works in a concrete case.
+Drip irrigation delivers water near roots and can reduce some evaporation losses.
 
 <|user|>
-What common mistake should I avoid about farm water management?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: An efficient method still requires proper scheduling and maintenance. Check the assumptions before applying a rule.
+An efficient method still requires proper scheduling and maintenance.
 
 <|user|>
-Where is farm water management useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Measure soil moisture and consider watershed effects. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of farm water management?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Measure soil moisture and consider watershed effects.
 
 ## Provenance and limitations
 
