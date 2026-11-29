@@ -23,29 +23,24 @@ Analyse land use, services, transport and residents' needs.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is urbanisation?
+Introduce Urbanisation to a beginner.
 <|assistant|>
-Urbanisation is growth in the share or number of people living in urban areas. It changes housing, transport, employment and infrastructure. The key is to state the conditions under which the idea applies.
+Urbanisation is growth in the share or number of people living in urban areas. It changes housing, transport, employment and infrastructure.
 
 <|user|>
-Give a simple example of urbanisation.
+Can you illustrate it?
 <|assistant|>
-For example, Rapid growth at a city edge may increase travel distances when homes and jobs are poorly connected. This shows how the definition works in a concrete case.
+Rapid growth at a city edge may increase travel distances when homes and jobs are poorly connected.
 
 <|user|>
-What common mistake should I avoid about urbanisation?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: Urban growth is not automatically harmful or beneficial; planning matters. Check the assumptions before applying a rule.
+Urban growth is not automatically harmful or beneficial; planning matters.
 
 <|user|>
-Where is urbanisation useful?
+Describe a practical use.
 <|assistant|>
-In practice, Analyse land use, services, transport and residents' needs. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of urbanisation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Analyse land use, services, transport and residents' needs.
 
 ## Provenance and limitations
 
