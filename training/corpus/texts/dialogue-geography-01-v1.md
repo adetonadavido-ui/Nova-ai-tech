@@ -23,29 +23,24 @@ Check scale, legend, orientation and projection.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is map scale and coordinates?
+Explain Map scale and coordinates in your own words.
 <|assistant|>
-A map scale relates map distance to ground distance. Coordinates locate places using systems such as latitude and longitude. The key is to state the conditions under which the idea applies.
+A map scale relates map distance to ground distance. Coordinates locate places using systems such as latitude and longitude.
 
 <|user|>
-Give a simple example of map scale and coordinates.
+Give a simple example.
 <|assistant|>
-For example, At 1:50,000 scale, 2 centimetres on the map represents 1 kilometre on the ground. This shows how the definition works in a concrete case.
+At 1:50,000 scale, 2 centimetres on the map represents 1 kilometre on the ground.
 
 <|user|>
-What common mistake should I avoid about map scale and coordinates?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: Keep units consistent; projections can distort shape, area or distance. Check the assumptions before applying a rule.
+Keep units consistent; projections can distort shape, area or distance.
 
 <|user|>
-Where is map scale and coordinates useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Check scale, legend, orientation and projection. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of map scale and coordinates?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Check scale, legend, orientation and projection.
 
 ## Provenance and limitations
 
