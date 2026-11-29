@@ -23,29 +23,24 @@ Draw force diagrams before calculating acceleration or friction.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is newton's laws?
+Introduce Newton's laws to a beginner.
 <|assistant|>
-Newton's first law links unchanged motion to zero net force. The second law is F=ma; the third law describes equal and opposite forces on different bodies. The key is to state the conditions under which the idea applies.
+Newton's first law links unchanged motion to zero net force. The second law is F=ma; the third law describes equal and opposite forces on different bodies.
 
 <|user|>
-Give a simple example of newton's laws.
+Can you illustrate it?
 <|assistant|>
-For example, A net force of 12 newtons on a 3 kilogram cart gives acceleration 4 metres per second squared. This shows how the definition works in a concrete case.
+A net force of 12 newtons on a 3 kilogram cart gives acceleration 4 metres per second squared.
 
 <|user|>
-What common mistake should I avoid about newton's laws?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: Action-reaction forces act on different objects and do not cancel on one object. Check the assumptions before applying a rule.
+Action-reaction forces act on different objects and do not cancel on one object.
 
 <|user|>
-Where is newton's laws useful?
+Describe a practical use.
 <|assistant|>
-In practice, Draw force diagrams before calculating acceleration or friction. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of newton's laws?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Draw force diagrams before calculating acceleration or friction.
 
 ## Provenance and limitations
 
