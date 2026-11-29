@@ -23,29 +23,24 @@ Select structures based on required access and update patterns.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is data structures?
+What does Data structures mean?
 <|assistant|>
-Data structures organise information for particular operations. Arrays provide indexed access; stacks use last-in-first-out order and queues use first-in-first-out order. The key is to state the conditions under which the idea applies.
+Data structures organise information for particular operations. Arrays provide indexed access; stacks use last-in-first-out order and queues use first-in-first-out order.
 
 <|user|>
-Give a simple example of data structures.
+Show how it works with an example.
 <|assistant|>
-For example, A queue suits tasks processed in arrival order; a stack suits undo history. This shows how the definition works in a concrete case.
+A queue suits tasks processed in arrival order; a stack suits undo history.
 
 <|user|>
-What common mistake should I avoid about data structures?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: A structure efficient for one operation may be slower for another. Check the assumptions before applying a rule.
+A structure efficient for one operation may be slower for another.
 
 <|user|>
-Where is data structures useful?
+How could someone apply it?
 <|assistant|>
-In practice, Select structures based on required access and update patterns. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of data structures?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Select structures based on required access and update patterns.
 
 ## Provenance and limitations
 
