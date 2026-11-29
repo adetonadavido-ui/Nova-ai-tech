@@ -783,3 +783,11 @@ Large-run example, only on hardware that can hold the complete model:
 Do not run this on Render free CPU or a phone. The allow-large-model flag
 only acknowledges the memory warning; it does not provision compute or
 promise that the run will fit. No paid service is activated automatically.
+
+## NOVA decoder architecture v1
+
+The base model is implemented in `training/nova_transformer.py` rather than wrapping `nn.TransformerEncoderLayer`. NOVA owns the causal multi-head attention module, pre-normalized residual decoder block, GELU feed-forward network, learned positional embeddings, tied token/output embedding matrix, and residual-projection initialization. Attention uses PyTorch's scaled-dot-product attention kernels with an explicit causal mode. The model starts from random weights; this is an original implementation of a standard decoder-only Transformer design, not a claim to reproduce proprietary GPT-4o internals.
+
+The architecture tests cover tensor shapes, causal non-leakage, tied embeddings, finite backward gradients, invalid configuration handling, and agreement between the analytical parameter estimator and an instantiated tiny model. Run them with:
+
+    PYTHONPATH=training python -m unittest training.test_nova_transformer_architecture training.test_model_presets training.test_distributed_support -v
