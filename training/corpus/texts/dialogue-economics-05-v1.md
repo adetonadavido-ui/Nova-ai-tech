@@ -23,29 +23,24 @@ Use productivity alongside quality and sustainability measures.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is productivity and growth?
+Teach the basic idea of Productivity and growth.
 <|assistant|>
-Productivity measures output relative to inputs. Growth can be supported by skills, capital, technology and efficient resource use. The key is to state the conditions under which the idea applies.
+Productivity measures output relative to inputs. Growth can be supported by skills, capital, technology and efficient resource use.
 
 <|user|>
-Give a simple example of productivity and growth.
+Give an everyday example.
 <|assistant|>
-For example, A workshop producing 100 items with 10 labour-hours makes 10 items per labour-hour. This shows how the definition works in a concrete case.
+A workshop producing 100 items with 10 labour-hours makes 10 items per labour-hour.
 
 <|user|>
-What common mistake should I avoid about productivity and growth?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: Output alone does not reveal quality or environmental impact. Check the assumptions before applying a rule.
+Output alone does not reveal quality or environmental impact.
 
 <|user|>
-Where is productivity and growth useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Use productivity alongside quality and sustainability measures. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of productivity and growth?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Use productivity alongside quality and sustainability measures.
 
 ## Provenance and limitations
 
