@@ -23,29 +23,24 @@ Compare coverage, sequence length, vocabulary and output quality.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is tokenisation?
+Introduce Tokenisation to a beginner.
 <|assistant|>
-Tokenisation maps text into words, subwords or bytes. A language model estimates next-token probabilities conditioned on earlier tokens. The key is to state the conditions under which the idea applies.
+Tokenisation maps text into words, subwords or bytes. A language model estimates next-token probabilities conditioned on earlier tokens.
 
 <|user|>
-Give a simple example of tokenisation.
+Can you illustrate it?
 <|assistant|>
-For example, A subword tokenizer can represent an unfamiliar word using several known pieces. This shows how the definition works in a concrete case.
+A subword tokenizer can represent an unfamiliar word using several known pieces.
 
 <|user|>
-What common mistake should I avoid about tokenisation?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: Zero unknown-token rate does not prove understanding or good generation. Check the assumptions before applying a rule.
+Zero unknown-token rate does not prove understanding or good generation.
 
 <|user|>
-Where is tokenisation useful?
+Describe a practical use.
 <|assistant|>
-In practice, Compare coverage, sequence length, vocabulary and output quality. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of tokenisation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Compare coverage, sequence length, vocabulary and output quality.
 
 ## Provenance and limitations
 
