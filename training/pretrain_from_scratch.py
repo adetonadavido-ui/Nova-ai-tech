@@ -49,14 +49,15 @@ def canonical_sha256(value) -> str:
 def build_run_fingerprints(manifest_path, tokenizer_path, train_tokens_path,
                            validation_tokens_path, corpus_fingerprint, args, device):
     """Bind a run to its exact source manifest, split, tokenizer, token streams and settings."""
+    device_type = device.type if hasattr(device, "type") else str(device)
     stable_settings = {
-        "preset": args.preset, "tokenizer_type": args.tokenizer, "vocab_size": args.vocab_size,
+        "preset": getattr(args, "preset", None), "tokenizer_type": args.tokenizer, "vocab_size": args.vocab_size,
         "context": args.context, "width": args.width, "layers": args.layers,
         "heads": args.heads, "batch_size": args.batch_size,
         "eval_interval": args.eval_interval, "learning_rate": args.learning_rate,
         "validation_fraction": args.validation_fraction, "seed": args.seed,
         "deterministic": args.deterministic, "max_unknown_rate": args.max_unknown_rate,
-        "device": device.type, "world_size": args.world_size,
+        "device": device_type, "world_size": getattr(args, "world_size", 1),
     }
     return {
         "schema": "nova-run-fingerprints-v1",
