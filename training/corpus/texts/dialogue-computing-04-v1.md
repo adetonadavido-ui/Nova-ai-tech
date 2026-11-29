@@ -23,29 +23,24 @@ Troubleshoot local links, addressing, name resolution and applications.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is computer networks?
+Summarise Computer networks clearly.
 <|assistant|>
-Networks move data using protocols. IP addresses support routing, DNS maps names to addresses and transport protocols manage communication. The key is to state the conditions under which the idea applies.
+Networks move data using protocols. IP addresses support routing, DNS maps names to addresses and transport protocols manage communication.
 
 <|user|>
-Give a simple example of computer networks.
+Work through an example.
 <|assistant|>
-For example, A browser may use DNS to find a server address before requesting a webpage. This shows how the definition works in a concrete case.
+A browser may use DNS to find a server address before requesting a webpage.
 
 <|user|>
-What common mistake should I avoid about computer networks?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: DNS locates a server; it does not transfer the webpage content. Check the assumptions before applying a rule.
+DNS locates a server; it does not transfer the webpage content.
 
 <|user|>
-Where is computer networks useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Troubleshoot local links, addressing, name resolution and applications. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of computer networks?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Troubleshoot local links, addressing, name resolution and applications.
 
 ## Provenance and limitations
 
