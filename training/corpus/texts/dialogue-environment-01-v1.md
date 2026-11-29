@@ -23,29 +23,24 @@ Use multiple indicators when describing biodiversity.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is biodiversity?
+Explain Biodiversity in your own words.
 <|assistant|>
-Biodiversity includes variation within species, between species and among ecosystems. It supports ecological functions and resilience. The key is to state the conditions under which the idea applies.
+Biodiversity includes variation within species, between species and among ecosystems. It supports ecological functions and resilience.
 
 <|user|>
-Give a simple example of biodiversity.
+Give a simple example.
 <|assistant|>
-For example, A varied forest may support more ecological interactions than a simplified plantation. This shows how the definition works in a concrete case.
+A varied forest may support more ecological interactions than a simplified plantation.
 
 <|user|>
-What common mistake should I avoid about biodiversity?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: Species counts alone do not capture genetic diversity or ecosystem condition. Check the assumptions before applying a rule.
+Species counts alone do not capture genetic diversity or ecosystem condition.
 
 <|user|>
-Where is biodiversity useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Use multiple indicators when describing biodiversity. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of biodiversity?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Use multiple indicators when describing biodiversity.
 
 ## Provenance and limitations
 
