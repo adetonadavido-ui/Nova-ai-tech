@@ -334,7 +334,10 @@ def main():
             layers=args.layers,
             heads=args.heads,
         )
-        print(json.dumps({"large_model_memory_estimate": estimate_training_memory(effective_large)}), flush=True)
+        large_memory_report = estimate_training_memory(effective_large)
+        print(json.dumps({"large_model_memory_estimate": large_memory_report}), flush=True)
+    else:
+        large_memory_report = None
 
     if min(args.vocab_size, args.context, args.width, args.layers, args.heads,
            args.batch_size, args.steps, args.eval_interval) < 1:
@@ -347,6 +350,18 @@ def main():
         args.world_size = distributed.world_size
     except (RuntimeError, ValueError) as exc:
         raise SystemExit(str(exc))
+
+    if args.preset == "large":
+        if device.type != "cuda":
+            raise SystemExit("The large NOVA preset requires CUDA hardware. Use --preset small or medium for CPU/MPS research.")
+        free_bytes, _ = torch.cuda.mem_get_info(device)
+        lower_bound = large_memory_report["model_and_optimizer_lower_bound_bytes"]
+        if free_bytes < lower_bound:
+            raise SystemExit(
+                f"Insufficient free CUDA memory even for the estimated lower bound: "
+                f"{free_bytes / (1024 ** 3):.2f} GiB available, "
+                f"{lower_bound / (1024 ** 3):.2f} GiB required before activations and overhead."
+            )
 
     args.output.mkdir(parents=True, exist_ok=True)
     barrier(distributed)
