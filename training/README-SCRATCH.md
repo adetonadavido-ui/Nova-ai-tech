@@ -749,12 +749,37 @@ overhead, communication buffers and storage. Actual peak memory is higher.
 CUDA/NCCL and CPU/Gloo process-group setup, DDP wrapping, rank-aware random
 seeds, model unwrapping and process-group cleanup. It does not provision
 machines or launch a cloud cluster. The existing `pretrain_from_scratch.py`
-runner remains single-process until its checkpoint, evaluation, tokenizer
-preparation and rank-zero artifact-writing paths are integrated with DDP.
-Do not treat the presence of distributed primitives as proof that the
-pretraining runner is already multi-GPU capable.
+runner now supports torchrun-launched DistributedDataParallel (DDP):
+rank zero prepares tokenizer/token artifacts and writes checkpoints, each
+worker samples distinct batches, gradients are synchronised by DDP, and
+validation loss is averaged across workers. Checkpoint resumes are bound to
+the worker count. DDP is data parallel, not model parallel: every worker
+still holds a full model replica. Model-sharded FSDP/ZeRO is not implemented.
 
 The first integration gate is a two-process CPU/Gloo test, followed by a
 small CUDA/NCCL smoke test on hardware that is already available. No paid
 compute is started automatically.
 
+### Distributed pretraining commands
+
+CPU/Gloo integration smoke test:
+
+    torchrun --standalone --nnodes=1 --nproc_per_node=2 training/distributed_smoke.py
+
+Example medium DDP run on four suitable GPUs:
+
+    torchrun --standalone --nnodes=1 --nproc_per_node=4 training/pretrain_from_scratch.py --preset medium --device cuda --tokenizer bpe --batch-size 2 --steps 1000 --output training/runs/nova-medium-ddp
+
+The batch size is per worker. Every worker must see the same corpus, manifest,
+run directory and checkpoints. Resume with the same worker count. The large
+preset's FP32 parameter/gradient/Adam-state lower bound is about 19 GiB per
+replica before activations and framework overhead. DDP does not shard a model;
+each GPU must hold a complete replica. FSDP/ZeRO is not yet implemented.
+
+Large-run example, only on hardware that can hold the complete model:
+
+    torchrun --standalone --nnodes=1 --nproc_per_node=4 training/pretrain_from_scratch.py --preset large --allow-large-model --device cuda --tokenizer bpe --batch-size 1 --steps 1000 --output training/runs/nova-large-ddp
+
+Do not run this on Render free CPU or a phone. The allow-large-model flag
+only acknowledges the memory warning; it does not provision compute or
+promise that the run will fit. No paid service is activated automatically.
