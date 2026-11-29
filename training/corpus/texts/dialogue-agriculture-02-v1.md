@@ -23,29 +23,24 @@ Match nutrient application to crop needs and soil tests.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is plant nutrients?
+What does Plant nutrients mean?
 <|assistant|>
-Plants need essential nutrients in suitable amounts. Nitrogen supports proteins and chlorophyll; phosphorus is involved in energy transfer; potassium supports regulation. The key is to state the conditions under which the idea applies.
+Plants need essential nutrients in suitable amounts. Nitrogen supports proteins and chlorophyll; phosphorus is involved in energy transfer; potassium supports regulation.
 
 <|user|>
-Give a simple example of plant nutrients.
+Show how it works with an example.
 <|assistant|>
-For example, Nitrogen deficiency can reduce leaf growth, but similar symptoms may have other causes. This shows how the definition works in a concrete case.
+Nitrogen deficiency can reduce leaf growth, but similar symptoms may have other causes.
 
 <|user|>
-What common mistake should I avoid about plant nutrients?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: More fertiliser is not always better; excess nutrients can pollute waterways. Check the assumptions before applying a rule.
+More fertiliser is not always better; excess nutrients can pollute waterways.
 
 <|user|>
-Where is plant nutrients useful?
+How could someone apply it?
 <|assistant|>
-In practice, Match nutrient application to crop needs and soil tests. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of plant nutrients?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Match nutrient application to crop needs and soil tests.
 
 ## Provenance and limitations
 
