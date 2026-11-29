@@ -23,29 +23,24 @@ Design fair experiments by changing one factor at a time.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is reaction rates?
+Teach the basic idea of Reaction rates.
 <|assistant|>
-Reaction rate measures how quickly reactants are used or products form. Temperature, concentration, surface area and catalysts affect effective collisions. The key is to state the conditions under which the idea applies.
+Reaction rate measures how quickly reactants are used or products form. Temperature, concentration, surface area and catalysts affect effective collisions.
 
 <|user|>
-Give a simple example of reaction rates.
+Give an everyday example.
 <|assistant|>
-For example, Powdered calcium carbonate generally reacts faster than equal-mass large chips because more surface is exposed. This shows how the definition works in a concrete case.
+Powdered calcium carbonate generally reacts faster than equal-mass large chips because more surface is exposed.
 
 <|user|>
-What common mistake should I avoid about reaction rates?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: A catalyst changes pathway and rate but is not consumed overall. Check the assumptions before applying a rule.
+A catalyst changes pathway and rate but is not consumed overall.
 
 <|user|>
-Where is reaction rates useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Design fair experiments by changing one factor at a time. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of reaction rates?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Design fair experiments by changing one factor at a time.
 
 ## Provenance and limitations
 
