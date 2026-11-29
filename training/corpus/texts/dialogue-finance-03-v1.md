@@ -23,29 +23,24 @@ Review actual spending and revise assumptions.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is budgeting?
+Introduce Budgeting to a beginner.
 <|assistant|>
-A budget assigns expected income to needs, goals and discretionary spending. An emergency reserve helps manage unexpected costs. The key is to state the conditions under which the idea applies.
+A budget assigns expected income to needs, goals and discretionary spending. An emergency reserve helps manage unexpected costs.
 
 <|user|>
-Give a simple example of budgeting.
+Can you illustrate it?
 <|assistant|>
-For example, A monthly plan can separate fixed commitments, essentials, savings and a buffer. This shows how the definition works in a concrete case.
+A monthly plan can separate fixed commitments, essentials, savings and a buffer.
 
 <|user|>
-What common mistake should I avoid about budgeting?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: A budget is a planning tool, not a guarantee that costs stay constant. Check the assumptions before applying a rule.
+A budget is a planning tool, not a guarantee that costs stay constant.
 
 <|user|>
-Where is budgeting useful?
+Describe a practical use.
 <|assistant|>
-In practice, Review actual spending and revise assumptions. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of budgeting?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Review actual spending and revise assumptions.
 
 ## Provenance and limitations
 
