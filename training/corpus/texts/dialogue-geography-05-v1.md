@@ -23,29 +23,24 @@ Check coordinate systems, resolution, dates and uncertainty.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is geographic information systems?
+Teach the basic idea of Geographic information systems.
 <|assistant|>
-A geographic information system stores, analyses and displays information tied to locations. Layers can represent roads, land cover, population or hazards. The key is to state the conditions under which the idea applies.
+A geographic information system stores, analyses and displays information tied to locations. Layers can represent roads, land cover, population or hazards.
 
 <|user|>
-Give a simple example of geographic information systems.
+Give an everyday example.
 <|assistant|>
-For example, Overlaying flood zones with building locations can identify places needing risk assessment. This shows how the definition works in a concrete case.
+Overlaying flood zones with building locations can identify places needing risk assessment.
 
 <|user|>
-What common mistake should I avoid about geographic information systems?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: A precise-looking map can still use incomplete or outdated data. Check the assumptions before applying a rule.
+A precise-looking map can still use incomplete or outdated data.
 
 <|user|>
-Where is geographic information systems useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Check coordinate systems, resolution, dates and uncertainty. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of geographic information systems?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Check coordinate systems, resolution, dates and uncertainty.
 
 ## Provenance and limitations
 
