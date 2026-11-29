@@ -23,29 +23,24 @@ Set measurable goals and monitor ecological and social outcomes.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is conservation planning?
+Teach the basic idea of Conservation planning.
 <|assistant|>
-Conservation balances ecological evidence, community needs, governance and monitoring. Protected areas, restoration and sustainable use can complement one another. The key is to state the conditions under which the idea applies.
+Conservation balances ecological evidence, community needs, governance and monitoring. Protected areas, restoration and sustainable use can complement one another.
 
 <|user|>
-Give a simple example of conservation planning.
+Give an everyday example.
 <|assistant|>
-For example, A wildlife corridor can connect habitat patches and support animal movement. This shows how the definition works in a concrete case.
+A wildlife corridor can connect habitat patches and support animal movement.
 
 <|user|>
-What common mistake should I avoid about conservation planning?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: A map boundary is insufficient without enforcement and local participation. Check the assumptions before applying a rule.
+A map boundary is insufficient without enforcement and local participation.
 
 <|user|>
-Where is conservation planning useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Set measurable goals and monitor ecological and social outcomes. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of conservation planning?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Set measurable goals and monitor ecological and social outcomes.
 
 ## Provenance and limitations
 
