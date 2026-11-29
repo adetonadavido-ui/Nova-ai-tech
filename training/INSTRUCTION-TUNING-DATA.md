@@ -1,8 +1,9 @@
 # NOVA instruction-tuning data specification
 
-This describes a future NOVA-Scratch assistant-adaptation stage. It is a data
-contract and preparation guide, not a claim that a supervised fine-tuning (SFT)
-trainer or approved dataset already exists.
+This describes the data contract for NOVA-Scratch supervised fine-tuning (SFT).
+The SFT trainer, assistant-span loss masking, dataset preparation/validation,
+and checkpoint comparison utilities exist in source. An approved, human-reviewed
+train/validation/test dataset and a verified large-model SFT run do not yet exist.
 
 ## Required JSONL shape
 
@@ -24,9 +25,9 @@ One conversation per line:
 ```
 
 The values above are placeholders for schema illustration, not a training item.
-Use only roles `system`, `user`, and `assistant` until a later trainer
-explicitly supports additional roles. Each record must include at least one
-user message and one assistant answer. Keep the conversation order intact.
+Use only roles `system`, `user`, and `assistant`. The current trainer masks
+non-assistant spans from the loss and preserves conversation order. Each record
+must include at least one user message and one assistant answer.
 
 ## Quality requirements
 
@@ -49,6 +50,8 @@ fitting, pretraining, SFT, hyperparameter selection, or prompt development.
 
 ## Do not overclaim
 
-A well-formed JSONL file is not a trained assistant. SFT must be implemented,
-run from a verified NOVA-Scratch checkpoint, evaluated on held-out data, and
-reviewed before the resulting checkpoint can be considered for staging.
+A well-formed JSONL file is not a trained assistant. The existing SFT trainer
+must only be run after all examples pass the review/provenance gate and a
+compatible NOVA-Scratch checkpoint exists. Evaluate the resulting checkpoint
+on a separate approved held-out set, inspect outputs, and complete the release
+gate before considering staging.
