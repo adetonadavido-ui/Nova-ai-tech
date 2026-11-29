@@ -23,29 +23,24 @@ Build timelines and test alternative explanations.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is chronology and causation?
+What does Chronology and causation mean?
 <|assistant|>
-Chronology orders events; causation explains mechanisms linking events. Historical explanations often involve interacting causes. The key is to state the conditions under which the idea applies.
+Chronology orders events; causation explains mechanisms linking events. Historical explanations often involve interacting causes.
 
 <|user|>
-Give a simple example of chronology and causation.
+Show how it works with an example.
 <|assistant|>
-For example, A policy change may contribute to migration while economic conditions and family networks also matter. This shows how the definition works in a concrete case.
+A policy change may contribute to migration while economic conditions and family networks also matter.
 
 <|user|>
-What common mistake should I avoid about chronology and causation?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: Events occurring one after another are not necessarily cause and effect. Check the assumptions before applying a rule.
+Events occurring one after another are not necessarily cause and effect.
 
 <|user|>
-Where is chronology and causation useful?
+How could someone apply it?
 <|assistant|>
-In practice, Build timelines and test alternative explanations. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of chronology and causation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Build timelines and test alternative explanations.
 
 ## Provenance and limitations
 
