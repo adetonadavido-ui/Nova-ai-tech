@@ -9,8 +9,8 @@ are separate milestones. Never report one as proof of another.
 ## Repository and verified CI
 
 - Repository: `adetonadavido-ui/Nova-ai-tech`, branch `main`.
-- Latest source commit checked: `b6e109860f94ff21fa9c88d7e684ede2ffd17176`.
-- Latest recorded GitHub Actions run: `46204377269`, completed successfully. This CI workflow compiles backend/training/inference source, runs frontend syntax checks, backend tests, and corpus-governance tests; it does not run the full training suite or DDP smoke test.
+- Latest source commit checked: `2028e4b41fee68e04d7efa8e78baed69d1dd62a3`.
+- Latest recorded GitHub Actions run: `46205061577`, completed successfully for source commit `2028e4b41fee68e04d7efa8e78baed69d1dd62a3`. This CI workflow compiles backend/training/inference source, runs frontend syntax checks, backend tests, and corpus-governance tests; it does not run the full training suite or DDP smoke test.
 - The verified pipeline includes Python compilation for `backend`,
   `training` and `inference`; frontend JavaScript syntax checks for
   `frontend/app.js` and `frontend/monitoring.js`; backend tests
@@ -133,3 +133,18 @@ repetitive output; it is not a viable assistant checkpoint.
 - DDP is data parallel, not model parallel. Every rank retains a full model replica. FSDP/ZeRO model sharding and multi-node orchestration are not implemented. A large-model run therefore still requires each GPU to hold the complete model plus activations and overhead.
 - Added a two-worker CPU/Gloo gradient synchronization smoke script and wired it into the manual research-verification workflow. The manual workflow has not yet been run on GitHub. A local two-process Gloo smoke check of the same helper logic passed; this is not a full pretraining run.
 - No NOVA large-model weights have been trained. No paid GPU, hosted model provider, or other paid service was enabled. The corpus review, approved instruction-tuning data, held-out evaluation and release gates remain unchanged and unpassed.
+
+### Decoder architecture v1 implementation
+
+- Replaced the earlier `nn.TransformerEncoderLayer` wrapper with NOVA-owned
+  causal multi-head attention, pre-normalized residual decoder blocks, GELU
+  MLPs, learned positional embeddings, tied token/output embeddings, and
+  residual-projection initialization. Attention uses PyTorch SDPA kernels.
+- Added architecture lineage tag `nova-decoder-v1` to new checkpoints and
+  validation in the inference server. Earlier prototype checkpoint layouts
+  are not compatible with this architecture; new runs must start from random
+  initialization.
+- Targeted local checks passed: 7 decoder architecture tests, 4 preset tests,
+  6 distributed-helper tests, and a two-worker CPU/Gloo gradient-sync and
+  optimizer-step smoke test. These targeted local checks are separate from
+  the GitHub CI workflow and do not constitute a full pretraining run.
