@@ -23,29 +23,24 @@ Analyse journeys and motion graphs.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is speed and velocity?
+What does Speed and velocity mean?
 <|assistant|>
-Average speed is total distance divided by elapsed time. Average velocity is displacement divided by elapsed time and includes direction. The key is to state the conditions under which the idea applies.
+Average speed is total distance divided by elapsed time. Average velocity is displacement divided by elapsed time and includes direction.
 
 <|user|>
-Give a simple example of speed and velocity.
+Show how it works with an example.
 <|assistant|>
-For example, A runner covers 150 metres in 30 seconds, so average speed is 5 metres per second. This shows how the definition works in a concrete case.
+A runner covers 150 metres in 30 seconds, so average speed is 5 metres per second.
 
 <|user|>
-What common mistake should I avoid about speed and velocity?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: Distance is path length; displacement is the change from start to finish. Check the assumptions before applying a rule.
+Distance is path length; displacement is the change from start to finish.
 
 <|user|>
-Where is speed and velocity useful?
+How could someone apply it?
 <|assistant|>
-In practice, Analyse journeys and motion graphs. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of speed and velocity?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Analyse journeys and motion graphs.
 
 ## Provenance and limitations
 
