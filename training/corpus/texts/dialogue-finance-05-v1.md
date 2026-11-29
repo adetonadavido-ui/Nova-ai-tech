@@ -23,29 +23,24 @@ Pause, verify independently and never share authentication codes.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is fraud awareness?
+Teach the basic idea of Fraud awareness.
 <|assistant|>
-Financial fraud uses deception to obtain money or sensitive information. Warning signs include urgency, secrecy and guaranteed returns. The key is to state the conditions under which the idea applies.
+Financial fraud uses deception to obtain money or sensitive information. Warning signs include urgency, secrecy and guaranteed returns.
 
 <|user|>
-Give a simple example of fraud awareness.
+Give an everyday example.
 <|assistant|>
-For example, A message demanding payment to unlock a prize should be verified through an independent official channel. This shows how the definition works in a concrete case.
+A message demanding payment to unlock a prize should be verified through an independent official channel.
 
 <|user|>
-What common mistake should I avoid about fraud awareness?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: A familiar logo does not prove a message is genuine. Check the assumptions before applying a rule.
+A familiar logo does not prove a message is genuine.
 
 <|user|>
-Where is fraud awareness useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Pause, verify independently and never share authentication codes. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of fraud awareness?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Pause, verify independently and never share authentication codes.
 
 ## Provenance and limitations
 
