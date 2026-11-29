@@ -23,29 +23,24 @@ Use evidence, peaceful participation and respect for due process.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is civic rights and duties?
+Teach the basic idea of Civic rights and duties.
 <|assistant|>
-Rights protect freedoms and equal treatment; civic responsibilities include respecting others and participating lawfully. The key is to state the conditions under which the idea applies.
+Rights protect freedoms and equal treatment; civic responsibilities include respecting others and participating lawfully.
 
 <|user|>
-Give a simple example of civic rights and duties.
+Give an everyday example.
 <|assistant|>
-For example, Public debate supports civic participation when people can express views without intimidation. This shows how the definition works in a concrete case.
+Public debate supports civic participation when people can express views without intimidation.
 
 <|user|>
-What common mistake should I avoid about civic rights and duties?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: Rights may have lawful limits, but restrictions should be justified and follow due process. Check the assumptions before applying a rule.
+Rights may have lawful limits, but restrictions should be justified and follow due process.
 
 <|user|>
-Where is civic rights and duties useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Use evidence, peaceful participation and respect for due process. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of civic rights and duties?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Use evidence, peaceful participation and respect for due process.
 
 ## Provenance and limitations
 
