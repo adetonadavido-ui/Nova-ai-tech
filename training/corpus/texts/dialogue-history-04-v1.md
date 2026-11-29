@@ -23,29 +23,24 @@ Compare turnout, district design, rules and representation.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is elections and representation?
+Summarise Elections and representation clearly.
 <|assistant|>
-Elections select representatives or decide public questions. Electoral systems translate votes into outcomes in different ways. The key is to state the conditions under which the idea applies.
+Elections select representatives or decide public questions. Electoral systems translate votes into outcomes in different ways.
 
 <|user|>
-Give a simple example of elections and representation.
+Work through an example.
 <|assistant|>
-For example, A proportional system can allocate seats according to vote shares; a plurality system may reward district winners. This shows how the definition works in a concrete case.
+A proportional system can allocate seats according to vote shares; a plurality system may reward district winners.
 
 <|user|>
-What common mistake should I avoid about elections and representation?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: Vote totals and seat totals are not always proportional. Check the assumptions before applying a rule.
+Vote totals and seat totals are not always proportional.
 
 <|user|>
-Where is elections and representation useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Compare turnout, district design, rules and representation. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of elections and representation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Compare turnout, district design, rules and representation.
 
 ## Provenance and limitations
 
