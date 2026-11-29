@@ -23,29 +23,24 @@ Design tables, constraints and joins to reduce duplication.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is relational databases?
+Introduce Relational databases to a beginner.
 <|assistant|>
-A relational database stores records in tables. Primary keys identify rows; foreign keys represent relationships and help preserve consistency. The key is to state the conditions under which the idea applies.
+A relational database stores records in tables. Primary keys identify rows; foreign keys represent relationships and help preserve consistency.
 
 <|user|>
-Give a simple example of relational databases.
+Can you illustrate it?
 <|assistant|>
-For example, A student table can use student_id as a primary key and an enrolment table can reference it. This shows how the definition works in a concrete case.
+A student table can use student_id as a primary key and an enrolment table can reference it.
 
 <|user|>
-What common mistake should I avoid about relational databases?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: Names are poor primary keys because they can repeat or change. Check the assumptions before applying a rule.
+Names are poor primary keys because they can repeat or change.
 
 <|user|>
-Where is relational databases useful?
+Describe a practical use.
 <|assistant|>
-In practice, Design tables, constraints and joins to reduce duplication. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of relational databases?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Design tables, constraints and joins to reduce duplication.
 
 ## Provenance and limitations
 
