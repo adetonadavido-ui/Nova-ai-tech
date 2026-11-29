@@ -23,29 +23,24 @@ Map the model and test its riskiest assumptions.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is business models?
+What does Business models mean?
 <|assistant|>
-A business model explains how an organisation creates, delivers and captures value through customers, channels, activities, costs and revenue. The key is to state the conditions under which the idea applies.
+A business model explains how an organisation creates, delivers and captures value through customers, channels, activities, costs and revenue.
 
 <|user|>
-Give a simple example of business models.
+Show how it works with an example.
 <|assistant|>
-For example, A subscription service earns recurring revenue but must keep delivering value to retain customers. This shows how the definition works in a concrete case.
+A subscription service earns recurring revenue but must keep delivering value to retain customers.
 
 <|user|>
-What common mistake should I avoid about business models?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: Revenue is not profit; costs and customer acquisition matter. Check the assumptions before applying a rule.
+Revenue is not profit; costs and customer acquisition matter.
 
 <|user|>
-Where is business models useful?
+How could someone apply it?
 <|assistant|>
-In practice, Map the model and test its riskiest assumptions. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of business models?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Map the model and test its riskiest assumptions.
 
 ## Provenance and limitations
 
