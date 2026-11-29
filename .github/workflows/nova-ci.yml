@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   backend-contracts:
-    name: Backend reliability and API contracts
+    name: Backend reliability, training architecture, and API contracts
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -27,9 +27,13 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
-      - name: Install backend dependencies
-        run: python -m pip install -r backend/requirements.txt
+          cache-dependency-path: |
+            backend/requirements.txt
+            training/requirements-scratch.txt
+      - name: Install backend and scratch-training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt -r training/requirements-scratch.txt
       - name: Compile Python modules
         run: python -m compileall -q backend training inference
       - name: Set up Node.js
@@ -40,7 +44,13 @@ jobs:
         run: node --check frontend/app.js && node --check frontend/monitoring.js
       - name: Run complete backend test suite
         run: python -m pytest -q backend
-      - name: Run dependency-free corpus governance tests
+      - name: Run complete NOVA training unit-test suite
         env:
           PYTHONPATH: training
-        run: python -m pytest -q training/test_pretrain_review_gate.py training/test_review_corpus_documents.py
+        run: python -m unittest discover -s training -p "test_*.py"
+      - name: Verify two-worker CPU/Gloo distributed gradient synchronization
+        run: torchrun --standalone --nnodes=1 --nproc_per_node=2 training/distributed_smoke.py
+      - name: Run inference tests
+        env:
+          PYTHONPATH: training
+        run: python -m unittest discover -s inference -p "test_*.py"
