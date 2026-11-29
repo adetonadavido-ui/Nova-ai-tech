@@ -23,29 +23,24 @@ Distinguish greenhouse effect, observed warming and adaptation.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is greenhouse effect?
+Introduce Greenhouse effect to a beginner.
 <|assistant|>
-Greenhouse gases absorb and emit infrared radiation, changing Earth's energy balance. Human activities have increased concentrations of several long-lived gases. The key is to state the conditions under which the idea applies.
+Greenhouse gases absorb and emit infrared radiation, changing Earth's energy balance. Human activities have increased concentrations of several long-lived gases.
 
 <|user|>
-Give a simple example of greenhouse effect.
+Can you illustrate it?
 <|assistant|>
-For example, Burning fossil fuels transfers carbon stored underground into the atmosphere as carbon dioxide. This shows how the definition works in a concrete case.
+Burning fossil fuels transfers carbon stored underground into the atmosphere as carbon dioxide.
 
 <|user|>
-What common mistake should I avoid about greenhouse effect?
+What limitation matters?
 <|assistant|>
-A frequent mistake is this: Daily weather variation does not erase the physical mechanism or long-term evidence. Check the assumptions before applying a rule.
+Daily weather variation does not erase the physical mechanism or long-term evidence.
 
 <|user|>
-Where is greenhouse effect useful?
+Describe a practical use.
 <|assistant|>
-In practice, Distinguish greenhouse effect, observed warming and adaptation. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of greenhouse effect?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Distinguish greenhouse effect, observed warming and adaptation.
 
 ## Provenance and limitations
 
