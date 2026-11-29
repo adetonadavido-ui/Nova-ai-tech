@@ -55,7 +55,17 @@ def analyse(evaluations: list[dict], window: int = 3,
         raise ValueError("overfit_gap_threshold must be between 0 and 10.")
     if not evaluations:
         raise ValueError("No valid scratch-pretraining evaluation events were found.")
-    losses = [item["validation_loss"] for item in evaluations]
+    for index, item in enumerate(evaluations):
+        if not isinstance(item, dict):
+            raise ValueError(f"evaluation {index}: expected an object.")
+        step = item.get("step")
+        if isinstance(step, bool) or not isinstance(step, int) or step < 1:
+            raise ValueError(f"evaluation {index}: invalid evaluation step.")
+        loss = item.get("validation_loss")
+        if (isinstance(loss, bool) or not isinstance(loss, (int, float))
+                or not math.isfinite(loss) or loss <= 0):
+            raise ValueError(f"evaluation {index}: invalid validation_loss.")
+    losses = [float(item["validation_loss"]) for item in evaluations]
     warnings = []
     if len(losses) >= 2:
         prior = losses[-2]
