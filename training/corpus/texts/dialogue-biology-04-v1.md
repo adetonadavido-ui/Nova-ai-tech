@@ -23,29 +23,24 @@ Interpret food webs, population data and conservation decisions.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is ecological relationships?
+Summarise Ecological relationships clearly.
 <|assistant|>
-An ecosystem includes organisms and their physical environment. Energy flows through food webs while matter cycles. The key is to state the conditions under which the idea applies.
+An ecosystem includes organisms and their physical environment. Energy flows through food webs while matter cycles.
 
 <|user|>
-Give a simple example of ecological relationships.
+Work through an example.
 <|assistant|>
-For example, If a predator population falls, prey numbers may rise, but food supply and disease also matter. This shows how the definition works in a concrete case.
+If a predator population falls, prey numbers may rise, but food supply and disease also matter.
 
 <|user|>
-What common mistake should I avoid about ecological relationships?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: A food chain is simplified; ecosystems contain connected feeding pathways. Check the assumptions before applying a rule.
+A food chain is simplified; ecosystems contain connected feeding pathways.
 
 <|user|>
-Where is ecological relationships useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Interpret food webs, population data and conservation decisions. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of ecological relationships?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Interpret food webs, population data and conservation decisions.
 
 ## Provenance and limitations
 
