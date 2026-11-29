@@ -791,3 +791,8 @@ The base model is implemented in `training/nova_transformer.py` rather than wrap
 The architecture tests cover tensor shapes, causal non-leakage, tied embeddings, finite backward gradients, invalid configuration handling, and agreement between the analytical parameter estimator and an instantiated tiny model. Run them with:
 
     PYTHONPATH=training python -m unittest training.test_nova_transformer_architecture training.test_model_presets training.test_distributed_support -v
+
+Architecture v1 checkpoints are tagged `nova-decoder-v1`. Experimental
+checkpoints produced by the earlier `nn.TransformerEncoderLayer` prototype
+are not compatible with this new decoder block layout; start a fresh run
+rather than attempting to resume those old prototype weights.
