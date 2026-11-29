@@ -23,29 +23,24 @@ Interpret scale and explain why astronomy reveals the past.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is astronomical distances?
+Teach the basic idea of Astronomical distances.
 <|assistant|>
-Astronomy studies objects beyond Earth. Units such as astronomical units and light-years describe different distance scales. The key is to state the conditions under which the idea applies.
+Astronomy studies objects beyond Earth. Units such as astronomical units and light-years describe different distance scales.
 
 <|user|>
-Give a simple example of astronomical distances.
+Give an everyday example.
 <|assistant|>
-For example, A light-year is the distance light travels in one year, not a unit of time. This shows how the definition works in a concrete case.
+A light-year is the distance light travels in one year, not a unit of time.
 
 <|user|>
-What common mistake should I avoid about astronomical distances?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: Distant objects are observed as they were when their light began travelling toward us. Check the assumptions before applying a rule.
+Distant objects are observed as they were when their light began travelling toward us.
 
 <|user|>
-Where is astronomical distances useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Interpret scale and explain why astronomy reveals the past. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of astronomical distances?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Interpret scale and explain why astronomy reveals the past.
 
 ## Provenance and limitations
 
