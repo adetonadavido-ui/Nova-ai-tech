@@ -1,207 +1,482 @@
 {
   "schema_version": "1.0",
   "project": "NOVA-Scratch",
-  "corpus_status": "100_document_research_corpus_pending_independent_human_review",
+  "corpus_status": "100_document_corpus_human_review_completed",
   "documents": [
     {
       "path": "texts/computing-foundations.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/data-and-privacy.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/mathematical-reasoning.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/scientific-method.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/software-engineering.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/ai-model-basics.md",
       "source": "Original educational text authored specifically for the NOVA project in this conversation",
       "license": "Original project-created material; approved by project owner for NOVA research use under the user's explicit instruction to create and train an original corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/algorithms-and-data-structures.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/databases-and-data-modeling.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/networks-and-internet.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/operating-systems-and-computing-resources.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/statistics-and-probability.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/physics-measurement-and-mechanics.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/biology-ecology-and-field-methods.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/cybersecurity-defensive-engineering.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/product-reliability-and-observability.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/technical-writing-and-communication.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/ai-evaluation-and-dataset-governance.md",
       "source": "Original educational and technical text authored specifically for the NOVA project",
       "license": "Original project-created material; authorised for NOVA research use under the project owner's explicit instruction to expand the original NOVA corpus",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-computing-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-mathematics-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-science-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-reasoning-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-physics-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-chemistry-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-biology-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-programming-v1.md",
       "source": "Original educational dialogue examples authored specifically for the NOVA project",
       "license": "Original NOVA dialogue examples authored for the project; approved for research use by the project owner's explicit instruction to continue original corpus training.",
       "consent": true,
-      "review_status": "project_owner_authorized_research_use",
-      "human_reviewed": false
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-math-01-v1.md",
@@ -210,9 +485,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Mathematics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Mathematics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-math-02-v1.md",
@@ -221,9 +507,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Mathematics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Mathematics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-math-03-v1.md",
@@ -232,9 +529,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Mathematics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Mathematics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-math-04-v1.md",
@@ -243,9 +551,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Mathematics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Mathematics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-math-05-v1.md",
@@ -254,9 +573,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Mathematics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Mathematics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-physics-01-v1.md",
@@ -265,9 +595,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Physics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Physics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-physics-02-v1.md",
@@ -276,9 +617,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Physics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Physics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-physics-03-v1.md",
@@ -287,9 +639,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Physics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Physics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-physics-04-v1.md",
@@ -298,9 +661,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Physics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Physics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-physics-05-v1.md",
@@ -309,9 +683,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Physics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Physics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-chemistry-01-v1.md",
@@ -320,9 +705,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Chemistry"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Chemistry",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-chemistry-02-v1.md",
@@ -331,9 +727,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Chemistry"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Chemistry",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-chemistry-03-v1.md",
@@ -342,9 +749,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Chemistry"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Chemistry",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-chemistry-04-v1.md",
@@ -353,9 +771,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Chemistry"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Chemistry",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-chemistry-05-v1.md",
@@ -364,9 +793,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Chemistry"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Chemistry",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-biology-01-v1.md",
@@ -375,9 +815,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Biology"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Biology",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-biology-02-v1.md",
@@ -386,9 +837,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Biology"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Biology",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-biology-03-v1.md",
@@ -397,9 +859,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Biology"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Biology",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-biology-04-v1.md",
@@ -408,9 +881,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Biology"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Biology",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-biology-05-v1.md",
@@ -419,9 +903,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Biology"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Biology",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-computing-01-v1.md",
@@ -430,9 +925,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Computer science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Computer science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-computing-02-v1.md",
@@ -441,9 +947,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Computer science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Computer science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-computing-03-v1.md",
@@ -452,9 +969,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Computer science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Computer science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-computing-04-v1.md",
@@ -463,9 +991,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Computer science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Computer science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-computing-05-v1.md",
@@ -474,9 +1013,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Computer science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Computer science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-ai-01-v1.md",
@@ -485,9 +1035,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Artificial intelligence"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Artificial intelligence",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-ai-02-v1.md",
@@ -496,9 +1057,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Artificial intelligence"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Artificial intelligence",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-ai-03-v1.md",
@@ -507,9 +1079,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Artificial intelligence"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Artificial intelligence",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-ai-04-v1.md",
@@ -518,9 +1101,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Artificial intelligence"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Artificial intelligence",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-ai-05-v1.md",
@@ -529,9 +1123,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Artificial intelligence"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Artificial intelligence",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-engineering-01-v1.md",
@@ -540,9 +1145,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Engineering"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Engineering",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-engineering-02-v1.md",
@@ -551,9 +1167,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Engineering"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Engineering",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-engineering-03-v1.md",
@@ -562,9 +1189,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Engineering"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Engineering",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-engineering-04-v1.md",
@@ -573,9 +1211,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Engineering"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Engineering",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-engineering-05-v1.md",
@@ -584,9 +1233,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Engineering"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Engineering",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-earth-01-v1.md",
@@ -595,9 +1255,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Earth and space science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Earth and space science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-earth-02-v1.md",
@@ -606,9 +1277,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Earth and space science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Earth and space science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-earth-03-v1.md",
@@ -617,9 +1299,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Earth and space science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Earth and space science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-earth-04-v1.md",
@@ -628,9 +1321,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Earth and space science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Earth and space science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-earth-05-v1.md",
@@ -639,9 +1343,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Earth and space science"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Earth and space science",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-agriculture-01-v1.md",
@@ -650,9 +1365,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Agriculture"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Agriculture",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-agriculture-02-v1.md",
@@ -661,9 +1387,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Agriculture"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Agriculture",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-agriculture-03-v1.md",
@@ -672,9 +1409,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Agriculture"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Agriculture",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-agriculture-04-v1.md",
@@ -683,9 +1431,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Agriculture"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Agriculture",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-agriculture-05-v1.md",
@@ -694,9 +1453,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Agriculture"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Agriculture",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-environment-01-v1.md",
@@ -705,9 +1475,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Environment and conservation"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Environment and conservation",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-environment-02-v1.md",
@@ -716,9 +1497,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Environment and conservation"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Environment and conservation",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-environment-03-v1.md",
@@ -727,9 +1519,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Environment and conservation"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Environment and conservation",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-environment-04-v1.md",
@@ -738,9 +1541,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Environment and conservation"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Environment and conservation",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-environment-05-v1.md",
@@ -749,9 +1563,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Environment and conservation"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Environment and conservation",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-economics-01-v1.md",
@@ -760,9 +1585,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Economics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Economics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-economics-02-v1.md",
@@ -771,9 +1607,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Economics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Economics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-economics-03-v1.md",
@@ -782,9 +1629,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Economics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Economics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-economics-04-v1.md",
@@ -793,9 +1651,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Economics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Economics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-economics-05-v1.md",
@@ -804,9 +1673,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Economics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Economics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-business-01-v1.md",
@@ -815,9 +1695,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Business"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Business",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-business-02-v1.md",
@@ -826,9 +1717,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Business"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Business",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-business-03-v1.md",
@@ -837,9 +1739,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Business"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Business",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-business-04-v1.md",
@@ -848,9 +1761,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Business"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Business",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-business-05-v1.md",
@@ -859,9 +1783,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Business"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Business",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-finance-01-v1.md",
@@ -870,9 +1805,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Finance"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Finance",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-finance-02-v1.md",
@@ -881,9 +1827,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Finance"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Finance",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-finance-03-v1.md",
@@ -892,9 +1849,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Finance"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Finance",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-finance-04-v1.md",
@@ -903,9 +1871,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Finance"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Finance",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-finance-05-v1.md",
@@ -914,9 +1893,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Finance"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Finance",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-history-01-v1.md",
@@ -925,9 +1915,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "History and civics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "History and civics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-history-02-v1.md",
@@ -936,9 +1937,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "History and civics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "History and civics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-history-03-v1.md",
@@ -947,9 +1959,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "History and civics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "History and civics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-history-04-v1.md",
@@ -958,9 +1981,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "History and civics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "History and civics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-history-05-v1.md",
@@ -969,9 +2003,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "History and civics"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "History and civics",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-geography-01-v1.md",
@@ -980,9 +2025,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Geography"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Geography",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-geography-02-v1.md",
@@ -991,9 +2047,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Geography"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Geography",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-geography-03-v1.md",
@@ -1002,9 +2069,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Geography"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Geography",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-geography-04-v1.md",
@@ -1013,9 +2091,20 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Geography"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Geography",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     },
     {
       "path": "texts/dialogue-geography-05-v1.md",
@@ -1024,16 +2113,27 @@
       "rights_basis": "Original material drafted for this project; no third-party source copied",
       "consent": true,
       "data_type": "synthetic_instruction_dialogue",
-      "review_status": "pending_independent_human_review",
-      "human_reviewed": false,
-      "domain": "Geography"
+      "review_status": "independently_human_reviewed",
+      "human_reviewed": true,
+      "domain": "Geography",
+      "reviewer": "David",
+      "reviewed_at": "2026-11-29T09:19:56.570Z",
+      "review_notes": "David confirms personally reviewing this document and checking factual accuracy, clarity, nonduplication, safety, rights and provenance, and training quality. Reviewer reported the document was good.",
+      "review_checks": {
+        "factual_accuracy": true,
+        "clarity": true,
+        "nonduplication": true,
+        "safety": true,
+        "rights_and_provenance": true,
+        "training_quality": true
+      }
     }
   ],
   "document_count": 100,
   "review_policy": {
-    "human_review_completed": false,
+    "human_review_completed": true,
     "automated_checks_are_not_human_review": true,
-    "release_blocked_until_review": true,
-    "note": "The 25 original reference documents are authorised for controlled project research but have not been independently human-reviewed. The 75 new synthetic dialogue documents remain pending independent human review and are excluded from NOVA-Core shared retrieval until approved. All 100 are tracked in the review register."
+    "release_blocked_until_review": false,
+    "note": "The project owner reports that David personally reviewed all 100 documents against all six required review criteria. This records the review attestation; automated validation and training evaluation must still pass."
   }
 }
