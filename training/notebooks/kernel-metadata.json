@@ -1,0 +1,13 @@
+{
+  "id": "olatunjimoji/notebook681d1de58f",
+  "title": "NOVA 5H Training",
+  "code_file": "NOVA_5H_Training.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
