@@ -23,29 +23,24 @@ Model distance, cost, temperature and other changing quantities.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is functions and graphs?
+Summarise Functions and graphs clearly.
 <|assistant|>
-A function assigns exactly one output to each permitted input. Graphs show input-output pairs and reveal slope, intercepts and trends. The key is to state the conditions under which the idea applies.
+A function assigns exactly one output to each permitted input. Graphs show input-output pairs and reveal slope, intercepts and trends.
 
 <|user|>
-Give a simple example of functions and graphs.
+Work through an example.
 <|assistant|>
-For example, For f(x)=3x+2, input 4 gives 14; the straight-line graph has slope 3. This shows how the definition works in a concrete case.
+For f(x)=3x+2, input 4 gives 14; the straight-line graph has slope 3.
 
 <|user|>
-What common mistake should I avoid about functions and graphs?
+What should I not assume?
 <|assistant|>
-A frequent mistake is this: A graph giving two outputs for one x-value is not a function of x. Check the assumptions before applying a rule.
+A graph giving two outputs for one x-value is not a function of x.
 
 <|user|>
-Where is functions and graphs useful?
+How can this guide a decision?
 <|assistant|>
-In practice, Model distance, cost, temperature and other changing quantities. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of functions and graphs?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Model distance, cost, temperature and other changing quantities.
 
 ## Provenance and limitations
 
