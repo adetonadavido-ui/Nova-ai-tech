@@ -23,29 +23,24 @@ Compare independent sources and distinguish evidence from interpretation.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is historical evidence?
+Explain Historical evidence in your own words.
 <|assistant|>
-Historians evaluate primary sources, secondary interpretations, context, authorship, purpose and corroboration. Evidence may be incomplete or biased. The key is to state the conditions under which the idea applies.
+Historians evaluate primary sources, secondary interpretations, context, authorship, purpose and corroboration. Evidence may be incomplete or biased.
 
 <|user|>
-Give a simple example of historical evidence.
+Give a simple example.
 <|assistant|>
-For example, A letter from an event's time reveals one person's view but may not represent a whole population. This shows how the definition works in a concrete case.
+A letter from an event's time reveals one person's view but may not represent a whole population.
 
 <|user|>
-What common mistake should I avoid about historical evidence?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: A source being old does not make it accurate or neutral. Check the assumptions before applying a rule.
+A source being old does not make it accurate or neutral.
 
 <|user|>
-Where is historical evidence useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Compare independent sources and distinguish evidence from interpretation. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of historical evidence?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Compare independent sources and distinguish evidence from interpretation.
 
 ## Provenance and limitations
 
