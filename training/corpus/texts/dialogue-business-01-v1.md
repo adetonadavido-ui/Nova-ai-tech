@@ -23,29 +23,24 @@ Record assumptions and disconfirming feedback before building.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is customer discovery?
+Explain Customer discovery in your own words.
 <|assistant|>
-Customer discovery tests whether a real group experiences a problem and values a proposed solution. Interviews should investigate behaviour, not compliments. The key is to state the conditions under which the idea applies.
+Customer discovery tests whether a real group experiences a problem and values a proposed solution. Interviews should investigate behaviour, not compliments.
 
 <|user|>
-Give a simple example of customer discovery.
+Give a simple example.
 <|assistant|>
-For example, Ask potential users how they solve a problem now and what the workaround costs. This shows how the definition works in a concrete case.
+Ask potential users how they solve a problem now and what the workaround costs.
 
 <|user|>
-What common mistake should I avoid about customer discovery?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: Polite interest is not the same as adoption or willingness to pay. Check the assumptions before applying a rule.
+Polite interest is not the same as adoption or willingness to pay.
 
 <|user|>
-Where is customer discovery useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Record assumptions and disconfirming feedback before building. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of customer discovery?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Record assumptions and disconfirming feedback before building.
 
 ## Provenance and limitations
 
