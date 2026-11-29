@@ -23,29 +23,24 @@ Separate training, validation and test data.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is machine learning?
+Explain Machine learning in your own words.
 <|assistant|>
-Machine learning fits patterns from data to make predictions or decisions. Supervised learning uses labels; unsupervised learning explores structure. The key is to state the conditions under which the idea applies.
+Machine learning fits patterns from data to make predictions or decisions. Supervised learning uses labels; unsupervised learning explores structure.
 
 <|user|>
-Give a simple example of machine learning.
+Give a simple example.
 <|assistant|>
-For example, A spam classifier learns associations between message features and training labels. This shows how the definition works in a concrete case.
+A spam classifier learns associations between message features and training labels.
 
 <|user|>
-What common mistake should I avoid about machine learning?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: High training accuracy can coexist with poor unseen performance because of overfitting. Check the assumptions before applying a rule.
+High training accuracy can coexist with poor unseen performance because of overfitting.
 
 <|user|>
-Where is machine learning useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Separate training, validation and test data. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of machine learning?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Separate training, validation and test data.
 
 ## Provenance and limitations
 
