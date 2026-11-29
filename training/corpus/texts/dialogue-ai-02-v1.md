@@ -23,29 +23,24 @@ Inspect data, objective, architecture and evaluation.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is neural networks?
+What does Neural networks mean?
 <|assistant|>
-A neural network composes parameterised transformations and nonlinear activations. Training adjusts parameters to reduce a loss function. The key is to state the conditions under which the idea applies.
+A neural network composes parameterised transformations and nonlinear activations. Training adjusts parameters to reduce a loss function.
 
 <|user|>
-Give a simple example of neural networks.
+Show how it works with an example.
 <|assistant|>
-For example, A dense layer computes weighted sums plus biases and applies an activation function. This shows how the definition works in a concrete case.
+A dense layer computes weighted sums plus biases and applies an activation function.
 
 <|user|>
-What common mistake should I avoid about neural networks?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: A neural network does not automatically understand causality or guarantee factual answers. Check the assumptions before applying a rule.
+A neural network does not automatically understand causality or guarantee factual answers.
 
 <|user|>
-Where is neural networks useful?
+How could someone apply it?
 <|assistant|>
-In practice, Inspect data, objective, architecture and evaluation. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of neural networks?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Inspect data, objective, architecture and evaluation.
 
 ## Provenance and limitations
 
