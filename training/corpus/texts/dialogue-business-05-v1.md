@@ -23,29 +23,24 @@ Document responsibilities, conflicts and complaint routes.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is business ethics?
+Teach the basic idea of Business ethics.
 <|assistant|>
-Business ethics concerns fair treatment, honest communication, privacy, safety and responsibility. Governance assigns oversight and accountability. The key is to state the conditions under which the idea applies.
+Business ethics concerns fair treatment, honest communication, privacy, safety and responsibility. Governance assigns oversight and accountability.
 
 <|user|>
-Give a simple example of business ethics.
+Give an everyday example.
 <|assistant|>
-For example, A business should explain how customer data is used and collect only what it needs. This shows how the definition works in a concrete case.
+A business should explain how customer data is used and collect only what it needs.
 
 <|user|>
-What common mistake should I avoid about business ethics?
+What misconception can cause errors?
 <|assistant|>
-A frequent mistake is this: Legal compliance is a minimum standard, not the whole of ethical conduct. Check the assumptions before applying a rule.
+Legal compliance is a minimum standard, not the whole of ethical conduct.
 
 <|user|>
-Where is business ethics useful?
+When might this knowledge help?
 <|assistant|>
-In practice, Document responsibilities, conflicts and complaint routes. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of business ethics?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Document responsibilities, conflicts and complaint routes.
 
 ## Provenance and limitations
 
