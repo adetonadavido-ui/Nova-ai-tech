@@ -23,29 +23,24 @@ Translate word problems into equations and interpret the result.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is linear equations?
+What does Linear equations mean?
 <|assistant|>
-A linear equation states that two expressions are equal and the unknown has power one. Applying the same operation to both sides preserves equality. The key is to state the conditions under which the idea applies.
+A linear equation states that two expressions are equal and the unknown has power one. Applying the same operation to both sides preserves equality.
 
 <|user|>
-Give a simple example of linear equations.
+Show how it works with an example.
 <|assistant|>
-For example, For 5x - 3 = 17, add 3 and divide by 5 to obtain x = 4. This shows how the definition works in a concrete case.
+For 5x - 3 = 17, add 3 and divide by 5 to obtain x = 4.
 
 <|user|>
-What common mistake should I avoid about linear equations?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: Changing only one side breaks the balance; substitute the answer to check it. Check the assumptions before applying a rule.
+Changing only one side breaks the balance; substitute the answer to check it.
 
 <|user|>
-Where is linear equations useful?
+How could someone apply it?
 <|assistant|>
-In practice, Translate word problems into equations and interpret the result. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of linear equations?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Translate word problems into equations and interpret the result.
 
 ## Provenance and limitations
 
