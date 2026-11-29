@@ -23,29 +23,24 @@ Compare products using equal time periods and total costs.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is simple and compound interest?
+Explain Simple and compound interest in your own words.
 <|assistant|>
-Simple interest is calculated on original principal; compound interest is calculated on principal plus accumulated interest. The key is to state the conditions under which the idea applies.
+Simple interest is calculated on original principal; compound interest is calculated on principal plus accumulated interest.
 
 <|user|>
-Give a simple example of simple and compound interest.
+Give a simple example.
 <|assistant|>
-For example, At 10 percent annual compound interest, 100 units become 110 after one year and 121 after two years. This shows how the definition works in a concrete case.
+At 10 percent annual compound interest, 100 units become 110 after one year and 121 after two years.
 
 <|user|>
-What common mistake should I avoid about simple and compound interest?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: Check compounding frequency, fees and whether a rate is nominal or effective. Check the assumptions before applying a rule.
+Check compounding frequency, fees and whether a rate is nominal or effective.
 
 <|user|>
-Where is simple and compound interest useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Compare products using equal time periods and total costs. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of simple and compound interest?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Compare products using equal time periods and total costs.
 
 ## Provenance and limitations
 
