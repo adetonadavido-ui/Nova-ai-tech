@@ -23,29 +23,24 @@ Connect seismic observations and density to Earth's structure.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is earth's interior?
+Explain Earth's interior in your own words.
 <|assistant|>
-Earth has crust, mantle and core with different compositions and physical behaviours. Seismic waves provide evidence because their paths change through materials. The key is to state the conditions under which the idea applies.
+Earth has crust, mantle and core with different compositions and physical behaviours. Seismic waves provide evidence because their paths change through materials.
 
 <|user|>
-Give a simple example of earth's interior.
+Give a simple example.
 <|assistant|>
-For example, S-waves do not travel through Earth's liquid outer core, supporting the inference that it is liquid. This shows how the definition works in a concrete case.
+S-waves do not travel through Earth's liquid outer core, supporting the inference that it is liquid.
 
 <|user|>
-What common mistake should I avoid about earth's interior?
+What is a common misunderstanding?
 <|assistant|>
-A frequent mistake is this: A layered diagram is a model, not a direct photograph or scale drawing. Check the assumptions before applying a rule.
+A layered diagram is a model, not a direct photograph or scale drawing.
 
 <|user|>
-Where is earth's interior useful?
+Where is this idea useful?
 <|assistant|>
-In practice, Connect seismic observations and density to Earth's structure. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of earth's interior?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Connect seismic observations and density to Earth's structure.
 
 ## Provenance and limitations
 
