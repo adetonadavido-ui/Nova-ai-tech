@@ -478,7 +478,11 @@ def main():
         saved_args = checkpoint.get("training_args", {})
         for key in ("vocab_size", "context", "width", "layers", "heads", "batch_size",
                     "eval_interval", "learning_rate", "validation_fraction", "seed", "deterministic", "max_unknown_rate", "tokenizer_type", "preset"):
-            if key in saved_args and saved_args[key] != getattr(args, key):
+            # The checkpoint records this setting as tokenizer_type, while the CLI
+            # exposes it as args.tokenizer. Map the persisted name explicitly so
+            # valid checkpoints can resume instead of raising AttributeError.
+            arg_name = "tokenizer" if key == "tokenizer_type" else key
+            if key in saved_args and saved_args[key] != getattr(args, arg_name, None):
                 raise SystemExit(f"Resume setting {key} differs from the original run.")
         if "device" in saved_args and saved_args["device"] not in (args.device, str(device), device.type):
             raise SystemExit("Resume device differs from the original run; use the original device for reproducibility.")
