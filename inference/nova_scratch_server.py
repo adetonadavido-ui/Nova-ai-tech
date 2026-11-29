@@ -75,6 +75,9 @@ def load_checkpoint():
     state = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     if not isinstance(state, dict) or not isinstance(state.get("config"), dict):
         raise RuntimeError("Invalid NOVA checkpoint structure.")
+    architecture_version = state.get("architecture_version")
+    if architecture_version not in (None, "nova-decoder-v1"):
+        raise RuntimeError(f"Unsupported NOVA architecture version: {architecture_version}")
     config = NOVATransformerConfig(**state["config"])
     tokenizer_data = json.loads(tokenizer_path.read_text(encoding="utf-8"))
     if tokenizer_data.get("format") == "nova-byte-bpe-v1":
