@@ -23,29 +23,24 @@ Assess patch size, corridors and barriers.
 ## Original instruction-tuning dialogue
 
 <|user|>
-What is habitat fragmentation?
+What does Habitat fragmentation mean?
 <|assistant|>
-Fragmentation divides continuous habitat into smaller patches separated by roads or settlements. It can isolate populations and change edge conditions. The key is to state the conditions under which the idea applies.
+Fragmentation divides continuous habitat into smaller patches separated by roads or settlements. It can isolate populations and change edge conditions.
 
 <|user|>
-Give a simple example of habitat fragmentation.
+Show how it works with an example.
 <|assistant|>
-For example, A road through woodland may make movement harder for some animals. This shows how the definition works in a concrete case.
+A road through woodland may make movement harder for some animals.
 
 <|user|>
-What common mistake should I avoid about habitat fragmentation?
+What mistake should learners avoid?
 <|assistant|>
-A frequent mistake is this: Effects vary by species; some use edges while others avoid them. Check the assumptions before applying a rule.
+Effects vary by species; some use edges while others avoid them.
 
 <|user|>
-Where is habitat fragmentation useful?
+How could someone apply it?
 <|assistant|>
-In practice, Assess patch size, corridors and barriers. Choose a method that fits the evidence and explain its limits.
-
-<|user|>
-How can I check my understanding of habitat fragmentation?
-<|assistant|>
-Try explaining the idea in your own words, work through the example and create a new example. Check that the reasoning follows the assumptions and that units or evidence are handled correctly.
+Assess patch size, corridors and barriers.
 
 ## Provenance and limitations
 
