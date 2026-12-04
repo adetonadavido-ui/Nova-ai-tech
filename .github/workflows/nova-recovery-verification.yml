@@ -108,8 +108,8 @@ jobs:
             --eval-interval 1 \
             --batch-size 4 \
             --learning-rate 0.00002 \
-            --min-training-pairs 300 \
-            --min-validation-pairs 15 \
+            --min-training-pairs 260 \
+            --min-validation-pairs 25 \
             --seed 42 \
             --output artifacts/recovery-smoke/instruction-tuning
 
