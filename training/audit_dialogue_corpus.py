@@ -11,9 +11,12 @@ PAIR = re.compile(r"<\|user\|>\s*(.*?)\s*<\|assistant\|>\s*(.*?)(?=\s*<\|user\|>
 
 def main():
     parser=argparse.ArgumentParser()
+    parser.add_argument("--corpus",type=Path,default=ROOT)
+    parser.add_argument("--manifest",type=Path,default=MANIFEST)
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
-    data=json.loads(MANIFEST.read_text(encoding="utf-8"))
+    corpus_root=args.corpus.resolve()
+    data=json.loads(args.manifest.read_text(encoding="utf-8"))
     docs=data.get("documents",[])
     if len(docs)!=100 or data.get("document_count")!=100:
         raise SystemExit(f"Expected exactly 100 manifest documents, found {len(docs)}")
@@ -23,8 +26,8 @@ def main():
     rows=[]
     for item in docs:
         rel=Path(item["path"])
-        path=(ROOT/rel).resolve()
-        if ROOT.resolve() not in path.parents or not path.is_file():
+        path=(corpus_root/rel).resolve()
+        if corpus_root not in path.parents or not path.is_file():
             raise SystemExit(f"Missing or unsafe corpus path: {rel}")
         if rel.as_posix() in seen_paths: raise SystemExit(f"Duplicate path: {rel}")
         seen_paths.add(rel.as_posix())
