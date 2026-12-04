@@ -35,7 +35,8 @@ jobs:
       - name: Install project dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt -r training/requirements-scratch.txt
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt "numpy>=1.26,<3.0"
 
       - name: Compile Python source
         run: python -m compileall -q backend training inference
