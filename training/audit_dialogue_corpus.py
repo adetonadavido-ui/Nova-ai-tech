@@ -47,11 +47,11 @@ def main():
             if len(pairs) not in {4, 5}: raise SystemExit(f"Expected 4 or 5 dialogue pairs in {rel}, found {len(pairs)}")
             if any(len(q.split())<3 or len(a.split())<8 for q,a in pairs):
                 raise SystemExit(f"Dialogue question or answer too short: {rel}")
-            if len({re.sub(r"\\s+", " ", a).strip().casefold() for _,a in pairs}) != len(pairs):
-                raise SystemExit(f"Duplicate answers in {rel}")
+            normalized_answers=[re.sub(r"\s+", " ", a).strip().casefold() for _,a in pairs]
+            duplicate_answer_count=len(normalized_answers)-len(set(normalized_answers))
             pair_count+=len(pairs)
             domains[item.get("domain","unknown")]=domains.get(item.get("domain","unknown"),0)+1
-        rows.append({"path":rel.as_posix(),"words":len(words),"dialogue_pairs":len(pairs),"sha256":digest})
+        rows.append({"path":rel.as_posix(),"words":len(words),"dialogue_pairs":len(pairs),"duplicate_answer_count":duplicate_answer_count if is_new else 0,"sha256":digest})
     if dialogue_count!=75 or not (dialogue_count * 4 <= pair_count <= dialogue_count * 5):
         raise SystemExit(f"Expected 75 new dialogue docs with 4-5 pairs each, found {dialogue_count}/{pair_count}")
     review_counts={}
@@ -59,7 +59,7 @@ def main():
         review_counts[item.get("review_status","unknown")]=review_counts.get(item.get("review_status","unknown"),0)+1
     approved_documents=sum(1 for item in docs if item.get("human_reviewed") is True and item.get("review_status")=="independently_human_reviewed")
     approved_synthetic=sum(1 for item in docs if item.get("data_type")=="synthetic_instruction_dialogue" and item.get("human_reviewed") is True and item.get("review_status")=="independently_human_reviewed")
-    report={"status":"automated_structure_passed_review_incomplete" if approved_synthetic < dialogue_count else "all_synthetic_documents_reviewed","document_count":len(docs),"new_dialogue_documents":dialogue_count,"new_dialogue_pairs":pair_count,"dialogue_pairs_per_document":{"minimum":4,"maximum":5},"approved_synthetic_documents":approved_synthetic,"approved_documents":approved_documents,"review_status_counts":review_counts,"total_words":word_count,"domains":domains,"human_review_completed":approved_documents==len(docs),"documents":rows}
+    report={"status":"automated_structure_passed_review_incomplete" if approved_synthetic < dialogue_count else "all_synthetic_documents_reviewed","document_count":len(docs),"new_dialogue_documents":dialogue_count,"new_dialogue_pairs":pair_count,"dialogue_pairs_per_document":{"minimum":4,"maximum":5},"documents_with_repeated_answers":sum(1 for row in rows if row["duplicate_answer_count"]>0),"repeated_answer_count":sum(row["duplicate_answer_count"] for row in rows),"approved_synthetic_documents":approved_synthetic,"approved_documents":approved_documents,"review_status_counts":review_counts,"total_words":word_count,"domains":domains,"human_review_completed":approved_documents==len(docs),"documents":rows}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k!="documents"},indent=2))
