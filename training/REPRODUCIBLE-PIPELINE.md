@@ -2,7 +2,7 @@
 
 ## Current corpus and NOVA-Core connection
 
-The manifest currently registers 100 original project-authored research documents. They are project-authorized for research use but remain pending independent human review; do not describe them as independently reviewed. NOVA-Core's built-in retrieval index loads this same `training/corpus/texts/` collection alongside its separate shared knowledge seed. Retrieval can use these documents without updating model weights. The private user library remains opt-in.
+The manifest registers 100 project-authored research documents and records all 100 as human-reviewed with six passing review checks, based on the project owner's attestation. Automated checks verify the recorded fields and corpus structure; they cannot independently verify that a reviewer read each document or establish factual accuracy. NOVA-Core's built-in retrieval index loads this same `training/corpus/texts/` collection alongside its separate shared knowledge seed. Retrieval can use these documents without updating model weights. The private user library remains opt-in.
 
 ## Corpus quality gate
 
@@ -10,9 +10,9 @@ Run `python training/audit_corpus.py --output training/corpus/audit-report.json`
 
 ## Pipeline stages
 
-1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on the project-authorized corpus. Corpus authorization is not a claim of independent factual or safety review.
+1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on conservative cleaned copies of approved corpus documents. Explicit administrative labels are excluded from the model text; original files remain unchanged. The metadata cleaner does not establish factual accuracy or safety.
 2. **Dataset validation:** `prepare_sft_dataset.py` validates SFT JSONL structure, provenance fields, approvals, unique IDs, and split isolation.
-3. **Instruction tuning:** `finetune_instructions.py` starts from a NOVA-Scratch checkpoint and trains only assistant answer tokens. It reads train and validation files only.
+3. **Instruction tuning:** `sft_nova.py` can train on the 375 reviewed corpus dialogue pairs, with complete dialogue documents held out for validation and outputs written to a separate `sft/` directory. `finetune_instructions.py` is the alternative JSONL route and trains only assistant answer tokens. Both keep the held-out test split out of training.
 4. **Held-out evaluation:** `evaluate_nova.py` reads the test split after training and writes predictions plus simple diagnostic metrics, bound to checkpoint, test-set, and tokenizer hashes.
 5. **Research-demo release gate:** `release_gate.py` checks checkpoint identity, minimum evaluation coverage, response availability, and a separate human review record. A pass is research-demo scope only; it never approves production.
 
@@ -33,7 +33,7 @@ One JSON object per line:
 {"id":"example-0001","messages":[{"role":"user","content":"Explain a prime number."},{"role":"assistant","content":"A prime number is an integer greater than 1 with exactly two positive factors: 1 and itself."}],"source":"Original NOVA project-authored example","license":"Original project content; permission for NOVA research use recorded","consent":true,"review_status":"approved"}
 ```
 
-Only use `review_status: approved` after a human has checked the answer, rights, safety and quality. Do not train on the template or on unreviewed generated answers. The assistant must have at least one answer in each training example. The word-level tokenizer can emit unknown tokens for unseen words. The byte-level BPE option uses UTF-8 byte fallback and avoids unknown-token coverage gaps, but may produce longer sequences; compare both formats on the same held-out split.
+Only use `review_status: approved` after a human has checked the answer, rights, safety and quality. Do not train on the template or on unreviewed generated answers. The JSONL SFT route is separate from the corpus-dialogue route and currently has no committed pre-approved JSONL dataset. The assistant must have at least one answer in each training example. The word-level tokenizer can emit unknown tokens for unseen words. The byte-level BPE option uses UTF-8 byte fallback and avoids unknown-token coverage gaps, but may produce longer sequences; compare both formats on the same held-out split.
 
 ## Test record
 
