@@ -1,0 +1,152 @@
+name: NOVA recovery verification
+
+on:
+  push:
+    branches:
+      - nova/research-recovery-2026-12
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nova-recovery
+  cancel-in-progress: true
+
+jobs:
+  recovery-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out NOVA recovery branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            training/requirements-scratch.txt
+
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -r training/requirements-scratch.txt
+
+      - name: Compile Python source
+        run: python -m compileall -q backend training inference
+
+      - name: Run backend tests
+        run: python -m pytest -q backend
+
+      - name: Run all training tests
+        run: python -m unittest discover -s training -p "test_*.py"
+
+      - name: Run inference tests
+        run: python -m unittest discover -s inference -p "test_*.py"
+
+      - name: Audit all 100 corpus documents for metadata contamination
+        run: python training/audit_corpus_text_cleaning.py --output artifacts/corpus-text-cleaning-audit.json
+
+      - name: Audit all corpus dialogue pairs and review evidence
+        run: python training/audit_dialogue_corpus.py --output artifacts/dialogue-corpus-audit.json
+
+      - name: Audit corpus integrity and duplicate content
+        run: python training/audit_corpus.py --output artifacts/corpus-integrity-audit.json
+
+      - name: Compare word and BPE tokenizers
+        run: |
+          python training/compare_tokenizers.py \
+            --vocab-size 512 \
+            --seed 42 \
+            --validation-fraction 0.10 \
+            --output artifacts/tokenizer-comparison.json
+
+      - name: Run a tiny CPU pretraining pipeline smoke test
+        run: |
+          python training/pretrain_from_scratch.py \
+            --tokenizer bpe \
+            --vocab-size 512 \
+            --device cpu \
+            --context 32 \
+            --width 32 \
+            --layers 1 \
+            --heads 2 \
+            --batch-size 2 \
+            --steps 4 \
+            --eval-interval 2 \
+            --learning-rate 0.0003 \
+            --seed 42 \
+            --output artifacts/recovery-smoke/pretraining
+
+      - name: Run a tiny CPU assistant-span SFT smoke test without overwriting base
+        run: |
+          python training/sft_nova.py \
+            --checkpoint artifacts/recovery-smoke/pretraining/best.pt \
+            --corpus training/corpus \
+            --steps 3 \
+            --eval-interval 1 \
+            --batch-size 4 \
+            --learning-rate 0.00002 \
+            --min-training-pairs 300 \
+            --min-validation-pairs 15 \
+            --seed 42 \
+            --output artifacts/recovery-smoke/instruction-tuning
+
+      - name: Confirm pretraining checkpoint was preserved
+        run: |
+          test -f artifacts/recovery-smoke/pretraining/best.pt
+          test -f artifacts/recovery-smoke/pretraining/last.pt
+          test -f artifacts/recovery-smoke/instruction-tuning/best.pt
+          test -f artifacts/recovery-smoke/instruction-tuning/last.pt
+          python - <<'PY'
+          import torch
+          base = torch.load("artifacts/recovery-smoke/pretraining/best.pt", map_location="cpu", weights_only=False)
+          tuned = torch.load("artifacts/recovery-smoke/instruction-tuning/best.pt", map_location="cpu", weights_only=False)
+          assert base.get("sft") is None
+          assert tuned.get("sft", {}).get("status") == "assistant_span_supervised_finetuning_completed"
+          print({"base_step": base.get("step"), "sft_step": tuned.get("sft", {}).get("best_step"), "base_preserved": True})
+          PY
+
+      - name: Validate base and SFT checkpoint/tokenizer pairs
+        run: |
+          python training/validate_checkpoint.py \
+            --checkpoint artifacts/recovery-smoke/pretraining/best.pt \
+            --output artifacts/base-checkpoint-validation.json
+          python training/validate_checkpoint.py \
+            --checkpoint artifacts/recovery-smoke/instruction-tuning/best.pt \
+            --tokenizer artifacts/recovery-smoke/instruction-tuning/tokenizer.json \
+            --output artifacts/sft-checkpoint-validation.json
+
+      - name: Compare pretraining and SFT responses
+        env:
+          PYTHONPATH: training
+        run: |
+          python training/compare_nova_checkpoints.py \
+            --baseline artifacts/recovery-smoke/pretraining/best.pt \
+            --candidate artifacts/recovery-smoke/instruction-tuning/best.pt \
+            --tokenizer artifacts/recovery-smoke/pretraining/tokenizer.json \
+            --output artifacts/checkpoint-response-comparison.json
+
+      - name: Diagnose generation distribution
+        env:
+          PYTHONPATH: training
+        run: |
+          python training/diagnose_generation.py \
+            --baseline artifacts/recovery-smoke/pretraining/best.pt \
+            --candidate artifacts/recovery-smoke/instruction-tuning/best.pt \
+            --tokenizer artifacts/recovery-smoke/pretraining/tokenizer.json \
+            --output artifacts/generation-diagnostics.json
+
+      - name: Upload recovery reports and smoke-test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-recovery-verification
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 7
