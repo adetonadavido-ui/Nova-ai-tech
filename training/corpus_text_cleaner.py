@@ -1,7 +1,7 @@
 """Conservative removal and auditing of NOVA corpus administration labels.
 
-Only complete, explicitly labelled metadata lines are removed. Educational
-headings and prose are preserved. Original source files are never modified.
+Explicit metadata lines, leading YAML frontmatter, and trailing administrative
+sections are removed from generated training copies. Original source files are never modified.
 """
 from __future__ import annotations
 
