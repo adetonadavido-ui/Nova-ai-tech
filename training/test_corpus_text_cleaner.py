@@ -35,6 +35,22 @@ class CorpusTextCleanerTests(unittest.TestCase):
         self.assertEqual(result.text, source)
         self.assertEqual(result.removed_lines, ())
 
+    def test_removes_trailing_provenance_section_from_training_text(self):
+        source = (
+            "# Lesson\n"
+            "A relational database stores records in tables.\n\n"
+            "## Original instruction-tuning dialogue\n"
+            "<|user|>\nWhat is a primary key?\n"
+            "<|assistant|>\nA primary key identifies a row.\n\n"
+            "## Provenance and limitations\n"
+            "Original synthetic educational material.\n"
+            "This note remains pending independent human review.\n"
+        )
+        result = clean_corpus_text(source)
+        self.assertIn("A primary key identifies a row.", result.text)
+        self.assertNotIn("Provenance and limitations", result.text)
+        self.assertNotIn("pending independent human review", result.text.lower())
+
     def test_audit_reports_removed_metadata(self):
         report = audit_corpus_text("**Dataset ID:** x\n\nUseful content here.")
         self.assertEqual(report["removed_line_count"], 1)
