@@ -17,6 +17,8 @@ from pathlib import Path
 
 from nova_tokenizer import NOVATokenizer
 from nova_bpe_tokenizer import NOVABPETokenizer
+from corpus_text_cleaner import clean_corpus_text
+import tempfile
 
 
 def load_corpus(manifest_path: Path, corpus_root: Path):
@@ -48,7 +50,10 @@ def load_corpus(manifest_path: Path, corpus_root: Path):
             raise ValueError(f"Empty corpus document: {relative}")
         seen_paths.add(candidate)
         seen_hashes.add(digest)
-        files.append((candidate, raw.decode("utf-8")))
+        cleaned = clean_corpus_text(raw.decode("utf-8")).text
+        if not cleaned:
+            raise ValueError(f"Document has no training content after metadata cleaning: {relative}")
+        files.append((candidate, cleaned))
     declared = manifest.get("document_count")
     if declared is not None and declared != len(files):
         raise ValueError(f"Manifest declares {declared} documents but contains {len(files)}.")
@@ -126,15 +131,21 @@ def benchmark_tokenizer(tokenizer, documents, repeats: int, word_level: bool):
 
 
 def fit_tokenizer(train_files, vocab_size: int, kind: str):
-    paths = [path for path, _ in train_files]
-    start = time.perf_counter()
-    if kind == "word":
-        tokenizer = NOVATokenizer.train(paths, max_vocab_size=vocab_size)
-    elif kind == "bpe":
-        tokenizer = NOVABPETokenizer.train(paths, vocab_size=vocab_size)
-    else:
-        raise ValueError(f"Unknown tokenizer kind: {kind}")
-    return tokenizer, round(time.perf_counter() - start, 6)
+    with tempfile.TemporaryDirectory(prefix="nova-clean-tokenizer-") as directory:
+        paths = []
+        for index, (_, text) in enumerate(train_files):
+            path = Path(directory) / f"{index:03d}.txt"
+            path.write_text(text + "\n", encoding="utf-8")
+            paths.append(path)
+        start = time.perf_counter()
+        if kind == "word":
+            tokenizer = NOVATokenizer.train(paths, max_vocab_size=vocab_size)
+        elif kind == "bpe":
+            tokenizer = NOVABPETokenizer.train(paths, vocab_size=vocab_size)
+        else:
+            raise ValueError(f"Unknown tokenizer kind: {kind}")
+        elapsed = round(time.perf_counter() - start, 6)
+    return tokenizer, elapsed
 
 
 def run_benchmark(manifest_path: Path, corpus_root: Path, vocab_size: int,
@@ -148,10 +159,10 @@ def run_benchmark(manifest_path: Path, corpus_root: Path, vocab_size: int,
     word, word_fit_seconds = fit_tokenizer(train, vocab_size, "word")
     bpe, bpe_fit_seconds = fit_tokenizer(train, vocab_size, "bpe")
     train_hash = hashlib.sha256("\n".join(sorted(
-        hashlib.sha256(path.read_bytes()).hexdigest() for path, _ in train
+        hashlib.sha256(text.encode("utf-8")).hexdigest() for _, text in train
     )).encode("utf-8")).hexdigest()
     validation_hash = hashlib.sha256("\n".join(sorted(
-        hashlib.sha256(path.read_bytes()).hexdigest() for path, _ in validation
+        hashlib.sha256(text.encode("utf-8")).hexdigest() for _, text in validation
     )).encode("utf-8")).hexdigest()
     return {
         "schema": "nova-tokenizer-benchmark-v2",
