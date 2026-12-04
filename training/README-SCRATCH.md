@@ -32,13 +32,13 @@ final held-out test set remain necessary.
 
 ## Current original corpus
 
-The repository now includes 100 original project-authored educational, technical and structured dialogue documents under `training/corpus/texts/`, registered in `corpus_manifest.json`. The manifest records project authorship, the project's use/consent basis, and exact file paths. The collection is also connected to NOVA-Core's built-in retrieval index. This is a broader research seed, not an encyclopaedia or a sufficient dataset for a capable general assistant. Continue adding diverse, reviewed material and retain provenance for every document.
+The repository includes 100 original project-authored educational, technical and structured dialogue documents under `training/corpus/texts/`, registered in `corpus_manifest.json`. The manifest records project authorship, use/consent basis, exact file paths, and the project owner's attestation that all 100 documents were reviewed against six criteria. Automated checks verify the recorded fields but cannot independently prove the review or establish factual accuracy. The collection is also connected to NOVA-Core's built-in retrieval index. This is a broader research seed, not an encyclopaedia or a sufficient dataset for a capable general assistant. Continue adding diverse, reviewed material and retain provenance for every document.
 
 Do not use private chats, personal records, credentials, copyrighted books, or scraped websites without a valid rights basis and appropriate consent.
 
 ## Corpus quality audit
 
-Before a new training run, inspect corpus integrity, explicit administrative metadata, and vocabulary coverage. The cleaner removes only labelled metadata lines and leading YAML frontmatter from generated training copies; source documents remain unchanged:
+Before a new training run, inspect corpus integrity, explicit administrative metadata, and vocabulary coverage. The cleaner removes explicitly labelled metadata lines, leading YAML frontmatter, and trailing provenance/review sections from generated training copies; source documents remain unchanged:
 
 ```bash
 python training/audit_corpus_text_cleaning.py --output training/corpus/text-cleaning-audit.json
@@ -150,7 +150,7 @@ The complete staged workflow is documented in [REPRODUCIBLE-PIPELINE.md](REPRODU
 - a separate held-out evaluation runner that does not expose test answers to training;
 - run manifests with checkpoint and dataset hashes, seed, hyperparameters and software versions.
 
-No SFT examples are pre-approved in the repository. Add original examples to separate train, validation and test files, and have a human review every record before setting `review_status` to `approved`. The SFT trainer deliberately rejects unreviewed examples.
+The repository includes 75 synthetic dialogue documents (375 question/answer pairs) in the 100-document corpus. `sft_nova.py` can use those pairs after the manifest review gate passes; the gate relies on the project owner's recorded attestation and does not independently verify review actions. The separate JSONL route (`finetune_instructions.py`) has no committed pre-approved train/validation/test dataset. Add original examples and have a human review every record before setting `review_status` to `approved`. The JSONL trainer deliberately rejects unreviewed examples.
 
 ## Adaptation, evaluation, and release
 
@@ -549,7 +549,7 @@ Run the audit with a stricter near-duplicate threshold when desired:
 python training/audit_corpus.py --near-duplicate-threshold 0.75 --output training/corpus/audit-report.json
 ```
 
-Near-duplicate matches are candidates for human inspection, not proof of copying. Structural profiles are triage signals, not a numeric quality score. Manifest review flags are declarations, not independent proof of review. The current 100-document corpus remains pending independent human review; do not describe it as fully reviewed.
+Near-duplicate matches are candidates for human inspection, not proof of copying. Structural profiles are triage signals, not a numeric quality score. The manifest records all 100 documents as reviewed based on the project owner's attestation; manifest flags are declarations, not independent proof of review. Embedded pending-review labels in source documents are stale metadata and are excluded from generated training copies by the conservative cleaner.
 
 The evaluation scorecard now also reports empty responses, repeated normalized responses, response-length distribution and hashes of repeated outputs. These diagnostics help reveal collapse or generic-output patterns but cannot establish semantic quality. Review predictions individually before any release decision.
 
