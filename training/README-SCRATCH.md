@@ -38,9 +38,11 @@ Do not use private chats, personal records, credentials, copyrighted books, or s
 
 ## Corpus quality audit
 
-Before a new training run, inspect corpus integrity and vocabulary coverage:
+Before a new training run, inspect corpus integrity, explicit administrative metadata, and vocabulary coverage. The cleaner removes only labelled metadata lines and leading YAML frontmatter from generated training copies; source documents remain unchanged:
 
 ```bash
+python training/audit_corpus_text_cleaning.py --output training/corpus/text-cleaning-audit.json
+python training/audit_dialogue_corpus.py --output training/corpus/dialogue-audit.json
 python training/audit_corpus.py --output training/corpus/audit-report.json
 ```
 
