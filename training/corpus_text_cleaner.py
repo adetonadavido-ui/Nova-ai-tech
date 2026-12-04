@@ -32,7 +32,15 @@ def clean_corpus_text(text: str) -> CleaningResult:
     removed: list[str] = []
     in_frontmatter = False
     frontmatter_seen = False
+    in_admin_tail = False
     for index, line in enumerate(lines):
+        if in_admin_tail:
+            removed.append(line)
+            continue
+        if ADMIN_SECTION.match(line):
+            in_admin_tail = True
+            removed.append(line)
+            continue
         if index == 0 and FRONTMATTER_LINE.match(line):
             in_frontmatter = True
             frontmatter_seen = True
@@ -68,4 +76,5 @@ def audit_corpus_text(text: str) -> dict:
         "removed_line_count": len(result.removed_lines),
         "removed_lines": list(result.removed_lines),
         "has_training_content": bool(result.text),
+        "pending_review_label_removed": any("pending independent human review" in line.lower() for line in result.removed_lines),
     }
