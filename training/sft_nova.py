@@ -15,6 +15,7 @@ from nova_bpe_tokenizer import NOVABPETokenizer
 from nova_tokenizer import NOVATokenizer
 from nova_transformer import NOVATransformer, NOVATransformerConfig
 from corpus_review_gate import load_reviewed_dialogue_paths, validate_reviewed_dialogue_record
+from corpus_text_cleaner import clean_corpus_text
 
 PAIR_PATTERN = re.compile(
     r"<\|user\|>\s*(.*?)\s*<\|assistant\|>\s*(.*?)(?=\s*<\|user\|>|\Z)",
@@ -25,7 +26,7 @@ PAIR_PATTERN = re.compile(
 def read_pairs(paths):
     pairs = []
     for path in paths:
-        text = Path(path).read_text(encoding="utf-8")
+        text = clean_corpus_text(Path(path).read_text(encoding="utf-8")).text
         for match in PAIR_PATTERN.finditer(text):
             question, answer = match.group(1).strip(), match.group(2).strip()
             if question and answer:
@@ -87,17 +88,28 @@ def masked_loss(model, batch, device):
 
 @torch.no_grad()
 def evaluate(model, examples, batch_size, device):
+    was_training = model.training
     model.eval()
-    losses = []
-    for start in range(0, len(examples), batch_size):
-        losses.append(masked_loss(model, examples[start:start + batch_size], device).item())
-    model.train()
-    return sum(losses) / max(1, len(losses))
+    weighted_loss = 0.0
+    supervised_tokens = 0.0
+    try:
+        for start in range(0, len(examples), batch_size):
+            batch_rows = examples[start:start + batch_size]
+            loss = masked_loss(model, batch_rows, device)
+            token_count = float(torch.stack([row[2] for row in batch_rows]).sum().item())
+            weighted_loss += float(loss.item()) * token_count
+            supervised_tokens += token_count
+    finally:
+        model.train(was_training)
+    if supervised_tokens <= 0:
+        raise ValueError("SFT validation contains no supervised assistant tokens.")
+    return weighted_loss / supervised_tokens
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=None, help="Separate SFT output directory; base checkpoint is never overwritten.")
     parser.add_argument("--corpus", type=Path, default=Path("training/corpus"))
     parser.add_argument("--steps", type=int, default=800)
     parser.add_argument("--eval-interval", type=int, default=100)
@@ -112,8 +124,14 @@ def main():
 
     checkpoint_path = args.checkpoint.resolve()
     run_dir = checkpoint_path.parent
+    output_dir = (args.output or (run_dir / "sft")).resolve()
     provenance_path = run_dir / "corpus_provenance.json"
     tokenizer_path = run_dir / "tokenizer.json"
+    if output_dir == run_dir:
+        raise SystemExit("SFT output must be separate; refusing to overwrite pretraining artifacts.")
+    if output_dir.exists() and any(output_dir.iterdir()):
+        raise SystemExit(f"SFT output directory is not empty: {output_dir}")
+    output_dir.mkdir(parents=True, exist_ok=True)
     if not checkpoint_path.is_file() or not provenance_path.is_file() or not tokenizer_path.is_file():
         raise SystemExit("Checkpoint, corpus_provenance.json and tokenizer.json are required.")
 
