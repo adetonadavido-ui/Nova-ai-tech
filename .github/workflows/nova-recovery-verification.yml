@@ -41,6 +41,21 @@ jobs:
       - name: Compile Python source
         run: python -m compileall -q backend training inference
 
+      - name: Validate recovery notebook JSON and Python cells
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("training/notebooks/NOVA_Recovery_Diagnostics.ipynb")
+          notebook = json.loads(path.read_text(encoding="utf-8"))
+          assert notebook.get("nbformat") == 4
+          code_cells = [cell for cell in notebook.get("cells", []) if cell.get("cell_type") == "code"]
+          assert code_cells, "Recovery notebook has no code cells"
+          for index, cell in enumerate(code_cells):
+              compile("".join(cell.get("source", [])), f"{path}:cell-{index}", "exec")
+          print(f"Notebook valid: {len(code_cells)} executable Python cells")
+          PY
+
       - name: Run backend tests
         run: python -m pytest -q backend
 
