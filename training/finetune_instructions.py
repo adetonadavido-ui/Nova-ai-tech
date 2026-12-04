@@ -5,6 +5,7 @@ read by this trainer; use evaluate_nova.py separately after training.
 """
 from __future__ import annotations
 import argparse, hashlib, json, math, random, time, platform
+from datetime import date
 from pathlib import Path
 import numpy as np
 import torch
@@ -37,6 +38,17 @@ def load_examples(path, tokenizer, context, require_approved=True):
             raise ValueError(f"{path}:{line_no}: provenance/consent must be explicit")
         if require_approved and item["review_status"]!="approved":
             raise ValueError(f"{path}:{line_no}: review_status must be approved before training")
+        if require_approved:
+            review = item.get("human_review")
+            if not isinstance(review, dict) or not isinstance(review.get("reviewer"), str) or not review["reviewer"].strip():
+                raise ValueError(f"{path}:{line_no}: human_review.reviewer is required before training")
+            review_date = review.get("date", review.get("reviewed_at"))
+            if not isinstance(review_date, str):
+                raise ValueError(f"{path}:{line_no}: human_review.date is required before training")
+            try:
+                date.fromisoformat(review_date)
+            except ValueError as error:
+                raise ValueError(f"{path}:{line_no}: human_review.date must be a valid ISO date") from error
         messages=item["messages"]
         if not isinstance(messages,list) or not messages: raise ValueError(f"{path}:{line_no}: messages must be a non-empty array")
         bos=tokenizer.token_to_id("<|bos|>")
