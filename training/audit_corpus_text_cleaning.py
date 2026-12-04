@@ -51,6 +51,7 @@ def run_audit(manifest_path: Path, corpus_root: Path) -> dict:
         "document_count": len(rows),
         "documents_with_metadata_lines": len(flagged),
         "removed_metadata_line_count": sum(row["removed_line_count"] for row in rows),
+        "documents_with_stale_pending_review_labels": sum(bool(row["pending_review_label_removed"]) for row in rows),
         "total_words_before": sum(row["words_before"] for row in rows),
         "total_words_after": sum(row["words_after"] for row in rows),
         "limitations": [
