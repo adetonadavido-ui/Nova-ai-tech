@@ -32,11 +32,11 @@ def validate_evaluation_item(item, line_no, seen_ids):
     review=item.get("human_review")
     if not isinstance(review,dict) or not isinstance(review.get("reviewer"),str) or not review["reviewer"].strip():
         raise ValueError(f"Test item {eid} must include human_review.reviewer")
-    reviewed_at=review.get("reviewed_at")
-    if not isinstance(reviewed_at,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",reviewed_at):
-        raise ValueError(f"Test item {eid} must include human_review.reviewed_at in YYYY-MM-DD format")
+    review_date=review.get("date", review.get("reviewed_at"))
+    if not isinstance(review_date,str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}",review_date):
+        raise ValueError(f"Test item {eid} must include human_review.date (or legacy reviewed_at) in YYYY-MM-DD format")
     try:
-        date.fromisoformat(reviewed_at)
+        date.fromisoformat(review_date)
     except ValueError as exc:
         raise ValueError(f"Test item {eid} has an invalid human review date") from exc
     messages=item.get("messages")
