@@ -150,7 +150,7 @@ The complete staged workflow is documented in [REPRODUCIBLE-PIPELINE.md](REPRODU
 - a separate held-out evaluation runner that does not expose test answers to training;
 - run manifests with checkpoint and dataset hashes, seed, hyperparameters and software versions.
 
-The repository includes 75 synthetic dialogue documents (375 question/answer pairs) in the 100-document corpus. `sft_nova.py` can use those pairs after the manifest review gate passes; the gate relies on the project owner's recorded attestation and does not independently verify review actions. The separate JSONL route (`finetune_instructions.py`) has no committed pre-approved train/validation/test dataset. Add original examples and have a human review every record before setting `review_status` to `approved`. The JSONL trainer deliberately rejects unreviewed examples.
+The repository includes 75 synthetic dialogue documents (four or five question/answer pairs each; the audit reports the exact total) in the 100-document corpus. `sft_nova.py` can use those pairs after the manifest review gate passes; the gate relies on the project owner's recorded attestation and does not independently verify review actions. The separate JSONL route (`finetune_instructions.py`) has no committed pre-approved train/validation/test dataset. Add original examples and have a human review every record before setting `review_status` to `approved`. The JSONL trainer deliberately rejects unreviewed examples.
 
 ## Adaptation, evaluation, and release
 
