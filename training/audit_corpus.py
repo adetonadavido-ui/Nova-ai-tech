@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from nova_tokenizer import NOVATokenizer, TOKEN_PATTERN
+from corpus_text_cleaner import clean_corpus_text
 
 
 def load_documents(manifest_path: Path, corpus_root: Path):
@@ -38,11 +39,14 @@ def load_documents(manifest_path: Path, corpus_root: Path):
         text = raw.decode("utf-8", errors="strict").strip()
         if not text:
             raise ValueError(f"Empty document: {rel}")
+        training_text = clean_corpus_text(text).text
+        if not training_text:
+            raise ValueError(f"Document has no training content after metadata cleaning: {rel}")
         digest = hashlib.sha256(raw).hexdigest()
         if digest in seen_hashes:
             raise ValueError(f"Duplicate document content: {rel} duplicates {seen_hashes[digest]}")
         seen_hashes[digest] = rel
-        records.append({"path": rel, "text": text, "sha256": digest})
+        records.append({"path": rel, "text": text, "training_text": training_text, "sha256": digest})
     declared = data.get("document_count")
     if declared is not None and declared != len(records):
         raise ValueError(f"Manifest document_count={declared}, but {len(records)} entries exist.")
@@ -63,7 +67,7 @@ def coverage(tokenizer: NOVATokenizer, records):
     total = unknown = 0
     per_document = []
     for row in records:
-        tokens = TOKEN_PATTERN.findall(row["text"])
+        tokens = TOKEN_PATTERN.findall(row.get("training_text", row["text"]))
         unknown_count = sum(tokenizer.token_to_id(token) is None for token in tokens)
         count = len(tokens)
         total += count
@@ -87,7 +91,7 @@ def repeated_paragraphs(records):
     seen = {}
     duplicates = []
     for row in records:
-        for paragraph in re.split(r"\n\s*\n", row["text"]):
+        for paragraph in re.split(r"\n\s*\n", row.get("training_text", row["text"])):
             normalized = " ".join(paragraph.lower().split())
             if len(normalized) < 100:
                 continue
@@ -113,7 +117,7 @@ def near_duplicate_documents(records, threshold: float = 0.80, shingle_size: int
         raise ValueError("near-duplicate threshold must be between 0.5 and 1.0.")
     if shingle_size < 2:
         raise ValueError("shingle_size must be at least 2.")
-    signatures = [(row["path"], document_shingles(row["text"], shingle_size))
+    signatures = [(row["path"], document_shingles(row.get("training_text", row["text"]), shingle_size))
                   for row in records]
     candidates = []
     for index, (left_path, left) in enumerate(signatures):
@@ -142,7 +146,7 @@ def document_quality_profile(records):
     """Collect transparent structural signals; never infer factual correctness."""
     profiles = []
     for row in records:
-        text = row["text"]
+        text = row.get("training_text", row["text"])
         words = re.findall(r"\b[\w'-]+\b", text.lower())
         paragraphs = [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
         sentences = [part for part in re.split(r"(?<=[.!?])\s+", text.strip()) if part.strip()]
@@ -208,7 +212,7 @@ def run(manifest_path: Path, corpus_root: Path, vocab_size: int, validation_frac
         temp_paths = []
         for index, row in enumerate(train):
             path = Path(tmp) / f"train-{index}.txt"
-            path.write_text(row["text"], encoding="utf-8")
+            path.write_text(row.get("training_text", row["text"]), encoding="utf-8")
             temp_paths.append(path)
         tokenizer = NOVATokenizer.train(temp_paths, max_vocab_size=vocab_size)
     train_coverage = coverage(tokenizer, train)
@@ -225,6 +229,8 @@ def run(manifest_path: Path, corpus_root: Path, vocab_size: int, validation_frac
         "unique_document_hashes": len({row["sha256"] for row in records}),
         "total_characters": sum(len(row["text"]) for row in records),
         "total_words_approx": sum(len(row["text"].split()) for row in records),
+        "training_text_characters": sum(len(row["training_text"]) for row in records),
+        "training_text_words_approx": sum(len(row["training_text"].split()) for row in records),
         "tokenizer": {
             "format": "nova-word-v1",
             "vocabulary_size": tokenizer.get_vocab_size(),
