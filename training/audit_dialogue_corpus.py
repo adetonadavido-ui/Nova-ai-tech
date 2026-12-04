@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse, hashlib, json, re
 from pathlib import Path
 from corpus_review_gate import validate_corpus_review
+from corpus_text_cleaner import clean_corpus_text
 
 ROOT = Path(__file__).resolve().parent / "corpus"
 MANIFEST = ROOT / "corpus_manifest.json"
@@ -31,10 +32,11 @@ def main():
         if digest in seen_hashes: raise SystemExit(f"Duplicate document hash: {rel}")
         seen_hashes.add(digest)
         text=raw.decode("utf-8")
-        words=re.findall(r"\b[\w'-]+\b",text)
+        cleaned_text=clean_corpus_text(text).text
+        words=re.findall(r"\b[\w'-]+\b",cleaned_text)
         word_count+=len(words)
         if len(words)<100: raise SystemExit(f"Document too short (<100 words): {rel}")
-        pairs=PAIR.findall(text)
+        pairs=PAIR.findall(cleaned_text)
         is_new=item.get("data_type")=="synthetic_instruction_dialogue"
         if is_new:
             dialogue_count+=1
@@ -51,8 +53,9 @@ def main():
     review_counts={}
     for item in docs:
         review_counts[item.get("review_status","unknown")]=review_counts.get(item.get("review_status","unknown"),0)+1
-    approved=sum(1 for item in docs if item.get("human_reviewed") is True and item.get("review_status")=="independently_human_reviewed")
-    report={"status":"automated_structure_passed_human_review_pending" if approved < dialogue_count else "all_synthetic_documents_independently_reviewed","document_count":len(docs),"new_dialogue_documents":dialogue_count,"new_dialogue_pairs":pair_count,"approved_synthetic_documents":approved,"review_status_counts":review_counts,"total_words":word_count,"domains":domains,"human_review_completed":approved==len(docs),"documents":rows}
+    approved_documents=sum(1 for item in docs if item.get("human_reviewed") is True and item.get("review_status")=="independently_human_reviewed")
+    approved_synthetic=sum(1 for item in docs if item.get("data_type")=="synthetic_instruction_dialogue" and item.get("human_reviewed") is True and item.get("review_status")=="independently_human_reviewed")
+    report={"status":"automated_structure_passed_review_incomplete" if approved_synthetic < dialogue_count else "all_synthetic_documents_reviewed","document_count":len(docs),"new_dialogue_documents":dialogue_count,"new_dialogue_pairs":pair_count,"approved_synthetic_documents":approved_synthetic,"approved_documents":approved_documents,"review_status_counts":review_counts,"total_words":word_count,"domains":domains,"human_review_completed":approved_documents==len(docs),"documents":rows}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k!="documents"},indent=2))
