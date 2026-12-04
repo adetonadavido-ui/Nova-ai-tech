@@ -52,6 +52,9 @@ jobs:
       - name: Audit 100-document corpus and 375 dialogue pairs
         run: python training/audit_dialogue_corpus.py --output artifacts/corpus-100-audit.json
 
+      - name: Audit all corpus text for administrative metadata contamination
+        run: python training/audit_corpus_text_cleaning.py --output artifacts/corpus-text-cleaning-audit.json
+
       - name: Generate hash-locked human review packet for all 100 corpus documents
         run: python training/review_corpus_documents.py --template artifacts/corpus-review-packet.json
 
@@ -137,7 +140,8 @@ jobs:
             --learning-rate 0.00002 \
             --min-training-pairs 300 \
             --min-validation-pairs 15 \
-            --seed 42
+            --seed 42 \
+            --output artifacts/nova-scratch-deep-cpu/sft
 
       - name: Compare pretraining and instruction-tuned answers
         if: steps.corpus_review_gate.outputs.approved == 'true'
@@ -145,8 +149,8 @@ jobs:
           PYTHONPATH: training
         run: |
           python training/compare_nova_checkpoints.py \
-            --baseline artifacts/nova-scratch-deep-cpu/pretrain-best.pt \
-            --candidate artifacts/nova-scratch-deep-cpu/best.pt \
+            --baseline artifacts/nova-scratch-deep-cpu/best.pt \
+            --candidate artifacts/nova-scratch-deep-cpu/sft/best.pt \
             --tokenizer artifacts/nova-scratch-deep-cpu/tokenizer.json \
             --output artifacts/checkpoint-comparison.json
 
@@ -154,8 +158,8 @@ jobs:
         if: steps.corpus_review_gate.outputs.approved == 'true'
         run: |
           python training/validate_checkpoint.py \
-            --checkpoint artifacts/nova-scratch-deep-cpu/best.pt \
-            --tokenizer artifacts/nova-scratch-deep-cpu/tokenizer.json \
+            --checkpoint artifacts/nova-scratch-deep-cpu/sft/best.pt \
+            --tokenizer artifacts/nova-scratch-deep-cpu/sft/tokenizer.json \
             --output artifacts/checkpoint-validation.json
 
       - name: Diagnose first-token distribution for baseline and SFT candidate
@@ -164,8 +168,8 @@ jobs:
           PYTHONPATH: training
         run: |
           python training/diagnose_generation.py \
-            --baseline artifacts/nova-scratch-deep-cpu/pretrain-best.pt \
-            --candidate artifacts/nova-scratch-deep-cpu/best.pt \
+            --baseline artifacts/nova-scratch-deep-cpu/best.pt \
+            --candidate artifacts/nova-scratch-deep-cpu/sft/best.pt \
             --tokenizer artifacts/nova-scratch-deep-cpu/tokenizer.json \
             --output artifacts/first-token-diagnostics.json
 
@@ -183,7 +187,7 @@ jobs:
           from nova_transformer import NOVATransformer, NOVATransformerConfig
 
           run_dir = Path("artifacts/nova-scratch-deep-cpu")
-          checkpoint_path = run_dir / "best.pt"
+          checkpoint_path = run_dir / "sft" / "best.pt"
           checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
           tokenizer = NOVABPETokenizer.from_file(run_dir / "tokenizer.json")
           config = NOVATransformerConfig(**checkpoint["config"])
