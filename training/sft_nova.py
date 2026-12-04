@@ -203,9 +203,11 @@ def main():
                     for key, value in model.state_dict().items()
                 }
 
-    model.load_state_dict(best_state)
-    state["model_state_dict"] = best_state
-    state["sft"] = {
+    last_state_dict = {
+        key: value.detach().cpu().clone()
+        for key, value in model.state_dict().items()
+    }
+    sft_metadata = {
         "status": "assistant_span_supervised_finetuning_completed",
         "steps": args.steps,
         "learning_rate": args.learning_rate,
@@ -217,17 +219,25 @@ def main():
         "best_validation_response_loss": best_validation_loss,
         "best_step": best_step,
         "history": history,
+        "base_checkpoint": str(checkpoint_path),
         "objective": "cross-entropy only on assistant response tokens and EOS; user prompt tokens are masked",
     }
-    pretrain_backup = run_dir / "pretrain-best.pt"
-    if not pretrain_backup.exists():
-        shutil.copy2(checkpoint_path, pretrain_backup)
-    torch.save(state, run_dir / "best.pt")
-    torch.save(state, run_dir / "last.pt")
+    best_checkpoint = dict(state)
+    best_checkpoint["model_state_dict"] = best_state
+    best_checkpoint["sft"] = sft_metadata
+    last_checkpoint = dict(state)
+    last_checkpoint["model_state_dict"] = last_state_dict
+    last_checkpoint["sft"] = sft_metadata
+    shutil.copy2(tokenizer_path, output_dir / "tokenizer.json")
+    shutil.copy2(provenance_path, output_dir / "corpus_provenance.json")
+    torch.save(best_checkpoint, output_dir / "best.pt")
+    torch.save(last_checkpoint, output_dir / "last.pt")
     report = {
         "status": "sft_completed",
-        "pretraining_checkpoint_backup": str(pretrain_backup),
-        "final_checkpoint": str(run_dir / "best.pt"),
+        "base_checkpoint": str(checkpoint_path),
+        "base_checkpoint_preserved": True,
+        "output_directory": str(output_dir),
+        "final_checkpoint": str(output_dir / "best.pt"),
         "training_dialogue_pairs": len(train_pairs),
         "validation_dialogue_pairs": len(validation_pairs),
         "initial_validation_response_loss": initial_validation_loss,
@@ -235,7 +245,7 @@ def main():
         "best_step": best_step,
         "steps_requested": args.steps,
     }
-    (run_dir / "sft-report.json").write_text(
+    (output_dir / "sft-report.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, indent=2), flush=True)
