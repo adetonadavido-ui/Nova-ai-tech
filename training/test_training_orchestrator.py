@@ -19,14 +19,14 @@ class OrchestratorPlanTests(unittest.TestCase):
     def test_audit_and_comparison_are_always_first(self):
         plan = build_plan(self.args())
         self.assertEqual([x[0] for x in plan],
-                         ["environment_preflight", "corpus_audit", "tokenizer_comparison", "checkpoint_registry_verify", "model_lineage_index", "model_version_comparison", "run_dashboard"])
+                         ["environment_preflight", "corpus_audit", "corpus_text_cleaning_audit", "dialogue_corpus_audit", "tokenizer_comparison", "checkpoint_registry_verify", "model_lineage_index", "model_version_comparison", "run_dashboard"])
 
     def test_full_pipeline_order(self):
         plan = build_plan(self.args(
             pretrain=True, train=Path("train.jsonl"),
             validation=Path("validation.jsonl"), test=Path("test.jsonl")))
         self.assertEqual([x[0] for x in plan], [
-            "environment_preflight", "corpus_audit", "tokenizer_comparison", "scratch_pretraining",
+            "environment_preflight", "corpus_audit", "corpus_text_cleaning_audit", "dialogue_corpus_audit", "tokenizer_comparison", "scratch_pretraining",
             "scratch_checkpoint_compatibility", "training_regression_monitor", "sft_dataset_validation", "instruction_finetuning",
             "final_checkpoint_compatibility", "independent_heldout_evaluation",
             "evaluation_category_scorecard", "model_quality_intelligence", "evaluation_error_analysis", "learning_intelligence_plan", "research_cycle_proposal", "scratch_checkpoint_register",
@@ -35,15 +35,16 @@ class OrchestratorPlanTests(unittest.TestCase):
 
     def test_standalone_test_evaluation_is_included(self):
         plan = build_plan(self.args(base_checkpoint=Path("best.pt"), test=Path("test.jsonl")))
-        self.assertEqual(plan[3][0], "base_checkpoint_compatibility")
-        self.assertEqual(plan[4][0], "independent_heldout_evaluation")
-        self.assertEqual(plan[5][0], "evaluation_category_scorecard")
-        self.assertEqual(plan[6][0], "model_quality_intelligence")
-        self.assertEqual(plan[7][0], "evaluation_error_analysis")
-        self.assertEqual(plan[8][0], "learning_intelligence_plan")
-        self.assertEqual(plan[9][0], "research_cycle_proposal")
-        self.assertEqual(plan[10][0], "base_checkpoint_register")
-        self.assertEqual(plan[11][0], "checkpoint_registry_verify")
+        names = [name for name, _ in plan]
+        self.assertEqual(names[5], "base_checkpoint_compatibility")
+        self.assertEqual(names[6], "independent_heldout_evaluation")
+        self.assertEqual(names[7], "evaluation_category_scorecard")
+        self.assertEqual(names[8], "model_quality_intelligence")
+        self.assertEqual(names[9], "evaluation_error_analysis")
+        self.assertEqual(names[10], "learning_intelligence_plan")
+        self.assertEqual(names[11], "research_cycle_proposal")
+        self.assertEqual(names[12], "base_checkpoint_register")
+        self.assertEqual(names[13], "checkpoint_registry_verify")
         self.assertEqual(plan[-3][0], "model_lineage_index")
         self.assertEqual(plan[-2][0], "model_version_comparison")
         self.assertEqual(plan[-1][0], "run_dashboard")
