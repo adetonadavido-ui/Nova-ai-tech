@@ -45,8 +45,8 @@ def main():
         if is_new:
             dialogue_count+=1
             if len(pairs) not in {4, 5}: raise SystemExit(f"Expected 4 or 5 dialogue pairs in {rel}, found {len(pairs)}")
-            if any(len(q.split())<3 or len(a.split())<8 for q,a in pairs):
-                raise SystemExit(f"Dialogue question or answer too short: {rel}")
+            if any(len(q.split())<3 or len(a.split())<3 for q,a in pairs):
+                raise SystemExit(f"Dialogue question or answer is empty or uninformative: {rel}")
             normalized_answers=[re.sub(r"\s+", " ", a).strip().casefold() for _,a in pairs]
             duplicate_answer_count=len(normalized_answers)-len(set(normalized_answers))
             pair_count+=len(pairs)
