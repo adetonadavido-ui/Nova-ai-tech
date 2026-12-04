@@ -10,7 +10,7 @@ Run `python training/audit_corpus.py --output training/corpus/audit-report.json`
 
 ## Pipeline stages
 
-1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on conservative cleaned copies of approved corpus documents. Explicit administrative labels are excluded from the model text; original files remain unchanged. The metadata cleaner does not establish factual accuracy or safety.
+1. **Pretraining:** `pretrain_from_scratch.py` starts from random NOVA weights and trains next-token prediction on conservative cleaned copies of approved corpus documents. Explicit administrative labels, leading YAML frontmatter, and trailing provenance/review sections are excluded from generated model text; original files remain unchanged. The metadata cleaner does not establish factual accuracy or safety.
 2. **Dataset validation:** `prepare_sft_dataset.py` validates SFT JSONL structure, provenance fields, approvals, unique IDs, and split isolation.
 3. **Instruction tuning:** `sft_nova.py` can train on the 375 reviewed corpus dialogue pairs, with complete dialogue documents held out for validation and outputs written to a separate `sft/` directory. `finetune_instructions.py` is the alternative JSONL route and trains only assistant answer tokens. Both keep the held-out test split out of training.
 4. **Held-out evaluation:** `evaluate_nova.py` reads the test split after training and writes predictions plus simple diagnostic metrics, bound to checkpoint, test-set, and tokenizer hashes.
