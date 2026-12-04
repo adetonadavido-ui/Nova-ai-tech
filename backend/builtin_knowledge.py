@@ -21,13 +21,16 @@ CORPUS_MANIFEST = CORPUS_ROOT / "corpus_manifest.json"
 
 
 def _owner_authorized_corpus_paths() -> set[str]:
-    """Only index original owner-authorized references; pending review data stays private to research."""
+    """Index reviewed reference documents only; synthetic dialogue stays in the SFT pipeline."""
     try:
         manifest = json.loads(CORPUS_MANIFEST.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return set()
     allowed = set()
     for item in manifest.get("documents", []):
+        # Dialogue examples are instruction-tuning material, not shared reference knowledge.
+        if item.get("data_type") == "synthetic_instruction_dialogue":
+            continue
         if item.get("review_status") not in {"project_owner_authorized_research_use", "independently_human_reviewed"}:
             continue
         if item.get("review_status") == "project_owner_authorized_research_use" and item.get("human_reviewed") is not False:
