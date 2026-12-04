@@ -166,7 +166,7 @@ def materialize_cleaned_files(files, destination: Path, split_name: str):
         if not result.text.strip():
             raise ValueError(f"Cleaning removed all training content from {source_path}.")
         target = destination / f"{index:03d}-{source_path.stem}.txt"
-        target.write_text(result.text + "\\n", encoding="utf-8")
+        target.write_text(result.text + "\n", encoding="utf-8")
         cleaned_paths.append(target)
         audit_rows.append({
             "source_path": str(source_path),
@@ -461,7 +461,7 @@ def main():
         "removed_line_count": sum(row["removed_line_count"] for row in train_clean_audit + validation_clean_audit),
     }
     (cleaned_root / "cleaning-report.json").write_text(
-        json.dumps(cleaning_report, indent=2, ensure_ascii=False) + "\\n",
+        json.dumps(cleaning_report, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
 
