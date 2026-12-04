@@ -14,6 +14,7 @@ ADMIN_LINE = re.compile(
     r"source|license|licence|rights\s*basis)\s*:(?:\*\*)?\s*.*$",
     re.IGNORECASE,
 )
+ADMIN_SECTION = re.compile(r"^\s*#{1,6}\s+(?:provenance(?: and limitations)?|review metadata|administrative metadata|corpus metadata)\s*$", re.IGNORECASE)
 FRONTMATTER_LINE = re.compile(r"^---\s*$")
 
 
