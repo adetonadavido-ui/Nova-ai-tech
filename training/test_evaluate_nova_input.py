@@ -25,6 +25,12 @@ class EvaluationInputTests(unittest.TestCase):
         self.assertEqual(expected, ["4"])
         self.assertIn(item_id, seen)
 
+    def test_accepts_dataset_validator_review_date_field(self):
+        item = valid_item()
+        item["human_review"] = {"reviewer": "Reviewer A", "date": "2026-11-28"}
+        item_id, _, _ = validate_evaluation_item(item, 1, set())
+        self.assertEqual(item_id, "case-001")
+
     def test_rejects_approved_flag_without_human_review_record(self):
         item = valid_item()
         del item["human_review"]
