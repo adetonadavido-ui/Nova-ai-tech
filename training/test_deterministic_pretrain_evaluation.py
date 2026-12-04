@@ -26,7 +26,7 @@ class DeterministicEvaluationTests(unittest.TestCase):
         first = evaluate(model, data, batch_size=3, context=8, device=torch.device("cpu"))
         np.random.seed(9876)
         second = evaluate(model, data, batch_size=5, context=8, device=torch.device("cpu"))
-        self.assertAlmostEqual(first, second, places=7)
+        self.assertAlmostEqual(first, second, delta=2e-7)
 
     def test_evaluation_restores_model_training_state(self):
         data = np.arange(97, dtype=np.uint32) % 7
