@@ -55,7 +55,7 @@ def run_audit(manifest_path: Path, corpus_root: Path) -> dict:
         "total_words_before": sum(row["words_before"] for row in rows),
         "total_words_after": sum(row["words_after"] for row in rows),
         "limitations": [
-            "Only explicit metadata labels and valid leading YAML frontmatter are removed.",
+            "Explicit metadata labels, valid leading YAML frontmatter, and trailing administrative sections are removed.",
             "The scan cannot establish factual accuracy, pedagogical quality, originality or safety.",
             "Original corpus files are not modified.",
         ],
