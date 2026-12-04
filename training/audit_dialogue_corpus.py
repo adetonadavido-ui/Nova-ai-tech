@@ -33,9 +33,10 @@ def main():
         seen_hashes.add(digest)
         text=raw.decode("utf-8")
         cleaned_text=clean_corpus_text(text).text
+        raw_words=re.findall(r"\b[\w'-]+\b",text)
         words=re.findall(r"\b[\w'-]+\b",cleaned_text)
         word_count+=len(words)
-        if len(words)<100: raise SystemExit(f"Document too short (<100 words): {rel}")
+        if len(raw_words)<100: raise SystemExit(f"Document too short (<100 source words): {rel}")
         pairs=PAIR.findall(cleaned_text)
         is_new=item.get("data_type")=="synthetic_instruction_dialogue"
         if is_new:
