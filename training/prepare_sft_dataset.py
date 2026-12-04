@@ -71,6 +71,9 @@ def validate_record(record: dict, split: str, line_no: int) -> tuple[str, list[s
     review = record.get("human_review")
     if not isinstance(review, dict) or not isinstance(review.get("reviewer"), str) or not review["reviewer"].strip():
         raise ValueError(f"{where}: human_review.reviewer is required")
+    category = record.get("category")
+    if not isinstance(category, str) or not category.strip():
+        raise ValueError(f"{where}: category must be a non-empty string for held-out evaluation")
     review_date = review.get("date")
     if not isinstance(review_date, str):
         raise ValueError(f"{where}: human_review.date is required")
