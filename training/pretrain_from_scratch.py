@@ -27,6 +27,7 @@ from compute_engine import select_device
 from runtime_telemetry import emit_event, verify_artifacts
 from checkpoint_artifact_registry import register_checkpoint
 from corpus_review_gate import validate_corpus_review
+from corpus_text_cleaner import clean_corpus_text
 from model_presets import ModelPreset, get_preset, estimate_training_memory
 from distributed_support import (initialize_distributed, wrap_distributed_model,
                                   unwrap_model, rank_seed, barrier, cleanup_distributed)
@@ -154,6 +155,32 @@ def split_documents(files, provenance, validation_fraction, seed):
     return train_files, validation_files, train_meta, validation_meta
 
 
+def materialize_cleaned_files(files, destination: Path, split_name: str):
+    """Write sanitized copies; never alter the source corpus documents."""
+    destination.mkdir(parents=True, exist_ok=True)
+    cleaned_paths = []
+    audit_rows = []
+    for index, source_path in enumerate(files):
+        raw_text = source_path.read_text(encoding="utf-8", errors="strict")
+        result = clean_corpus_text(raw_text)
+        if not result.text.strip():
+            raise ValueError(f"Cleaning removed all training content from {source_path}.")
+        target = destination / f"{index:03d}-{source_path.stem}.txt"
+        target.write_text(result.text + "\\n", encoding="utf-8")
+        cleaned_paths.append(target)
+        audit_rows.append({
+            "source_path": str(source_path),
+            "cleaned_path": str(target),
+            "removed_line_count": len(result.removed_lines),
+            "removed_lines": list(result.removed_lines),
+            "source_sha256": hashlib.sha256(raw_text.encode("utf-8")).hexdigest(),
+            "cleaned_sha256": sha256_file(target),
+            "source_words": len(raw_text.split()),
+            "cleaned_words": len(result.text.split()),
+        })
+    return cleaned_paths, audit_rows
+
+
 def train_tokenizer(files, path, vocab_size, tokenizer_type):
     if tokenizer_type == "bpe":
         tokenizer = NOVABPETokenizer.train(files, vocab_size=vocab_size)
@@ -225,17 +252,40 @@ def batch(data, size, context, device):
 
 
 @torch.no_grad()
-def evaluate(model, data, batch_size, context, device, rounds=20):
+def evaluate(model, data, batch_size, context, device, rounds=None):
+    """Deterministic, token-weighted evaluation over the complete held-out stream.
+
+    The legacy rounds argument is accepted for call compatibility but ignored.
+    Windows are visited in order, so checkpoint selection no longer depends on
+    random validation batches or the training RNG state.
+    """
+    was_training = model.training
     model.eval()
-    values = []
-    for _ in range(rounds):
-        x, y = batch(data, batch_size, context, device)
-        logits = model(x)
-        values.append(torch.nn.functional.cross_entropy(
-            logits.reshape(-1, logits.size(-1)), y.reshape(-1)
-        ).item())
-    model.train()
-    return sum(values) / len(values)
+    total_loss = 0.0
+    total_tokens = 0
+    starts = list(range(0, len(data) - context, context))
+    if not starts:
+        raise ValueError("Validation stream is too short for one full context window.")
+    try:
+        for offset in range(0, len(starts), batch_size):
+            chunk = starts[offset:offset + batch_size]
+            x = np.stack([data[i:i + context].astype(np.int64) for i in chunk])
+            y = np.stack([data[i + 1:i + context + 1].astype(np.int64) for i in chunk])
+            inputs = torch.from_numpy(x).to(device)
+            targets = torch.from_numpy(y).to(device)
+            logits = model(inputs)
+            loss_sum = torch.nn.functional.cross_entropy(
+                logits.reshape(-1, logits.size(-1)),
+                targets.reshape(-1),
+                reduction="sum",
+            )
+            total_loss += float(loss_sum.item())
+            total_tokens += int(targets.numel())
+    finally:
+        model.train(was_training)
+    if total_tokens == 0:
+        raise ValueError("Validation stream produced no target tokens.")
+    return total_loss / total_tokens
 
 
 def atomic_torch_save(state, path: Path):
@@ -396,12 +446,30 @@ def main():
     tokenizer_path = args.output / "tokenizer.json"
     train_tokens_path = args.output / "train_tokens.bin"
     validation_tokens_path = args.output / "validation_tokens.bin"
+    cleaned_root = args.output / "cleaned_corpus"
+    train_clean_files, train_clean_audit = materialize_cleaned_files(
+        train_files, cleaned_root / "train", "train"
+    )
+    validation_clean_files, validation_clean_audit = materialize_cleaned_files(
+        validation_files, cleaned_root / "validation", "validation"
+    )
+    cleaning_report = {
+        "schema": "nova-corpus-cleaning-report-v1",
+        "method": "conservative explicit metadata-line removal; source files unchanged",
+        "train": train_clean_audit,
+        "validation": validation_clean_audit,
+        "removed_line_count": sum(row["removed_line_count"] for row in train_clean_audit + validation_clean_audit),
+    }
+    (cleaned_root / "cleaning-report.json").write_text(
+        json.dumps(cleaning_report, indent=2, ensure_ascii=False) + "\\n",
+        encoding="utf-8",
+    )
 
     if args.resume is None:
         if distributed.is_main_process:
-            tokenizer = train_tokenizer(train_files, tokenizer_path, args.vocab_size, args.tokenizer)
-            write_tokens(train_files, tokenizer, train_tokens_path)
-            write_tokens(validation_files, tokenizer, validation_tokens_path)
+            tokenizer = train_tokenizer(train_clean_files, tokenizer_path, args.vocab_size, args.tokenizer)
+            write_tokens(train_clean_files, tokenizer, train_tokens_path)
+            write_tokens(validation_clean_files, tokenizer, validation_tokens_path)
     elif distributed.is_main_process:
         required = [tokenizer_path, train_tokens_path, validation_tokens_path]
         if not all(path.is_file() for path in required):
@@ -420,8 +488,8 @@ def main():
     train_count = train_tokens_path.stat().st_size // 4
     validation_count = validation_tokens_path.stat().st_size // 4
 
-    train_coverage = tokenizer_coverage(train_files, tokenizer)
-    validation_coverage = tokenizer_coverage(validation_files, tokenizer)
+    train_coverage = tokenizer_coverage(train_clean_files, tokenizer)
+    validation_coverage = tokenizer_coverage(validation_clean_files, tokenizer)
     if args.max_unknown_rate is not None:
         if not 0 <= args.max_unknown_rate <= 1:
             raise SystemExit("--max-unknown-rate must be between 0 and 1.")
@@ -510,7 +578,7 @@ def main():
     model = wrap_distributed_model(model, distributed)
 
     history = []
-    validation_byte_count = sum(path.stat().st_size for path in validation_files)
+    validation_byte_count = sum(path.stat().st_size for path in validation_clean_files)
     if validation_byte_count <= 0:
         raise SystemExit("Validation documents contain no bytes.")
     if use_cuda:
