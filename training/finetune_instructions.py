@@ -71,14 +71,29 @@ def collate(rows,pad_id,device):
 
 @torch.no_grad()
 def evaluate(model,data,batch_size,pad_id,device):
-    model.eval(); losses=[]
-    for start in range(0,len(data),batch_size):
-        x,y=collate(data[start:start+batch_size],pad_id,device)
-        logits=model(x)
-        loss=torch.nn.functional.cross_entropy(logits[:,:-1,:].reshape(-1,logits.size(-1)),y[:,1:].reshape(-1),ignore_index=-100)
-        losses.append(float(loss.item()))
-    model.train()
-    return sum(losses)/len(losses)
+    was_training=model.training
+    model.eval()
+    weighted_loss=0.0
+    target_tokens=0
+    try:
+        for start in range(0,len(data),batch_size):
+            x,y=collate(data[start:start+batch_size],pad_id,device)
+            logits=model(x)
+            targets=y[:,1:]
+            loss_sum=torch.nn.functional.cross_entropy(
+                logits[:,:-1,:].reshape(-1,logits.size(-1)),
+                targets.reshape(-1),
+                ignore_index=-100,
+                reduction="sum",
+            )
+            count=int((targets!=-100).sum().item())
+            weighted_loss+=float(loss_sum.item())
+            target_tokens+=count
+    finally:
+        model.train(was_training)
+    if target_tokens==0:
+        raise ValueError("SFT validation contains no assistant target tokens")
+    return weighted_loss/target_tokens
 
 def main():
     p=argparse.ArgumentParser()
