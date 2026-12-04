@@ -1,8 +1,9 @@
 """Retrieve NOVA-authored foundational reference passages without an external API.
 
-The shared index combines NOVA's Core knowledge seeds and the NOVA-Scratch training
-corpus. It is a curated reference collection, not an encyclopaedia or a substitute
-for current source verification. User documents remain separately authenticated.
+The shared index combines NOVA Core knowledge seeds and reviewed reference documents
+from the NOVA-Scratch corpus. Synthetic instruction dialogues remain in the SFT
+pipeline and are not indexed as shared knowledge. This is a curated reference
+collection, not an encyclopaedia or a substitute for current source verification.
 """
 import json
 import math
