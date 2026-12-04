@@ -455,7 +455,7 @@ def main():
     )
     cleaning_report = {
         "schema": "nova-corpus-cleaning-report-v1",
-        "method": "conservative explicit metadata-line removal; source files unchanged",
+        "method": "explicit metadata-line, leading YAML frontmatter, and trailing administrative-section removal; source files unchanged",
         "train": train_clean_audit,
         "validation": validation_clean_audit,
         "removed_line_count": sum(row["removed_line_count"] for row in train_clean_audit + validation_clean_audit),
