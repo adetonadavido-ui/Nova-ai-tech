@@ -672,6 +672,12 @@ def main():
             "max_unknown_rate_gate": args.max_unknown_rate,
         },
         "corpus_review_gate": review_gate,
+        "corpus_cleaning": {
+            "report": str(cleaned_root / "cleaning-report.json"),
+            "report_sha256": sha256_file(cleaned_root / "cleaning-report.json"),
+            "removed_line_count": cleaning_report["removed_line_count"],
+            "method": cleaning_report["method"],
+        },
         "train_documents": train_meta,
         "validation_documents": validation_meta,
         "total_target_steps": args.steps,
