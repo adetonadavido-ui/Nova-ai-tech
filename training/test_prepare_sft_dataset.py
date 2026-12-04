@@ -12,7 +12,7 @@ class DatasetValidationTests(unittest.TestCase):
         if role_answer:
             messages.append({"role": "assistant", "content": answer})
         row = {
-            "id": eid, "source": "Original test fixture", "license": "Project-authored",
+            "id": eid, "category": "physics", "source": "Original test fixture", "license": "Project-authored",
             "consent": True, "review_status": "approved",
             "human_review": {"reviewer": "Reviewer A", "date": "2026-11-28"},
             "difficulty": difficulty, "skill_tags": ["physics"], "messages": messages,
