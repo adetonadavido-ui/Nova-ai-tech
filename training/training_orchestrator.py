@@ -33,7 +33,7 @@ def build_plan(args) -> list[tuple[str, list[str]]]:
         ("corpus_text_cleaning_audit", command("audit_corpus_text_cleaning.py",
              "--corpus", corpus, "--manifest", manifest,
              "--output", out / "corpus-text-cleaning-audit.json")),
-        ("dialogue_corpus_audit", command("audit_dialogue_corpus.py",
+        ("dialogue_corpus_audit", command("audit_dialogue_corpus.py", "--corpus", corpus, "--manifest", manifest,
              "--output", out / "dialogue-corpus-audit.json")),
         ("tokenizer_comparison", command("compare_tokenizers.py", "--corpus", corpus,
              "--manifest", manifest, "--output", out / "tokenizer-comparison.json",
