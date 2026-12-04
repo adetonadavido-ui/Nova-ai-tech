@@ -62,7 +62,7 @@ class CrossTokenizerRunComparisonTests(unittest.TestCase):
     def test_rejects_different_document_splits(self):
         manifest_path = self.runs[1] / "training_manifest.json"
         manifest = json.loads(manifest_path.read_text())
-        manifest["run_fingerprints"]["corpus_split_sha256"] = "c".repeat(64)
+        manifest["run_fingerprints"]["corpus_split_sha256"] = "c" * 64
         manifest_path.write_text(json.dumps(manifest))
         with self.assertRaisesRegex(ValueError, "not comparable"):
             compare_runs(self.runs)
