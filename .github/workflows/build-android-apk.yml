@@ -45,6 +45,7 @@ jobs:
           node --check frontend/config.js
           node --check frontend/app.js
           node --check frontend/monitoring.js
+          node --check frontend/service-worker.js
           node --check scripts/check-frontend.mjs
           npm run check:frontend
 
