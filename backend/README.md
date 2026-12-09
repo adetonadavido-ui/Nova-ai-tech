@@ -19,7 +19,7 @@ The browser can request only models listed by the server. Unapproved model IDs a
 
 ## NOVA-Core shared knowledge connection
 
-NOVA-Core retrieves shared references on every chat by default. Its built-in keyword index loads Markdown documents from both `backend/knowledge_seed/` and `training/corpus/texts/`. This connects the original NOVA-Scratch corpus to retrieval without changing model weights or requiring an embedding API.
+NOVA-Core retrieves shared references on every chat by default. Its built-in keyword index loads Markdown documents from `backend/knowledge_seed/` and only those `training/corpus/texts/` entries that are explicitly authorized in the corpus manifest. Documents tagged `synthetic_instruction_dialogue` remain training examples and are excluded from shared factual retrieval. This connects reviewed educational reference material to retrieval without changing model weights or requiring an embedding API.
 
 The `Use my library` option remains separate: only when explicitly enabled does NOVA attempt to retrieve the signed-in user's private documents. Shared-core retrieval does not require sign-in and does not expose private records.
 
