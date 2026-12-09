@@ -30,6 +30,9 @@ def _owner_authorized_corpus_paths() -> set[str]:
     for item in manifest.get("documents", []):
         if item.get("review_status") not in {"project_owner_authorized_research_use", "independently_human_reviewed"}:
             continue
+        # Instructional dialogue files are training examples, not shared factual reference material.
+        if item.get("data_type") == "synthetic_instruction_dialogue":
+            continue
         if item.get("review_status") == "project_owner_authorized_research_use" and item.get("human_reviewed") is not False:
             continue
         if item.get("review_status") == "independently_human_reviewed" and item.get("human_reviewed") is not True:
