@@ -32,22 +32,22 @@ def test_atlas_does_not_claim_to_be_a_complete_encyclopaedia():
     assert "not a complete encyclopaedia" in combined
 
 
-def test_pending_synthetic_dialogues_are_not_exposed_in_shared_core():
+def test_synthetic_instruction_dialogues_are_not_exposed_in_shared_core():
     passages = load_passages()
     filenames = {item["filename"] for item in passages}
     assert any("computing-foundations.md" in name for name in filenames)
     assert not any("dialogue-math-01-v1.md" in name for name in filenames)
 
 
-def test_independently_approved_dialogue_is_eligible_for_shared_core(tmp_path, monkeypatch):
+def test_independently_approved_reference_is_eligible_for_shared_core(tmp_path, monkeypatch):
     import json
     import builtin_knowledge
     corpus_root = tmp_path / "training" / "corpus"
     texts = corpus_root / "texts"
     texts.mkdir(parents=True)
-    (texts / "dialogue-approved.md").write_text("approved science knowledge photosynthesis light energy plants " * 30, encoding="utf-8")
+    (texts / "approved-science-reference.md").write_text("approved science knowledge photosynthesis light energy plants " * 30, encoding="utf-8")
     manifest = {"documents": [{
-        "path": "texts/dialogue-approved.md",
+        "path": "texts/approved-science-reference.md",
         "review_status": "independently_human_reviewed",
         "human_reviewed": True,
     }]}
@@ -56,4 +56,26 @@ def test_independently_approved_dialogue_is_eligible_for_shared_core(tmp_path, m
     monkeypatch.setattr(builtin_knowledge, "ROOTS", (tmp_path / "empty-core", texts))
     passages = builtin_knowledge.load_passages()
     assert passages
-    assert all("dialogue-approved.md" in item["filename"] for item in passages)
+    assert all("approved-science-reference.md" in item["filename"] for item in passages)
+
+
+def test_synthetic_instruction_dialogue_is_excluded_even_when_reviewed(tmp_path, monkeypatch):
+    import json
+    import builtin_knowledge
+    corpus_root = tmp_path / "training" / "corpus"
+    texts = corpus_root / "texts"
+    texts.mkdir(parents=True)
+    (texts / "dialogue-approved.md").write_text(
+        "photosynthesis chlorophyll light energy plants " * 30,
+        encoding="utf-8",
+    )
+    manifest = {"documents": [{
+        "path": "texts/dialogue-approved.md",
+        "data_type": "synthetic_instruction_dialogue",
+        "review_status": "independently_human_reviewed",
+        "human_reviewed": True,
+    }]}
+    (corpus_root / "corpus_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setattr(builtin_knowledge, "CORPUS_MANIFEST", corpus_root / "corpus_manifest.json")
+    monkeypatch.setattr(builtin_knowledge, "ROOTS", (tmp_path / "empty-core", texts))
+    assert builtin_knowledge.load_passages() == []
