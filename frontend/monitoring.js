@@ -11,7 +11,7 @@ const API = (() => {
     while (base.endsWith("/")) base = base.slice(0, -1);
     return base;
   }
-})();;
+})();
 function node(tag, text, className) {
   const el = document.createElement(tag);
   if (text !== undefined && text !== null) el.textContent = String(text);
