@@ -1,4 +1,4 @@
-const CACHE_NAME = "nova-ai-shell-v2";
+const CACHE_NAME = "nova-ai-shell-v3";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./config.js", "./manifest.webmanifest", "./assets/nova-icon.svg"];
 self.addEventListener("install", event => {
   self.skipWaiting();
