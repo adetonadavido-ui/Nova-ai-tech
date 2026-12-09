@@ -4,7 +4,8 @@
   "private": true,
   "description": "NOVA AI mobile wrapper",
   "scripts": {
-    "android:sync": "cap sync android"
+    "android:sync": "cap sync android",
+    "check:frontend": "node scripts/check-frontend.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
