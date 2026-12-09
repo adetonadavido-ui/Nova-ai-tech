@@ -36,7 +36,7 @@ def test_synthetic_instruction_dialogues_are_not_exposed_in_shared_core():
     passages = load_passages()
     filenames = {item["filename"] for item in passages}
     assert any("computing-foundations.md" in name for name in filenames)
-    assert not any("dialogue-math-01-v1.md" in name for name in filenames)
+    assert not any("/dialogue-" in name for name in filenames)
 
 
 def test_independently_approved_reference_is_eligible_for_shared_core(tmp_path, monkeypatch):
