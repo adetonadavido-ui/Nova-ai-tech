@@ -44,7 +44,7 @@ const monitoringSelectors = [...monitoringJs.matchAll(/\$\(["']([A-Za-z0-9_-]+)[
 const missingMonitoringIds = [...new Set(monitoringSelectors)].filter(id => !monitoringIdSet.has(id));
 assert.deepEqual(missingMonitoringIds, [], "Monitoring JavaScript selectors missing from HTML: " + missingMonitoringIds.join(", "));
 assert.ok(monitoringHtml.includes('src="config.js"'), "Monitoring page must load shared API configuration");
-assert.ok(monitoringJs.includes('nova.api_base_url') && monitoringJs.includes("fetch(API + path)"), "Monitoring dashboard must use the configured backend URL");
+assert.ok(monitoringJs.includes('nova.api_base_url') && monitoringJs.includes("fetch(API + path,"), "Monitoring dashboard must use the configured backend URL");
 
 console.log("Frontend checks passed: " + ids.length + " unique DOM IDs, " +
   new Set(selectors).size + " static selectors, " + functionNames.length + " function declarations.");
