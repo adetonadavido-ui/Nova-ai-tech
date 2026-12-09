@@ -6,11 +6,30 @@ model providers, Supabase, or other external services.
 import unittest
 
 from pydantic import ValidationError
+from fastapi.testclient import TestClient
 import asyncio
 from main import app, ChatMessage, ChatRequest, monitoring_summary, memory_items_router
 
 
 class ApiRouteContractTests(unittest.TestCase):
+    def test_capacitor_cors_allows_private_resource_write_methods(self):
+        response = TestClient(app).options(
+            "/api/memory",
+            headers={
+                "Origin": "https://localhost",
+                "Access-Control-Request-Method": "PATCH",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("access-control-allow-origin"), "https://localhost")
+        allowed = set(response.headers.get("access-control-allow-methods", "").split(", "))
+        self.assertTrue({"GET", "POST", "PUT", "PATCH", "DELETE"} <= allowed)
+
+    def test_api_responses_are_not_cached(self):
+        response = TestClient(app).get("/api/health")
+        self.assertIn("no-store", response.headers.get("cache-control", "").lower())
+        self.assertIn("private", response.headers.get("cache-control", "").lower())
     def test_core_routes_are_registered(self):
         pending = list(app.routes) + list(memory_items_router.routes)
         visited = set()
