@@ -130,15 +130,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            APK="android/app/build/outputs/apk/debug/app-debug.apk"
-            adb install -r "$APK"
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             adb shell pm path com.novatech.novaai
             adb shell monkey -p com.novatech.novaai 1
             sleep 6
-            adb shell pidof com.novatech.novaai || {
-              adb logcat -d -t 250
-              exit 1
-            }
+            adb shell pidof com.novatech.novaai || { adb logcat -d -t 250; exit 1; }
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
