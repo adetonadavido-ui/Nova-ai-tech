@@ -16,7 +16,28 @@ const projects = [];
 let authMode = "signin";
 let currentView = "home";
 let toastTimer;
-const API_BASE_URL = (window.NOVA_API_BASE_URL || "").replace(/\/$/, "");
+const API_BASE_STORAGE_KEY = "nova.api_base_url";
+function normalizeApiBaseUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  let url;
+  try { url = new URL(raw); } catch { throw new Error("Enter a complete backend URL, including https://."); }
+  const localHosts = new Set(["localhost", "127.0.0.1", "10.0.2.2", "::1"]);
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && localHosts.has(url.hostname))) {
+    throw new Error("Use an HTTPS backend URL. Plain HTTP is only allowed for local development.");
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    throw new Error("The backend URL must not contain credentials, query parameters or a fragment.");
+  }
+  return (url.origin + url.pathname).replace(/\/+$/, "");
+}
+function initialApiBaseUrl() {
+  let saved = "";
+  try { saved = localStorage.getItem(API_BASE_STORAGE_KEY) || ""; } catch {}
+  try { return normalizeApiBaseUrl(saved || window.NOVA_API_BASE_URL || ""); }
+  catch { return ""; }
+}
+let API_BASE_URL = initialApiBaseUrl();
 let selectedModel = "";
 let selectedMode = "general";
 let installPromptEvent = null;
@@ -114,6 +135,106 @@ authForm.addEventListener("submit", async event => {
   }
 });
 loadAuthConfiguration();
+
+function renderBackendConnectionSetting() {
+  const field = $("#apiBaseUrlInput");
+  const status = $("#apiConnectionStatus");
+  if (field) field.value = API_BASE_URL;
+  if (status) {
+    const nativeLocalhost = location.hostname === "localhost" && !location.port;
+    status.textContent = API_BASE_URL
+      ? "A custom backend URL is saved on this device."
+      : nativeLocalhost
+        ? "No backend URL is set. The installed app needs the HTTPS URL of your NOVA API."
+        : "No custom URL is set. The app will try the current website origin.";
+  }
+}
+async function probeBackendConnection() {
+  const status = $("#apiConnectionStatus");
+  const testButton = $("#testApiConnection");
+  if (testButton) testButton.disabled = true;
+  if (status) status.textContent = "Checking NOVA API…";
+  const nativeLocalhost = location.hostname === "localhost" && !location.port;
+  if (!API_BASE_URL && nativeLocalhost) {
+    if (status) status.textContent = "Enter your deployed HTTPS NOVA API URL first.";
+    if (testButton) testButton.disabled = false;
+    throw new Error("This installed app needs the HTTPS URL of your deployed NOVA API.");
+  }
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(API_BASE_URL + "/api/health", {
+      method: "GET", cache: "no-store", signal: controller.signal
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.status !== "ok") {
+      throw new Error(data.detail || "The URL did not return a healthy NOVA API.");
+    }
+    if (status) {
+      status.textContent = "Connected · NOVA API " + (data.version || "") +
+        (data.provider_configured ? " · model provider configured" : " · model provider still needs server setup");
+    }
+    return data;
+  } catch (error) {
+    const message = error.name === "AbortError"
+      ? "Connection timed out. Check the URL and server availability."
+      : (error.message || "Could not reach the NOVA API.");
+    if (status) status.textContent = message;
+    throw new Error(message);
+  } finally {
+    clearTimeout(timeout);
+    if (testButton) testButton.disabled = false;
+  }
+}
+async function refreshBackendFeatures() {
+  await Promise.allSettled([
+    loadAuthConfiguration(),
+    loadAvailableModels(),
+    refreshKnowledgeStatus(),
+    refreshIntegrationStatuses()
+  ]);
+}
+$("#saveApiBaseUrl")?.addEventListener("click", async () => {
+  const field = $("#apiBaseUrlInput");
+  const status = $("#apiConnectionStatus");
+  const button = $("#saveApiBaseUrl");
+  try {
+    const normalized = normalizeApiBaseUrl(field?.value || "");
+    API_BASE_URL = normalized;
+    try {
+      if (normalized) localStorage.setItem(API_BASE_STORAGE_KEY, normalized);
+      else localStorage.removeItem(API_BASE_STORAGE_KEY);
+    } catch {
+      throw new Error("This device could not save the backend URL. Check browser storage settings.");
+    }
+    renderBackendConnectionSetting();
+    if (status) status.textContent = "Backend URL saved. Checking connection…";
+    if (button) button.disabled = true;
+    try {
+      await probeBackendConnection();
+      await refreshBackendFeatures();
+      toast("NOVA backend connected.");
+    } catch (error) {
+      if (status) status.textContent = "URL saved, but connection failed: " + error.message;
+      toast("Backend URL saved, but NOVA is not reachable yet.");
+    }
+  } catch (error) {
+    if (status) status.textContent = error.message;
+    toast(error.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
+$("#testApiConnection")?.addEventListener("click", async () => {
+  try {
+    await probeBackendConnection();
+    await refreshBackendFeatures();
+    toast("NOVA API connection verified.");
+  } catch (error) {
+    toast(error.message);
+  }
+});
+renderBackendConnectionSetting();
 
 function enterWorkspace(name = "Nova Guest", email = "Demo workspace") {
   authScreen.hidden = true;
@@ -346,14 +467,20 @@ function knowledgeNotice(message, error = false) {
   el.classList.toggle("error", error);
 }
 async function refreshKnowledgeStatus() {
+  const targets = [$("#knowledgeStatus"), $("#knowledgeEngineStatus")].filter(Boolean);
+  if (!targets.length) return;
   try {
     const response = await fetch(API_BASE_URL + "/api/knowledge/status");
-    const status = await response.json();
-    $("#knowledgeStatus").textContent = status.upload_enabled ? "Private storage configured · 5 MB per file" : "Waiting for NOVA database setup";
-    if (!status.upload_enabled) knowledgeNotice(status.reason);
+    const status = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(status.detail || "Knowledge status unavailable.");
+    const label = status.upload_enabled
+      ? (status.semantic_search ? "Connected · semantic + keyword search" : "Connected · keyword search; embeddings not configured")
+      : "Database setup required";
+    targets.forEach(target => { target.textContent = label; });
+    if (!status.upload_enabled) knowledgeNotice(status.reason || "NOVA database setup is required.", true);
     else knowledgeNotice(getAccessToken() ? "Your private library is ready." : "Sign in to access your documents.");
   } catch {
-    $("#knowledgeStatus").textContent = "Backend offline";
+    targets.forEach(target => { target.textContent = "Backend not connected"; });
     knowledgeNotice("Connect the NOVA backend to activate document tools.", true);
   }
 }
@@ -527,7 +654,6 @@ $("#saveIntelligence")?.addEventListener("click", () => {
   $("#intelligenceStatus").textContent = "Approved model and response mode are ready for your next chat. Tool switches remain previews until integrations are connected.";
   toast("Intelligence settings applied to this session.");
 });
-$("#scheduleInfo")?.addEventListener("click", () => toast("Scheduling will require a connected automation service and your explicit permission."));
 $("#openKnowledge")?.addEventListener("click", () => navigate("library"));
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
@@ -577,18 +703,6 @@ $("#modelSelect")?.addEventListener("change", event => {
 });
 loadAvailableModels();
 
-async function refreshKnowledgeStatus() {
-  const target = $("#knowledgeStatus");
-  if (!target) return;
-  try {
-    const response = await fetch(API_BASE_URL + "/api/knowledge/status");
-    const data = await response.json();
-    target.textContent = !data.upload_enabled ? "Database setup required" : (data.semantic_search ? "Connected · semantic + keyword search" : "Connected · keyword search; embeddings not configured");
-  } catch {
-    target.textContent = "Backend not connected";
-  }
-}
-refreshKnowledgeStatus();
 
 
 /* Integration catalogue: descriptions reflect the capabilities actually shipped. */
