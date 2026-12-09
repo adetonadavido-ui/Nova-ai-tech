@@ -43,16 +43,24 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Report npm dependency advisories
+      - name: Apply compatible npm security updates
+        run: npm audit fix --no-fund
+
+      - name: Verify npm dependency security
         run: |
           npm audit --json > /tmp/nova-npm-audit.json || true
           node --input-type=commonjs -e '
             const fs = require("node:fs");
             const report = JSON.parse(fs.readFileSync("/tmp/nova-npm-audit.json", "utf8"));
-            console.log("NPM vulnerability totals:", JSON.stringify(report.metadata?.vulnerabilities || {}));
+            const totals = report.metadata?.vulnerabilities || {};
+            console.log("NPM vulnerability totals:", JSON.stringify(totals));
             for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
               const via = (item.via || []).map(v => typeof v === "string" ? v : (v.title || v.name || "advisory"));
               console.log(JSON.stringify({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via}));
+            }
+            if ((totals.high || 0) > 0 || (totals.critical || 0) > 0) {
+              console.error("High or critical npm vulnerabilities remain after compatible remediation.");
+              process.exit(1);
             }
           '
 
