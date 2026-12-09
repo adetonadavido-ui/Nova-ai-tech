@@ -1,6 +1,14 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const API = "";
+const API = (() => {
+  try {
+    const stored = localStorage.getItem("nova.api_base_url") || "";
+    const configured = stored || window.NOVA_API_BASE_URL || "";
+    return String(configured).trim().replace(/\\/+$/, "");
+  } catch {
+    return String(window.NOVA_API_BASE_URL || "").trim().replace(/\\/+$/, "");
+  }
+})();
 function node(tag, text, className) {
   const el = document.createElement(tag);
   if (text !== undefined && text !== null) el.textContent = String(text);
