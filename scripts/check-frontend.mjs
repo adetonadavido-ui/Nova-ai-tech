@@ -42,6 +42,7 @@ assert.ok(config.includes("NOVA_API_BASE_URL"), "Runtime API configuration hook 
 assert.ok(css.includes(".backend-connection-card"), "Backend settings must have responsive styles");
 assert.ok(worker.includes("nova-ai-shell-v4"), "PWA cache version must be updated");
 assert.ok(worker.includes("APP_SHELL_PATHS.has(url.pathname)"), "Service worker must cache only explicit app-shell paths");
+assert.ok(worker.includes('key.startsWith("nova-ai-shell-")'), "Service worker must only delete prior NOVA app caches");
 assert.ok(worker.includes('url.pathname.split("/").includes("api")'), "Service worker must bypass API endpoints to protect private responses");
 assert.ok(!worker.includes("cache.put(event.request, copy)"), "Service worker must not dynamically cache arbitrary GET responses");
 assert.ok(manifest.name && manifest.start_url && Array.isArray(manifest.icons), "PWA manifest must contain required fields");
