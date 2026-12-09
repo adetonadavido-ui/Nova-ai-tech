@@ -23,7 +23,7 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   // Never cache API responses, including private account, memory or document data.
-  if (/(^|\\/)api(?:\\/|$)/i.test(url.pathname)) return;
+  if (url.pathname.split("/").includes("api")) return;
 
   // Cache only the explicit static app shell. All other requests remain network-only.
   if (!APP_SHELL_PATHS.has(url.pathname)) return;
