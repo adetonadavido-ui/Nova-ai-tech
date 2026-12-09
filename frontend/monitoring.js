@@ -3,12 +3,15 @@ const $ = (id) => document.getElementById(id);
 const API = (() => {
   try {
     const stored = localStorage.getItem("nova.api_base_url") || "";
-    const configured = stored || window.NOVA_API_BASE_URL || "";
-    return String(configured).trim().replace(/\\/+$/, "");
+    let base = String(stored || window.NOVA_API_BASE_URL || "").trim();
+    while (base.endsWith("/")) base = base.slice(0, -1);
+    return base;
   } catch {
-    return String(window.NOVA_API_BASE_URL || "").trim().replace(/\\/+$/, "");
+    let base = String(window.NOVA_API_BASE_URL || "").trim();
+    while (base.endsWith("/")) base = base.slice(0, -1);
+    return base;
   }
-})();
+})();;
 function node(tag, text, className) {
   const el = document.createElement(tag);
   if (text !== undefined && text !== null) el.textContent = String(text);
