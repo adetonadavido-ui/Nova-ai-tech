@@ -26,6 +26,11 @@ const functionCounts = new Map();
 for (const name of functionNames) functionCounts.set(name, (functionCounts.get(name) || 0) + 1);
 const duplicateFunctions = [...functionCounts].filter(([, count]) => count > 1).map(([name]) => name);
 assert.deepEqual(duplicateFunctions, [], "Duplicate function declarations: " + duplicateFunctions.join(", "));
+const directListeners = [...js.matchAll(/\\$\\(["']#([A-Za-z0-9_-]+)["']\\)\\s*\\?*\\.addEventListener/g)].map(match => match[1]);
+const listenerCounts = new Map();
+for (const id of directListeners) listenerCounts.set(id, (listenerCounts.get(id) || 0) + 1);
+const duplicateListeners = [...listenerCounts].filter(([, count]) => count > 1).map(([id]) => id);
+assert.deepEqual(duplicateListeners, [], "Duplicate direct event listeners: " + duplicateListeners.join(", "));
 
 assert.ok(html.indexOf('src="config.js"') < html.indexOf('src="app.js"'), "config.js must load before app.js");
 assert.ok(html.includes('id="apiBaseUrlInput"'), "Backend URL input must exist");
