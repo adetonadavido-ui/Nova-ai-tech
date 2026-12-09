@@ -625,10 +625,6 @@ $$(".settings-tab").forEach(button => button.addEventListener("click", () => {
   $$(".settings-tab").forEach(tab => tab.classList.toggle("active", tab === button));
   $$(".settings-panel").forEach(panel => panel.classList.toggle("active", panel.id === "settings-" + button.dataset.settings));
 }));
-$("#themeSelect").addEventListener("change", event => {
-  document.body.classList.toggle("light", event.target.value === "light");
-  toast(event.target.value === "light" ? "Light theme enabled for this session." : "Dark theme enabled for this session.");
-});
 document.addEventListener("keydown", event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
@@ -641,19 +637,6 @@ setAuthMode("signin");
 
 const modelSelect = $("#modelSelect");
 const modeSelect = $("#modeSelect");
-modeSelect?.addEventListener("change", event => {
-  selectedMode = event.target.value;
-  toast("Response mode changed for the next message.");
-});
-$("#saveIntelligence")?.addEventListener("click", () => {
-  if (!selectedModel) {
-    toast("No approved model is available. Connect the backend first.");
-    return;
-  }
-  selectedMode = modeSelect?.value || "general";
-  $("#intelligenceStatus").textContent = "Approved model and response mode are ready for your next chat. Tool switches remain previews until integrations are connected.";
-  toast("Intelligence settings applied to this session.");
-});
 $("#openKnowledge")?.addEventListener("click", () => navigate("library"));
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
@@ -837,6 +820,7 @@ applyPreferences();
 $("#themeSelect")?.addEventListener("change", event => {
   prefWrite(prefKeys.theme, event.target.value);
   document.body.classList.toggle("light", event.target.value === "light");
+  toast(event.target.value === "light" ? "Light theme enabled." : "Dark theme enabled.");
 });
 $("#compactMode")?.addEventListener("change", event => {
   prefWrite(prefKeys.compact, String(event.target.checked));
@@ -851,9 +835,19 @@ modeSelect?.addEventListener("change", event => {
   prefWrite(prefKeys.mode, selectedMode);
 });
 $("#saveIntelligence")?.addEventListener("click", () => {
+  selectedMode = modeSelect?.value || "general";
+  prefWrite(prefKeys.mode, selectedMode);
   const capabilities = {};
-  $$("[data-capability]").forEach(item => { capabilities[item.dataset.capability] = item.checked; });
+  $("[data-capability]").forEach(item => { capabilities[item.dataset.capability] = item.checked; });
   prefWrite(prefKeys.capabilities, JSON.stringify(capabilities));
+  const status = $("#intelligenceStatus");
+  if (selectedModel) {
+    status.textContent = "Preferences saved on this device. The selected server-approved model will be used for chat.";
+    toast("NOVA preferences saved.");
+  } else {
+    status.textContent = "Preferences saved on this device. Connect the NOVA backend to select a model and enable live chat.";
+    toast("Preferences saved locally. Connect the NOVA backend for live chat.");
+  }
 });
 
 async function refreshIntegrationStatuses() {
