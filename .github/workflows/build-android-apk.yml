@@ -7,6 +7,9 @@ on:
       - nova/android-apk
     paths:
       - "frontend/**"
+      - "backend/main.py"
+      - "backend/.env.example"
+      - "scripts/**"
       - "package.json"
       - "package-lock.json"
       - "capacitor.config.json"
@@ -37,6 +40,13 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Check frontend JavaScript and DOM contracts
+        run: |
+          node --check frontend/config.js
+          node --check frontend/app.js
+          node --check scripts/check-frontend.mjs
+          npm run check:frontend
+
       - name: Generate Android project
         run: npx cap add android
 
@@ -48,6 +58,32 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
+
+      - name: Verify APK metadata, signature and alignment
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS="$(find "$SDK_ROOT/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -s "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/nova-apk-badging.txt
+          grep -q "package: name='com.novatech.novaai'" /tmp/nova-apk-badging.txt
+          grep -q "sdkVersion:'23'" /tmp/nova-apk-badging.txt
+          grep -q "targetSdkVersion:'35'" /tmp/nova-apk-badging.txt
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+
+      - name: Install and launch APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.novatech.novaai 1
+            sleep 6
+            adb shell pidof com.novatech.novaai
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
