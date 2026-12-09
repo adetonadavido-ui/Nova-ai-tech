@@ -43,8 +43,10 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Apply compatible npm security updates
-        run: npm audit fix --no-fund
+      - name: Verify patched tar dependency
+        run: |
+          npm ls tar --all | tee /tmp/nova-tar-tree.txt
+          grep -q "tar@8.1.5" /tmp/nova-tar-tree.txt
 
       - name: Verify npm dependency security
         run: |
