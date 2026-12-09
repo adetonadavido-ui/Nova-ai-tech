@@ -6,6 +6,8 @@ const js = fs.readFileSync("frontend/app.js", "utf8");
 const css = fs.readFileSync("frontend/styles.css", "utf8");
 const config = fs.readFileSync("frontend/config.js", "utf8");
 const worker = fs.readFileSync("frontend/service-worker.js", "utf8");
+const monitoringHtml = fs.readFileSync("frontend/monitoring.html", "utf8");
+const monitoringJs = fs.readFileSync("frontend/monitoring.js", "utf8");
 const manifest = JSON.parse(fs.readFileSync("frontend/manifest.webmanifest", "utf8"));
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
@@ -35,6 +37,14 @@ assert.ok(config.includes("NOVA_API_BASE_URL"), "Runtime API configuration hook 
 assert.ok(css.includes(".backend-connection-card"), "Backend settings must have responsive styles");
 assert.ok(worker.includes("nova-ai-shell-v3"), "PWA cache version must be updated");
 assert.ok(manifest.name && manifest.start_url && Array.isArray(manifest.icons), "PWA manifest must contain required fields");
+const monitoringIds = [...monitoringHtml.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+const monitoringIdSet = new Set(monitoringIds);
+assert.equal(monitoringIdSet.size, monitoringIds.length, "Monitoring page must not contain duplicate IDs");
+const monitoringSelectors = [...monitoringJs.matchAll(/\\$\\(["']([A-Za-z0-9_-]+)["']\\)/g)].map(match => match[1]);
+const missingMonitoringIds = [...new Set(monitoringSelectors)].filter(id => !monitoringIdSet.has(id));
+assert.deepEqual(missingMonitoringIds, [], "Monitoring JavaScript selectors missing from HTML: " + missingMonitoringIds.join(", "));
+assert.ok(monitoringHtml.includes('src="config.js"'), "Monitoring page must load shared API configuration");
+assert.ok(monitoringJs.includes('nova.api_base_url') && monitoringJs.includes("fetch(API + path)"), "Monitoring dashboard must use the configured backend URL");
 
 console.log("Frontend checks passed: " + ids.length + " unique DOM IDs, " +
   new Set(selectors).size + " static selectors, " + functionNames.length + " function declarations.");
