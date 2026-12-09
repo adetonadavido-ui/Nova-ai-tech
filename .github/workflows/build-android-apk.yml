@@ -7,8 +7,7 @@ on:
       - nova/android-apk
     paths:
       - "frontend/**"
-      - "backend/main.py"
-      - "backend/.env.example"
+      - "backend/**"
       - "scripts/**"
       - "package.json"
       - "package-lock.json"
@@ -39,6 +38,19 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Report npm dependency advisories
+        run: |
+          npm audit --json > /tmp/nova-npm-audit.json || true
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("/tmp/nova-npm-audit.json", "utf8"));
+            console.log("NPM vulnerability totals:", JSON.stringify(report.metadata?.vulnerabilities || {}));
+            for (const [name, item] of Object.entries(report.vulnerabilities || {})) {
+              const via = (item.via || []).map(v => typeof v === "string" ? v : (v.title || v.name || "advisory"));
+              console.log(JSON.stringify({name, severity:item.severity, direct:item.isDirect, range:item.range, fixAvailable:item.fixAvailable, via}));
+            }
+          '
 
       - name: Check frontend JavaScript and DOM contracts
         run: |
